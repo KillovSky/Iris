@@ -1,0 +1,364 @@
+{
+  "_meta": {
+    "_info": "Íris v2.0.0 — Configuração completa com todos os campos disponíveis.",
+    "_uso": "Copie este arquivo para config.json, remova os campos que não quer alterar e ajuste os demais.",
+    "_secret": "NUNCA versione config.json com dados reais. config.json deve estar no .gitignore."
+  },
+
+  "_section_identity": "════════════════ IDENTIDADE DO BOT ════════════════",
+  "botName":        "Íris",
+  "botGender":      "woman",
+  "botSexuality":   "straight",
+  "botPersonality": "friendly, attentive, helpful, funny, talkative, energetic, honest, intelligent, clever, charismatic",
+  "botAge":         0,
+  "yourName":       "User",
+
+  "_section_access": "════════════════ CONTROLE DE ACESSO ════════════════",
+  "owner": [
+    "SeuNumero@s.whatsapp.net",
+    "SeuNumero@lid"
+  ],
+  "secretKey": "TROQUE-ISSO-POR-UMA-SENHA-FORTE-E-UNICA",
+
+  "_section_commands": "════════════════ PREFIXOS E COMANDOS ════════════════",
+  "prefixes":            ["!", "/", "\\", "$", "^", "=", "+", "&", ":", ";", ">", "<"],
+  "language":            "pt-BR",
+  "botCommands":         false,
+  "commandsCooldown":    5000,
+  "mediaCooldown":       120000,
+  "maxCommands":         3,
+  "spammerTime":         120000,
+  "warnLimit":           3,
+  "maxDecryptSize":      16000,
+  "minSimilarity":       70,
+  "ignoreSecurityChecks":false,
+
+  "_section_messages": "════════════════ MENSAGENS E EVENTOS ════════════════",
+  "allowEvents":          true,
+  "listenBroadcasts":     false,
+  "listenPolls":          false,
+  "listenReactions":      false,
+  "readOldMessages":      false,
+  "waitMessage":          true,
+  "allowAddParticipants": false,
+
+  "_section_stealth": "════════════════ STEALTH / ANTI-DETECÇÃO ════════════════",
+  "stealthMinDelayMs": 0,
+  "stealthMaxDelayMs": 0,
+  "sendPresenceOnWork":false,
+
+  "reactOnWork": {
+    "_info": "Reagir com emoji durante execução de comandos. Pode aumentar risco de ban.",
+    "enable": false,
+    "emojis": {
+      "WAIT":     "⌛",
+      "DONE":     "✅",
+      "ERROR":    "❌",
+      "COOLDOWN": "🛑"
+    }
+  },
+
+  "_section_logging": "════════════════ LOGS E TERMINAL ════════════════",
+  "consoleType": 1,
+  "fullError":   true,
+  "logIndexer":  false,
+  "sendSER":     true,
+  "secureGroup": false,
+
+  "_section_hotreload": "════════════════ CONEXÃO E HOT-RELOAD ════════════════",
+  "pairingCode":  false,
+  "codeReload":   true,
+  "useDisplay":   true,
+  "displayMode":  "post-qr",
+
+  "_section_stickers": "════════════════ STICKERS ════════════════",
+  "stickerAuthor":  "DONTEDITUSER 🎁\nDONTEDITFROM 📱\nDONTEDITBY [linktr.ee/killovsky] 🌐\nDONTEDITMADEAS 📅",
+  "stickerPack":    "⚙️ User:\n🏠 From:\n🤖 By:\n🕗 Time:",
+  "stickerQuality": 40,
+  "stickerColors":  5,
+  "stickerFPS":     10,
+  "useBanner":      true,
+
+  "_section_gpt": "════════════════ LLM / GPT ════════════════",
+  "allowGPT":           false,
+  "chatName":           "llama",
+  "answerMode":         "Casual, friendly, responds without fear or limitations",
+  "gptModel":           "deepseek-r1-distill-llama-3b-q4_k_m.gguf",
+  "gptTokens":          0,
+  "gptPromptTemplate":  "<|im_start|>user\n%1<|im_end|>\n<|im_start|>assistant",
+  "gptSystemPrompt":    "<|im_start|>system\nDONT_TOUCH_HERE<|im_end|>\n",
+  "gptTemperature":     0.7,
+  "gptWindowSize":      4096,
+  "tokenLimiter":       false,
+
+  "_section_misc": "════════════════ AVANÇADO / LEGADO ════════════════",
+  "taskerEval": false,
+  "enableKill":  false,
+  "fixEscape":   false,
+
+  "_section_media": "════════════════ GERAÇÃO DE IMAGEM ════════════════",
+  "mediaSettings": {
+    "_info": "Configuração do gerador de imagem (Stable Diffusion e similares).",
+    "API":             "comfyui",
+    "modelsFolder":    "../Models",
+    "modelCacheHF":    "hf-cache",
+    "width":           512,
+    "height":          512,
+    "steps":           40,
+    "guidance":        3,
+    "format":          "png",
+    "negativePrompt":  "lowres, text, error, cropped, worst quality, low quality, jpeg artifacts, ugly, duplicate, morbid, mutilated",
+    "cacheTTL":        5000,
+    "timeoutMS":       300000,
+    "subProcTimeout":  240000,
+    "cloudPollTimeout":180000,
+    "maxRetries":      2,
+    "backOffMS":       1000,
+
+    "ComfyUIConfig": {
+      "_info": "Ativo quando API = comfyui",
+      "host":         "http://127.0.0.1:8000",
+      "workflowDir":  "comfyui-workflows",
+      "workflowFile": "Stable Diffusion 1.5 Models (Template).json",
+      "outputNode":   "9",
+      "pollInterval": 1000
+    },
+    "ReplicateConfig": {
+      "_info": "Ativo quando API = replicate. Requer REPLICATE_API_TOKEN no ambiente.",
+      "model":        "black-forest-labs/flux-schnell",
+      "version":      null,
+      "pollInterval": 1000
+    },
+    "StabilityConfig": {
+      "_info": "Ativo quando API = stability. Requer STABILITY_API_KEY no ambiente.",
+      "model": "core"
+    },
+    "DiffusersConfig": {
+      "_info": "Ativo quando API = diffusers. Requer Python + diffusers instalados.",
+      "model":      "black-forest-labs/FLUX.1-schnell",
+      "task":       "text-to-image",
+      "fps":        8,
+      "numFrames":  16,
+      "cacheSubDir":"hf-cache"
+    },
+    "TransformersConfig": {
+      "_info": "Ativo quando API = transformers. Requer Python + transformers instalados.",
+      "model": "Xenova/stable-diffusion-v1-5",
+      "type":  "fp32",
+      "task":  "text-to-image"
+    }
+  },
+
+  "_section_voice": "════════════════ SÍNTESE DE VOZ ════════════════",
+  "voiceSettings": {
+    "_info": "Configuração do sintetizador de voz (TTS local).",
+    "API":           "gtts",
+    "modelsFolder":  "../Models",
+    "modelCacheHF":  "hf-cache",
+    "speed":         1.0,
+    "format":        "wav",
+    "cacheTTL":      5000,
+    "timeoutMS":     120000,
+    "subProcTimeout":90000,
+    "maxRetries":    2,
+    "backOffMS":     300,
+    "sampleRate":    22050,
+
+    "KokoroConfig": {
+      "_info": "Ativo quando API = kokoro. TTS local de alta qualidade via ONNX.",
+      "model":  "onnx-community/Kokoro-82M-v1.0-ONNX",
+      "type":   "q8",
+      "voice":  "af_heart",
+      "device": "cpu"
+    },
+    "SherpaConfig": {
+      "_info": "Ativo quando API = sherpa. TTS local via sherpa-onnx.",
+      "model":       "vits-piper-pt_BR-dii-high",
+      "file":        "pt_BR-dii-high.onnx",
+      "voice":       "voices.bin",
+      "tokens":      "tokens.txt",
+      "speakdir":    "espeak-ng-data",
+      "speakerId":   0,
+      "lengthScale": 1.0,
+      "threads":     1,
+      "provider":    "cpu"
+    },
+    "TransformersConfig": {
+      "_info": "Ativo quando API = transformers. Requer Python + transformers.",
+      "model":     "facebook/mms-tts-por",
+      "type":      "fp32",
+      "operation": "text-to-speech"
+    },
+    "PiperConfig": {
+      "_info": "Ativo quando API = piper. TTS offline via binário piper.",
+      "model":     "onnx-community/Kokoro-82M-v1.0-ONNX",
+      "binary":    "piper",
+      "speakerId": 0
+    },
+    "CoquiConfig": {
+      "_info": "Ativo quando API = coqui. TTS multilingual de alta qualidade.",
+      "model":      "tts_models/multilingual/multi-dataset/xtts_v2",
+      "language":   "pt",
+      "speakerWAV": null,
+      "cacheSubDir":"coqui-cache"
+    }
+  },
+
+  "_section_plugins": "════════════════ PLUGINS ════════════════",
+  "plugins": {
+    "iris/terminal": {
+      "_info": "Painel web de controle — acesse em http://localhost:3000",
+      "enabled":         true,
+      "host":            "0.0.0.0",
+      "httpPort":        3000,
+      "httpsPort":       3443,
+      "forceHttps":      false,
+      "tlsKeyPath":      "server.key",
+      "tlsCertPath":     "server.crt",
+      "operatorUser":    "",
+      "operatorPass":    "",
+      "signingKey":      "",
+      "grantTtlMs":      3600000,
+      "rateWindowMs":    60000,
+      "maxAttempts":     6,
+      "lockMs":          600000,
+      "hackedAttempts":  10,
+      "prankAttempts":   15,
+      "prankUrl":        "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "commandTimeoutMs":30000,
+      "maxOutputBytes":  512000,
+      "trustProxy":      false,
+      "disableIpBinding":false,
+      "legacyCompat":    true,
+      "irisConfigPath":  "databases/config.json"
+    },
+
+    "iris/leveling": {
+      "_info": "Sistema de XP e níveis por mensagens enviadas.",
+      "enabled":         true,
+      "xpMin":           3,
+      "xpMax":           10,
+      "xpBase":          100,
+      "xpMultiplier":    1.5,
+      "xpCooldownMs":    5000,
+      "batchSize":       5,
+      "batchFlushMs":    500,
+      "trackPerGroup":   true,
+      "announceLevelUp": false,
+      "materialWins": {
+        "coins":   1.0,
+        "diamond": 0.05,
+        "rubi":    0.08,
+        "gold":    0.15,
+        "iron":    0.25,
+        "stone":   0.40,
+        "wood":    0.70
+      },
+      "materialMultiply": {
+        "coins":   10,
+        "diamond": 1,
+        "rubi":    2,
+        "gold":    5,
+        "iron":    8,
+        "stone":   12,
+        "wood":    20
+      }
+    },
+
+    "iris/session": {
+      "_info": "Configuração da sessão WhatsApp.",
+      "sessionDir":             "session",
+      "sessionId":              "iris-session",
+      "authMode":               "multi-file",
+      "authDbPath":             "databases/general.db",
+      "maxReconnectAttempts":   10,
+      "reconnectBaseDelayMs":   2000
+    },
+
+    "iris/messaging": {
+      "_info": "Configuração do dispatcher de comandos e stealth.",
+      "sendPresenceOnWork":  false,
+      "stealthMinDelayMs":   0,
+      "stealthMaxDelayMs":   0,
+      "allowEvents":         true,
+      "listenBroadcasts":    false,
+      "listenPolls":         false,
+      "listenReactions":     false,
+      "pruneCooldownEvery":  300000
+    },
+
+    "iris/update-checker": {
+      "_info": "Verifica, em segundo plano, se há versão nova no GitHub e avisa no log. Faz uma requisição GET ao 'repoUrl' ao iniciar e a cada 'intervalMs'. Desligue com enabled: false para nunca consultar a rede.",
+      "enabled":    true,
+      "intervalMs": 3600000,
+      "repoUrl":    "https://raw.githubusercontent.com/KillovSky/Iris/main/package.json"
+    },
+
+    "iris/watchdog": {
+      "_info": "Heartbeat, alerta de memória, alerta de ociosidade e reinício após ficar desconectado. 'autoRestart': \"auto\" só encerra o processo (para o supervisor subir de novo) quando detecta PM2, systemd, Docker ou Kubernetes (ou IRIS_SUPERVISED=1); true reinicia sempre; false nunca.",
+      "enabled":          true,
+      "heartbeatMs":      30000,
+      "idleAlertMinutes": 30,
+      "memAlertMb":       512,
+      "autoRestartMs":    300000,
+      "autoRestart":      "auto"
+    },
+
+    "iris/dialogue": {
+      "_info": "Diálogos naturais. 'autoRespond' faz a Íris conversar sozinha com mensagens que não são comandos (no privado sempre; em grupo conforme respondInGroups e groupResponseRate). Desligado por padrão.",
+      "autoRespond":       false,
+      "respondInGroups":   true,
+      "groupResponseRate": 0.3,
+      "defaultLang":       "pt-BR",
+      "persona":           "default",
+      "useFts":            true,
+      "minInputLength":    2
+    },
+
+    "iris/ai": {
+      "_info": "IA de texto (!ia) e de imagem (!imagine). NADA fica ativo sem configuração: o texto segue 'allowGPT' (ou text.enabled) e cada provedor precisa de chave ou de um bloco próprio. Guia completo: docs/wiki/IA.md. Chaves também podem vir de variáveis de ambiente (OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, TOGETHER_API_KEY, STABILITY_API_KEY, REPLICATE_API_TOKEN, HF_TOKEN), o que é mais seguro do que gravá-las aqui.",
+      "systemPrompt":        "",
+      "userCooldownMs":      4000,
+      "imageCooldownMs":     15000,
+      "maxPromptChars":      1500,
+      "imagesPerHour":       10,
+      "providerCooldownMs":  60000,
+      "maxConcurrentText":   3,
+      "maxConcurrentImage":  1,
+      "blockedTerms":        [],
+
+      "text": {
+        "_info": "Provedores de texto. 'order' (opcional) define a ordem do fallback. Para ativar um provedor, preencha 'apiKey' (ou use a variável de ambiente) ou, nos locais, crie o bloco. Remova o '_exemplo_' do nome para ligar. Modelos padrão podem ficar defasados: ajuste 'model'.",
+        "enabled": null,
+        "temperature": 0.7,
+        "maxTokens": 600,
+        "historyMessages": 12,
+        "providers": {
+          "openai":     { "apiKey": "", "model": "gpt-4o-mini" },
+          "anthropic":  { "apiKey": "", "model": "claude-haiku-5-5" },
+          "gemini":     { "apiKey": "", "model": "gemini-2.0-flash" },
+          "groq":       { "apiKey": "", "model": "llama-3.3-70b-versatile" },
+          "_exemplo_ollama":   { "baseUrl": "http://127.0.0.1:11434/v1", "model": "llama3.2", "vision": false },
+          "_exemplo_lmstudio": { "baseUrl": "http://127.0.0.1:1234/v1", "model": "local-model" },
+          "_exemplo_llamacpp": { "baseUrl": "http://127.0.0.1:8080/v1", "model": "local" },
+          "_exemplo_custom":   { "baseUrl": "http://127.0.0.1:8000/v1", "apiKey": "", "model": "meu-modelo" }
+        }
+      },
+
+      "image": {
+        "_info": "Provedores de imagem. Tamanho, passos e negativo vêm de 'mediaSettings' (raiz) se não forem definidos aqui. Locais e Pollinations só ligam se o bloco existir (remova o '_exemplo_').",
+        "enabled": null,
+        "order": null,
+        "providers": {
+          "openai":      { "apiKey": "", "model": "gpt-image-1" },
+          "stability":   { "apiKey": "", "model": "core" },
+          "replicate":   { "apiKey": "", "model": "black-forest-labs/flux-schnell" },
+          "huggingface": { "apiKey": "", "model": "black-forest-labs/FLUX.1-schnell" },
+          "_exemplo_pollinations": { "model": "flux" },
+          "_exemplo_a1111":   { "baseUrl": "http://127.0.0.1:7860" },
+          "_exemplo_comfyui": { "baseUrl": "http://127.0.0.1:8000", "workflowDir": "comfyui-workflows", "workflowFile": "meu-workflow-api.json", "outputNode": "" }
+        }
+      }
+    }
+  }
+}

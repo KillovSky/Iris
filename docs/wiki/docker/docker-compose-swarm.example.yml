@@ -1,0 +1,25 @@
+# Exemplo de stack para Docker Swarm.
+# Construa a imagem antes (docker build -t iris:latest .) e rode:
+#   docker stack deploy -c docs/wiki/docker/docker-compose-swarm.example.yml iris
+services:
+  iris:
+    image: iris:latest
+    deploy:
+      replicas: 1   # a sessão do WhatsApp é exclusiva por número
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+    volumes:
+      - iris_data:/app/databases
+    networks:
+      - iris_network
+    ports:
+      - "3000:3000"
+
+volumes:
+  iris_data:
+
+networks:
+  iris_network:
+    driver: overlay

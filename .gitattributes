@@ -1,63 +1,34 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# ─── Normalização de line endings ─────────────────────────────────────────────
+* text=auto eol=lf
 
-# Define valores para exibição de programações na GitHub
-*.js linguist-detectable=true
-*.js linguist-documentation=false
-*.js linguist-language=JavaScript
+# ─── Forçar LF em arquivos de código ─────────────────────────────────────────
+*.ts     text eol=lf
+*.js     text eol=lf
+*.json   text eol=lf
+*.yml    text eol=lf
+*.yaml   text eol=lf
+*.md     text eol=lf
+*.sql    text eol=lf
+*.sh     text eol=lf
+*.css    text eol=lf
+*.html   text eol=lf
 
-*.go linguist-detectable=true
-*.go linguist-documentation=false
-*.go linguist-language=Go
+# ─── Scripts - garantir executabilidade no Linux ──────────────────────────────
+*.sh     text eol=lf
 
-*.sql linguist-detectable=true
-*.sql linguist-documentation=false
-*.sql linguist-language=SQL
+# ─── Binários - não tocar ────────────────────────────────────────────────────
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.ico    binary
+*.mp4    binary
+*.mp3    binary
+*.db     binary
+*.key    binary
+*.crt    binary
+*.p12    binary
 
-*.css linguist-detectable=true
-*.css linguist-documentation=false
-*.css linguist-language=CSS
-
-*.py linguist-detectable=true
-*.py linguist-documentation=false
-*.py linguist-language=Python
-
-*.cs linguist-detectable=true
-*.cs linguist-documentation=false
-*.cs linguist-language=CSharp
-
-*.html linguist-detectable=true
-*.html linguist-documentation=false
-*.html linguist-language=HTML
-
-*.rb linguist-detectable=true
-*.rb linguist-documentation=false
-*.rb linguist-language=Ruby
-
-*.java linguist-detectable=true
-*.java linguist-documentation=false
-*.java linguist-language=Java
-
-*.sh linguist-detectable=true
-*.sh linguist-documentation=false
-*.sh linguist-language=Shell
-
-*.bat linguist-detectable=true
-*.bat linguist-documentation=false
-*.bat linguist-language=Batchfile
-
-*.cmd linguist-detectable=true
-*.cmd linguist-documentation=false
-*.cmd linguist-language=Batchfile
-
-*.ps1 linguist-detectable=true
-*.ps1 linguist-documentation=false
-*.ps1 linguist-language=PowerShell
-
-*.lua linguist-detectable=true
-*.lua linguist-documentation=false
-*.lua linguist-language=Lua
-
-*.vbs linguist-detectable=true
-*.vbs linguist-documentation=false
-*.vbs linguist-language=VBScript
+# ─── Diff semântico ──────────────────────────────────────────────────────────
+*.ts     diff=typescript
+*.json   diff=json

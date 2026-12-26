@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    name: TypeScript - Verificação de Tipos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Verificar tipos
+        run: npm run typecheck
+
+  lint:
+    name: ESLint - Análise Estática
+    runs-on: ubuntu-latest
+    # Informativo: ainda há pendências das regras strictTypeChecked a corrigir.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Executar lint
+        run: npm run lint
+
+  test:
+    name: Testes - Node.js ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24']  # node:sqlite exige Node >= 22.5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: 'npm'
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Executar testes
+        run: npm test
+
+  i18n:
+    name: Idiomas - Scripts e catálogos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Testar scripts de tradução
+        run: python3 -m unittest discover -s tests/i18n
+
+      - name: Conferir chaves dos catálogos
+        # Informativo: não bloqueia o merge enquanto houver idiomas por traduzir.
+        continue-on-error: true
+        run: python3 scripts/i18n/sync_locales.py --check
+
+  build:
+    name: Build - Compilação TypeScript
+    runs-on: ubuntu-latest
+    needs: [typecheck, test, i18n]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Compilar ESM
+        run: npm run build
+
+      - name: Compilar CJS
+        run: npm run build:cjs
+
+      - name: Verificar artefatos de saída
+        run: |
+          test -f dist/index.js || (echo "dist/index.js não encontrado" && exit 1)
+          echo "Build concluído com sucesso."

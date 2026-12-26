@@ -1,0 +1,61 @@
+name: Wiki Sync
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/wiki/**'
+      - 'CHANGELOG.md'
+      - '.github/workflows/wiki-sync.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: wiki-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    name: Sincronizar Wiki
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Clonar repositório da Wiki
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: git clone "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.wiki.git" wiki-repo
+
+      - name: Copiar conteúdo
+        run: |
+          find wiki-repo -mindepth 1 -not -path 'wiki-repo/.git*' -delete
+          cp -r docs/wiki/. wiki-repo/
+          # O changelog da Wiki é gerado a partir do arquivo da raiz.
+          cp CHANGELOG.md wiki-repo/Changelog.md
+
+      - name: Commit e push
+        working-directory: wiki-repo
+        env:
+          ACTOR: ${{ github.actor }}
+          SHA: ${{ github.sha }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Wiki já está atualizada."
+            exit 0
+          fi
+          git commit -m "docs(wiki): sincroniza com ${SHA:0:8}" -m "Origem: ${ACTOR}"
+          for attempt in 1 2 3; do
+            git push && exit 0
+            echo "Push falhou (tentativa ${attempt}); tentando novamente..."
+            sleep 5
+            git pull --rebase
+          done
+          echo "::error::Não foi possível enviar as mudanças para a Wiki."
+          exit 1

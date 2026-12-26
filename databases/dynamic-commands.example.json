@@ -1,0 +1,26 @@
+[
+  {
+    "command": "regras",
+    "aliases": ["rules"],
+    "reply": "Oi, {{user}}! Neste grupo ({{group}}) não vale spam nem links sem autorização.",
+    "groupOnly": true
+  },
+  {
+    "command": "pix",
+    "reply": "Chave PIX: contato@exemplo.com",
+    "media": "databases/media/qrcode-pix.png",
+    "mediaType": "image"
+  },
+  {
+    "command": "aviso",
+    "reply": "Aviso enviado por {{user}}: {{args}}",
+    "adminOnly": true,
+    "groupOnly": true
+  },
+  {
+    "command": "contar",
+    "reply": "Você escreveu:",
+    "code": "return ctx.args.length + ' palavra(s)';",
+    "enabled": false
+  }
+]

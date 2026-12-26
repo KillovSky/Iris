@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Acesso restrito - Íris Terminal">
+  <meta name="author" content="KillovSky">
+  <title>Íris - Autenticação</title>
+  <link rel="stylesheet" href="/assets/css/login.css">
+  <link rel="stylesheet" href="/assets/css/mobile.css">
+</head>
+<body>
+
+  <div class="scan-overlay"></div>
+
+  <div class="bg-grid"></div>
+
+  <div class="login-wrap">
+
+    <div class="login-header">
+      <div class="logo-mark">Í</div>
+      <div class="logo-text">
+        <span class="logo-name">ÍRIS</span>
+        <span class="logo-tag">ACESSO RESTRITO</span>
+      </div>
+    </div>
+
+    <div class="login-card">
+      <div class="card-corner tl"></div>
+      <div class="card-corner tr"></div>
+      <div class="card-corner bl"></div>
+      <div class="card-corner br"></div>
+
+      <div class="boot-line" id="boot-line" aria-live="polite">
+        &gt; iniciando protocolo de autenticação_
+      </div>
+
+      <p id="login-error" class="login-error" aria-live="polite" hidden></p>
+      <p id="ip-status" class="ip-status ip-status-detecting" aria-live="polite">🔍 Detectando IP externo…</p>
+
+      <div class="field-group">
+        <label class="field-label" for="username">// OPERADOR</label>
+        <div class="field-wrap">
+          <span class="field-prefix">&gt;</span>
+          <input
+            type="text"
+            id="username"
+            class="field-input"
+            placeholder="yourName"
+            autocomplete="username"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            required
+            aria-required="true"
+          >
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="password">// CHAVE DE ACESSO</label>
+        <div class="field-wrap">
+          <span class="field-prefix">&gt;</span>
+          <input
+            type="password"
+            id="password"
+            class="field-input"
+            placeholder="secretKey"
+            autocomplete="current-password"
+            spellcheck="false"
+            required
+            aria-required="true"
+          >
+          <button type="button" id="toggle-password" class="field-toggle" aria-label="Mostrar/ocultar senha">👁</button>
+        </div>
+      </div>
+
+      <button type="button" id="login-submit" class="btn-submit">
+        <span class="btn-text">CONECTAR</span>
+        <span class="btn-icon">▶</span>
+      </button>
+
+      <button type="button" id="forgot-password" class="btn-help">
+        Esqueceu a senha?
+      </button>
+    </div>
+
+    <div class="login-footer">
+      <a href="/" class="back-link">← voltar ao início</a>
+      <span class="footer-version">v2.0.0</span>
+    </div>
+  </div>
+
+  <script src="/assets/js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,398 @@
+/**
+ * Íris - Terminal Page Styles
+ * Aesthetic: Cyberpunk terminal / full-screen dark
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700&display=swap');
+
+:root {
+  --c-bg:       #020408;
+  --c-surface:  #060d14;
+  --c-border:   #0d2233;
+  --c-glow:     #00ffe0;
+  --c-glow2:    #00a8ff;
+  --c-text:     #7ecfb8;
+  --c-muted:    #2a4a3e;
+  --c-err:      #ff3d5a;
+  --c-warn:     #ffb340;
+  --c-success:  #00ffe0;
+  --c-cmd:      #fff;
+  --font-mono:  'Share Tech Mono', monospace;
+  --font-disp:  'Orbitron', monospace;
+  --titlebar-h: 52px;
+  --input-h:    52px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  background: var(--c-bg);
+  font-family: var(--font-mono);
+  color: var(--c-text);
+  overflow: hidden;
+}
+
+/* scan-line overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 2px,
+    rgba(0,255,224,0.012) 2px, rgba(0,255,224,0.012) 4px
+  );
+  pointer-events: none; z-index: 9999;
+}
+
+/* ROOT ── */
+#terminal-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* TITLEBAR ── */
+#terminal-titlebar {
+  height: var(--titlebar-h);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-border);
+  position: relative;
+  gap: 1rem;
+}
+
+#terminal-titlebar::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--c-glow) 30%, var(--c-glow) 70%, transparent);
+  opacity: 0.35;
+}
+
+.titlebar-left {
+  display: flex; align-items: center; gap: 10px;
+  min-width: 0;
+}
+
+.titlebar-logo {
+  width: 30px; height: 30px;
+  border: 1px solid var(--c-glow);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-disp);
+  font-size: 13px; font-weight: 700;
+  color: var(--c-glow);
+  box-shadow: 0 0 10px rgba(0,255,224,0.25);
+  flex-shrink: 0;
+}
+
+.titlebar-name {
+  font-family: var(--font-disp);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--c-glow);
+  display: block;
+}
+
+.titlebar-path {
+  font-size: 10px;
+  color: var(--c-muted);
+  letter-spacing: 1px;
+  display: block;
+}
+
+.titlebar-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+/* status badge */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border: 1px solid;
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-family: var(--font-disp);
+  font-weight: 700;
+}
+
+.status-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-connecting {
+  border-color: rgba(255,179,64,0.4);
+  color: var(--c-warn);
+}
+.status-connecting .status-dot {
+  background: var(--c-warn);
+  box-shadow: 0 0 6px var(--c-warn);
+  animation: blink 1s ease-in-out infinite;
+}
+
+.status-online {
+  border-color: rgba(0,255,224,0.35);
+  color: var(--c-glow);
+}
+.status-online .status-dot {
+  background: var(--c-glow);
+  box-shadow: 0 0 6px var(--c-glow);
+}
+
+.status-offline {
+  border-color: rgba(255,61,90,0.35);
+  color: var(--c-err);
+}
+.status-offline .status-dot {
+  background: var(--c-err);
+  box-shadow: 0 0 6px var(--c-err);
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.2; }
+}
+
+.titlebar-right {
+  display: flex;
+  gap: 6px;
+}
+
+.ctrl-btn {
+  background: transparent;
+  border: 1px solid var(--c-border);
+  color: var(--c-muted);
+  font-family: var(--font-disp);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.ctrl-btn:hover {
+  border-color: var(--c-glow);
+  color: var(--c-glow);
+}
+
+.ctrl-danger:hover {
+  border-color: var(--c-err);
+  color: var(--c-err);
+}
+
+/* OUTPUT ── */
+#terminal-output-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1.25rem;
+  scroll-behavior: smooth;
+
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,255,224,0.2) transparent;
+}
+
+#terminal-output-wrap::-webkit-scrollbar { width: 6px; }
+#terminal-output-wrap::-webkit-scrollbar-track { background: transparent; }
+#terminal-output-wrap::-webkit-scrollbar-thumb {
+  background: rgba(0,255,224,0.2);
+  border-radius: 3px;
+}
+
+#terminal-output {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* line types */
+#terminal-output .line-cmd     { color: var(--c-cmd); font-weight: bold; }
+#terminal-output .line-out     { color: var(--c-text); }
+#terminal-output .line-err     { color: var(--c-err); }
+#terminal-output .line-warn    { color: var(--c-warn); }
+#terminal-output .line-success { color: var(--c-success); }
+#terminal-output .line-muted   { color: var(--c-muted); }
+#terminal-output .line-log     { color: #5a8a7e; }
+#terminal-output .line-info    { color: var(--c-glow2); }
+
+/* INPUT ROW ── */
+#terminal-input-row {
+  height: var(--input-h);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: var(--c-surface);
+  border-top: 1px solid var(--c-border);
+  position: relative;
+}
+
+#terminal-input-row::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--c-glow) 30%, var(--c-glow) 70%, transparent);
+  opacity: 0.25;
+}
+
+.terminal-prompt {
+  padding: 0 12px;
+  color: var(--c-glow);
+  font-size: 13px;
+  flex-shrink: 0;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.terminal-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #fff;
+  resize: none;
+  padding: 0;
+  line-height: var(--input-h);
+  height: var(--input-h);
+  caret-color: var(--c-glow);
+  caret-shape: block;
+}
+
+.terminal-input::placeholder { color: var(--c-muted); }
+
+.terminal-send-btn {
+  width: 52px;
+  height: var(--input-h);
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  border-left: 1px solid var(--c-border);
+  color: var(--c-muted);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.terminal-send-btn:hover {
+  background: rgba(0,255,224,0.06);
+  color: var(--c-glow);
+}
+
+/* MOBILE ── */
+@media (max-width: 600px) {
+  .titlebar-path,
+  .titlebar-name { font-size: 9px; }
+  .titlebar-center { display: none; }
+  #terminal-output { font-size: 12px; }
+  .terminal-input { font-size: 12px; }
+  .terminal-prompt { font-size: 12px; padding: 0 8px; }
+}
+
+/* NAV LINKS (terminal titlebar) ── */
+.titlebar-nav {
+  display:flex; gap:.25rem; margin-left:.75rem;
+}
+.nav-link {
+  padding:3px 10px; font-family:var(--font-mono); font-size:10px;
+  letter-spacing:2px; text-decoration:none; color:var(--c-muted);
+  border:1px solid transparent; transition:.2s; text-transform:uppercase;
+}
+.nav-link:hover, .nav-link.active {
+  color:var(--c-glow); border-color:rgba(0,255,224,.25);
+}
+
+
+/* Stdin interativo ─────────────────────────────────────────────────── */
+
+.stdin-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(255, 200, 0, 0.07);
+  border-top: 1px solid rgba(255, 200, 0, 0.25);
+  border-bottom: 1px solid rgba(255, 200, 0, 0.15);
+  animation: stdin-pulse 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes stdin-pulse {
+  from { background: rgba(255, 200, 0, 0.05); }
+  to   { background: rgba(255, 200, 0, 0.12); }
+}
+
+.stdin-label {
+  font-size: 0.78rem;
+  color: #f0c040;
+  white-space: nowrap;
+  font-family: var(--font-mono, monospace);
+}
+
+.stdin-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 200, 0, 0.5);
+  color: #f0c040;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.9rem;
+  padding: 2px 6px;
+  outline: none;
+}
+
+.stdin-input::placeholder {
+  color: rgba(240, 192, 64, 0.4);
+  font-style: italic;
+}
+
+.stdin-send-btn {
+  background: rgba(255, 200, 0, 0.15);
+  border: 1px solid rgba(255, 200, 0, 0.4);
+  color: #f0c040;
+  border-radius: 4px;
+  padding: 3px 10px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background 0.15s;
+}
+
+.stdin-send-btn:hover {
+  background: rgba(255, 200, 0, 0.3);
+}
+
+/* Linha de prompt interativo ──────────────────────────────────────── */
+
+.line.line-prompt {
+  color: #f0c040;
+  font-style: italic;
+}
+
+/* Status de IP na tela de login ──────────────────────────────────── */
+
+.ip-status {
+  font-size: 0.78rem;
+  margin-top: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.ip-status-detecting  { color: #aaa; background: rgba(255,255,255,0.05); }
+.ip-status-ok         { color: #7dff8a; background: rgba(125,255,138,0.07); }
+.ip-status-unavailable { color: #f0c040; background: rgba(240,192,64,0.08); }

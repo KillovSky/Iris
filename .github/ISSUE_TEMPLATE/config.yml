@@ -1,7 +1,14 @@
+blank_issues_enabled: false
 contact_links:
-  - name: Discord
-    about: Seu problema é urgente? Contate a gente no Discord!
+  - name: "💬 Suporte via Discord"
     url: https://discord.gg/ZtN9UH7XZu
-  - name: Telegram
-    about: Não possui Discord? Venha no Telegram!
+    about: "Para dúvidas rápidas, configurações e suporte da comunidade."
+  - name: "📱 Canal Telegram"
     url: https://t.me/PROJETOIRIS
+    about: "Novidades, anúncios e discussões sobre o Projeto Íris."
+  - name: "📚 Documentação / Wiki"
+    url: https://github.com/KillovSky/Iris/wiki
+    about: "Guias de instalação, configuração e criação de comandos."
+  - name: "💰 Apoiar o projeto"
+    url: https://ko-fi.com/killovsky
+    about: "Se a Íris te ajudou, considere apoiar o desenvolvimento."

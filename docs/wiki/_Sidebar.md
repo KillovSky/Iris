@@ -1,0 +1,53 @@
+## Íris Core 2.0.0 Coffee
+
+**[[Página Inicial|Home]]**
+
+---
+
+### Instalação
+
+- [[Universal (Recomendado)|Instalacao-Universal]]
+- [[Linux|Instalacao-Linux]]
+- [[Termux (Android)|Instalacao-Termux]]
+- [[Windows|Instalacao-Windows]]
+- [[Docker|Docker]]
+
+---
+
+### Configuração e Uso
+
+- [[Configuração|Configuracao]]
+- [[Terminal Web|Terminal-Web]]
+- [[Comandos|Comandos]]
+- [[IA: texto e imagens|IA]]
+- [[Atualizando|Atualizando]]
+
+---
+
+### Desenvolvimento
+
+- [[Guia de Desenvolvimento|Desenvolvimento]]
+- [[Arquitetura|Arquitetura]]
+- [[Estrutura do Projeto|Estrutura]]
+- [[Tradução (i18n)|Traducao]]
+- [[Comandos Dinâmicos|Comandos-Dinamicos]]
+
+---
+
+### Comunidade
+
+- [[Contribuição|Contribuicao]]
+- [[Código de Conduta|Codigo-de-Conduta]]
+- [[Segurança|Seguranca]]
+- [[FAQ|FAQ]]
+- [[Troubleshooting|Troubleshooting]]
+- [[Changelog|Changelog]]
+
+---
+
+### Links Rápidos
+
+- [Discord](https://discord.gg/ZtN9UH7XZu)
+- [Telegram](https://t.me/PROJETOIRIS)
+- [Issues](https://github.com/KillovSky/Iris/issues)
+- [Apoiar](https://ko-fi.com/killovsky)

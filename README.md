@@ -18,82 +18,322 @@ Em um ciclo eterno onde destinos se entrelaçam na desolação,
 A dualidade da escuridão e da luz desafia vossa razão,
 E na fronteira entre terror e renascimento, uma pergunta sempre ecoa:
 
-"Inaceso, a chama da vida que possuis ainda cintila digna de conduzir-te a um ciclo inatingível?" -->
+"Inaceso, a chama da vida que possuis ainda cintila digna de
+conduzir-te a um ciclo inatingível?" -->
+
 <p align="center">
-    <img align="center" src="https://raw.githubusercontent.com/KillovSky/Iris/main/lib/Commands/Default/Cache/Banner.png" width="512" height="320">
+  <img src=".github/Banner.png" width="512" height="288" alt="Banner da Íris">
 </p>
 <p align="center">
-    <a align="center" href="https://linktr.ee/killovsky">Banner by KillovSky</a>
+  <a href="https://linktr.ee/killovsky">Banner por KillovSky</a>
 </p>
-<!-- <p align="center">
-    <a align="center" href="https://bento.me/joanderson">Banner by Jojo</a>
-</p> -->
+
+<h1 align="center">Projeto Íris - Core v2.0.0 <em>Coffee</em></h1>
+
 <p align="center">
-    <h1 align="center">Projeto Íris</h1>
-    <a href="https://github.com/KillovSky/iris/blob/main/LICENSE"><img alt="GitHub License" src="https://img.shields.io/github/license/KillovSky/Iris?color=blue&label=License&style=flat-square"></a>
-    <a href="https://github.com/KillovSky/iris"><img alt="GitHub repo size" src="https://img.shields.io/github/repo-size/KillovSky/iris?label=Size%20%28With%20.git%20folder%29&style=flat-square"></a>
-    <a href="https://api.github.com/repos/KillovSky/Iris/languages"><img alt="GitHub Languages" src="https://img.shields.io/github/languages/count/KillovSky/Iris?label=Code%20Languages&style=flat-square"></a>
-    <a href="https://github.com/KillovSky/Iris/blob/main/.github/CHANGELOG.md"><img alt="GitHub Version" src="https://img.shields.io/github/package-json/v/KillovSky/Iris?label=Latest%20Version&style=flat-square"></a>
-    <a href="https://github.com/KillovSky/Iris/blob/main/.github/CHANGELOG.md"><img alt="Project Codename" src="https://img.shields.io/github/package-json/build_name/KillovSky/Iris?label=Latest%20Codename"></a>
-    <a href="https://github.com/KillovSky/Iris/blob/main/.github/CHANGELOG.md"><img alt="Last Update" src="https://img.shields.io/github/package-json/build_date/KillovSky/Iris?label=Latest%20Update"></a>
-    <a href="https://github.com/KillovSky/iris/commits/main"><img alt="GitHub Commits" src="https://img.shields.io/github/commit-activity/y/KillovSky/Iris?label=Commits&style=flat-square"></a>
-    <a href="https://github.com/KillovSky/iris/stargazers/"><img title="GitHub Stars" src="https://img.shields.io/github/stars/KillovSky/iris?label=Stars&style=flat-square"></a>
-    <a href="https://github.com/KillovSky/iris/network/members"><img title="GitHub Forks" src="https://img.shields.io/github/forks/KillovSky/iris?label=Forks&style=flat-square"></a>
-    <a href="https://github.com/KillovSky/iris/watchers"><img title="GitHub Watchers" src="https://img.shields.io/github/watchers/KillovSky/iris?label=Watchers&style=flat-square"></a>
-    <a href="https://www.codefactor.io/repository/github/killovsky/iris"><img alt="Code Quality" src="https://www.codefactor.io/repository/github/killovsky/iris/badge"></a>
-    <a href="http://isitmaintained.com/project/killovsky/iris"><img alt="Issue Resolution" src="http://isitmaintained.com/badge/resolution/killovsky/iris.svg"></a>
-    <a href="http://isitmaintained.com/project/killovsky/iris"><img alt="Open Issues" src="http://isitmaintained.com/badge/open/killovsky/iris.svg"></a>
-    <a href="https://hits.seeyoufarm.com"><img src="https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=https%3A%2F%2Fgithub.com%2FKillovSky%2FIris&count_bg=%2379C83D&title_bg=%23555555&icon=&icon_color=%23E7E7E7&title=Views+%28Since+01%2F04%2F24%29&edge_flat=false"/></a>
-    <a href="https://github.com/KillovSky/iris/pulls"><img alt="Pull Requests" src="https://img.shields.io/github/issues-pr/KillovSky/Iris?label=Pull%20Requests&style=flat-square"></a>
-    <a href="https://github.com/KillovSky/iris/graphs/contributors"><img alt="Contributors" src="https://img.shields.io/github/contributors/KillovSky/Iris?label=Contribuidores&style=flat-square"></a>
+  <a href="https://github.com/KillovSky/Iris/blob/main/LICENSE"><img alt="Licença MIT" src="https://img.shields.io/github/license/KillovSky/Iris?color=blue&label=Licença&style=flat-square"></a>
+  <a href="https://github.com/KillovSky/Iris"><img alt="Tamanho do repositório" src="https://img.shields.io/github/repo-size/KillovSky/Iris?label=Tamanho&style=flat-square"></a>
+  <a href="https://github.com/KillovSky/Iris/blob/main/CHANGELOG.md"><img alt="Versão" src="https://img.shields.io/github/package-json/v/KillovSky/Iris?label=Versão&style=flat-square"></a>
+  <a href="https://github.com/KillovSky/Iris/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/KillovSky/Iris/ci.yml?label=CI&style=flat-square"></a>
+  <a href="https://github.com/KillovSky/Iris/commits/main"><img alt="Commits" src="https://img.shields.io/github/commit-activity/y/KillovSky/Iris?label=Commits&style=flat-square"></a>
+  <a href="https://github.com/KillovSky/Iris/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/KillovSky/Iris?label=Stars&style=flat-square"></a>
+  <a href="https://github.com/KillovSky/Iris/network/members"><img alt="Forks" src="https://img.shields.io/github/forks/KillovSky/Iris?label=Forks&style=flat-square"></a>
 </p>
 
-## ⚠️ Mural Urgente
-  
-> Este mural é destinado a mensagens extremamente importantes. Por favor, leia com atenção.  
->  
-> Caso enfrente dificuldades ao instalar a Íris com a versão mais recente do `Node.js` no Windows, não se preocupe! Basta fazer o download da [Versão 20.19.0](https://nodejs.org/en/download), que resolverá o problema. A incompatibilidade está relacionada aos pacotes `Canvas` e `Sharp`. Essa questão não deve impactar usuários de Linux, MacOS, Termux ou demais; porém, se ocorrer, recomenda-se seguir o mesmo procedimento.  
-  
-## 📝 Sumário
+## Sumário
 
-1. [❓ O que é a Íris?](#-o-que-é-a-íris)
-2. [📚 Informações Adicionais](#-informações-adicionais)
-3. [🔗 Website](#-website)
-4. [📢 Considerações](#-considerações)
-5. [🌐 Outros Projetos](#-outros-projetos)
-6. [📱 Redes Sociais](#-redes-sociais)
-7. [🚀 Finalização](#-finalização)
+- [Sumário](#sumário)
+- [Sobre](#sobre)
+- [Recursos](#recursos)
+- [Requisitos](#requisitos)
+- [Instalação](#instalação)
+  - [Toolbox](#toolbox)
+- [Configuração](#configuração)
+- [Usando a Íris](#usando-a-íris)
+- [Painel web](#painel-web)
+- [Comandos dinâmicos](#comandos-dinâmicos)
+- [Idiomas](#idiomas)
+- [Arquitetura](#arquitetura)
+- [Plugins](#plugins)
+- [Desenvolvimento](#desenvolvimento)
+- [Docker](#docker)
+- [Contribuindo](#contribuindo)
+- [Uso de IA](#uso-de-ia)
+- [Comunidade](#comunidade)
+- [Licença](#licença)
 
-## ❓ O que é a Íris?
+## Sobre
 
-A Íris é uma base de BOT versátil para WhatsApp, em constante evolução, que pode ser integrada aos códigos de qualquer bot, aplicativo ou programação através de requests POST e da função interna `Indexer`, permitindo personalização e controle de forma externa sem a necessidade de alterar seu código interno oficial. Ainda em desenvolvimento, seu propósito é oferecer uma ampla gama de funcionalidades, atualizando-se regularmente com novos recursos, correções e melhorias para atender às necessidades dos usuários. O projeto é totalmente aberto, sem fins lucrativos e extremamente documentado, facilitando a adaptação e ideal para novos desenvolvedores criarem seus próprios projetos baseados nele.
+A Íris é uma bot de WhatsApp de código aberto escrita em TypeScript. A conexão
+com o WhatsApp usa o [Baileys](https://github.com/WhiskeySockets/Baileys), e
+todas as funcionalidades, de comandos a painel web, são plugins carregados por
+um núcleo pequeno (`Kernel` e `EventBus`).
 
-## 📚 Informações Adicionais
+A versão 2.0.0 (*Coffee*) é uma reescrita completa da Íris. A lista de mudanças
+está no [CHANGELOG](CHANGELOG.md) e a documentação completa fica na
+[Wiki](https://github.com/KillovSky/Iris/wiki).
 
-A partir da versão `1.1.5`, a maioria das informações, guias e tutoriais de edição serão centralizados na [Wiki do Projeto Íris](https://github.com/KillovSky/Iris/wiki).
+## Recursos
 
-## 🔗 Website
+- 136 comandos em 13 categorias: utilidades, jogos, economia, moderação,
+  mídia, memes, níveis e XP, entre outras. Use `!ajuda` para listar.
+- Painel web com terminal, dashboard de conversas no estilo do WhatsApp Web,
+  logs ao vivo, estatísticas, edição de configurações e documentação da API.
+- [Comandos dinâmicos](docs/wiki/Comandos-Dinamicos.md): respostas fixas criadas
+  em um arquivo JSON, sem escrever código.
+- Catálogos de idioma em `pt-BR` e `en-US`, com scripts para sincronizar e
+  traduzir novos idiomas.
+- Banco SQLite via `node:sqlite`, com `better-sqlite3` como alternativa.
+- Permissões por nível, antispam, níveis e XP, boas-vindas de grupo, backups e agendador.
+- Imagem Docker e testes automatizados no CI.
 
-Agora temos um website para a Íris! Para acessá-lo, basta [clicar aqui](https://killovsky.github.io/Iris). Lembre-se de que a opção de login, logs e configuração está destinada apenas a conexões locais. Tentar utilizá-la neste site levará você à página inicial. Além disso, escondi easter eggs na página e nos arquivos markdown, javascript e outros. Talvez usar um pouco de **RAW** ou Nuka-Cola te faça **ver** as coisas de **outro ponto de vista**.
+## Requisitos
 
-## 📢 Considerações
+- Node.js 22.5 ou superior
+- npm 10 ou superior
+- Python 3.10 ou superior (opcional, só para os scripts de idioma)
 
-Essa versão do Projeto Íris ainda está em desenvolvimento, e alguns bugs são esperados. Se encontrar algum, por favor, reporte aos desenvolvedores criando [Issues](https://github.com/KillovSky/Iris/issues/604).
+O `canvas`, o `sharp` e o `better-sqlite3` usam binários nativos. Na maioria dos
+sistemas eles vêm prontos; se a instalação falhar, veja o
+[Troubleshooting](docs/wiki/Troubleshooting.md).
 
-## 🌐 Outros Projetos
+## Instalação
 
-Além da Íris, desenvolvo diversas ferramentas de código aberto que podem ser utilizadas via 'require' e 'npm'. Para explorar mais projetos, confira [minha página no NPM](https://www.npmjs.com/~killovsky). Lembre-se de respeitar as licenças de uso de cada projeto conforme a [Lei Nº 9.610, de 19 de fevereiro de 1998](https://www.planalto.gov.br/ccivil_03/leis/l9610.htm).
+```bash
+git clone https://github.com/KillovSky/Iris.git
+cd Iris
+npm install
+cp databases/config.example.json databases/config.json
+```
 
-## 📱 Redes Sociais
+Edite o `databases/config.json` (veja [Configuração](#configuração)) e inicie:
 
-Para informar erros ou buscar suporte, utilize nossas redes sociais:
+```bash
+npm start
+```
 
-1. [Discord](https://discord.gg/ZtN9UH7XZu)
-2. [Telegram](https://t.me/PROJETOIRIS)
-3. [Issues](https://github.com/KillovSky/Iris/issues/604)
+Na primeira execução, o QR Code para parear o WhatsApp aparece no terminal.
 
-Não oferecemos suporte via WhatsApp, portanto, utilize apenas essas redes sociais e a seção de issues para contatar os desenvolvedores.
+Guias por plataforma na Wiki:
+[Linux](docs/wiki/Instalacao-Linux.md),
+[Windows](docs/wiki/Instalacao-Windows.md),
+[Termux](docs/wiki/Instalacao-Termux.md) e
+[instalação universal](docs/wiki/Instalacao-Universal.md).
 
-## 🚀 Finalização
+### Toolbox
 
-Espero que você aprecie o Projeto Íris. Desenvolvi-o com dedicação, priorizando a liberdade de acesso e compartilhamento. Minha intenção é oferecer algo útil a todos, sem custos ocultos nem segredos. Seja bem-vindo a um projeto que representa a essência do código aberto. Divirta-se e até a próxima!
+O projeto inclui um menu de gerenciamento em shell:
+
+```bash
+npm run cli              # menu interativo
+npm run cli -- --list    # lista as opções
+npm run cli -- doctor    # executa uma opção pelo nome
+```
+
+## Configuração
+
+O arquivo principal é o `databases/config.json`. Os campos mais usados:
+
+```json
+{
+  "yourName": "Seu nome",
+  "owner": ["5511999999999@s.whatsapp.net", "1234567890@lid"],
+  "secretKey": "uma-senha-longa",
+  "prefixes": ["!"],
+  "language": "pt-BR"
+}
+```
+
+| Campo | Descrição |
+|-------|-----------|
+| `yourName` | Seu nome. Também é o usuário de login do painel web |
+| `owner` | JIDs com acesso total, nos formatos `@s.whatsapp.net` e `@lid` |
+| `secretKey` | Senha de login do painel web e chave de assinatura das sessões |
+| `prefixes` | Prefixos que acionam comandos |
+| `language` | Idioma das respostas (`pt-BR` ou `en-US`) |
+
+Cada plugin tem sua própria seção em `plugins`, por exemplo `iris/terminal`.
+Todas as opções estão em `databases/config.example.json` e na página
+[Configuração](docs/wiki/Configuracao.md) da Wiki.
+
+O `config.json` está no `.gitignore`. Não o envie para o repositório.
+
+## Usando a Íris
+
+Envie `!ajuda` em uma conversa para ver as categorias. `!ajuda <categoria>`
+lista os comandos de uma categoria e `!ajuda <comando>` mostra os detalhes de
+um comando. A lista completa está em [Comandos](docs/wiki/Comandos.md).
+
+## Painel web
+
+O plugin `iris/terminal` publica um servidor HTTP (porta 3000 por padrão):
+
+| Endereço | Conteúdo |
+|----------|----------|
+| `/` | Página inicial |
+| `/login` | Autenticação (usuário `yourName`, senha `secretKey`) |
+| `/dashboard` | Conversas, grupos, mensagens e envio |
+| `/terminal` | Shell e REPL em tempo real |
+| `/logs` e `/stats` | Logs ao vivo e métricas do processo |
+| `/config` | Edição das configurações |
+| `/api-docs` | Documentação da API REST |
+| `/command-generator` | Gerador de comandos (TypeScript e JSON dinâmico) |
+
+Segurança do painel:
+
+- sessões assinadas com HMAC e vinculadas ao IP do cliente;
+- limite progressivo de tentativas de login (`ok`, `blocked`, `hacked` e
+  `prank`);
+- TLS 1.2 ou superior quando há certificado configurado;
+- cookies `HttpOnly` e `SameSite=Strict`;
+- registro de auditoria de todas as tentativas.
+
+Se o painel ficar exposto na internet, use HTTPS e uma `secretKey` forte. Mais
+detalhes em [Terminal Web](docs/wiki/Terminal-Web.md) e
+[docs/architecture/terminal-plugin.md](docs/architecture/terminal-plugin.md).
+
+## Comandos dinâmicos
+
+Respostas fixas podem ser criadas no `databases/dynamic-commands.json`:
+
+```json
+[
+  {
+    "command": "regras",
+    "aliases": ["rules"],
+    "reply": "Oi, {{user}}! Leia as regras do grupo.",
+    "groupOnly": true
+  }
+]
+```
+
+O arquivo é relido automaticamente. Há opções de mídia, restrição a
+administradores e variáveis; veja [Comandos dinâmicos](docs/wiki/Comandos-Dinamicos.md).
+
+## Idiomas
+
+Os textos ficam em `locales/<idioma>.json`, e o `pt-BR` é a referência. Dois
+scripts em `scripts/i18n/` mantêm os demais idiomas em dia:
+
+```bash
+npm run i18n:sync                    # alinha as chaves ao pt-BR
+npm run i18n:translate -- en-US      # traduz o que estiver pendente
+npm run i18n:check                   # confere se está tudo sincronizado
+```
+
+Instruções completas na página [Tradução](docs/wiki/Traducao.md).
+
+## Arquitetura
+
+O código é dividido em camadas, e cada uma só depende das anteriores:
+
+```
+contracts/         interfaces, sem implementação
+core/              Kernel e EventBus
+infrastructure/    implementações concretas (SQLite, console, cache, i18n)
+plugins/           funcionalidades com ciclo de vida gerenciado
+modules/commands/  comandos de usuário
+utils/             utilitários
+```
+
+Os módulos não se importam diretamente: eles se comunicam pelo plugin
+`iris/indexer`, que carrega comandos e serviços sob demanda.
+
+```typescript
+const sql   = indexer.service<ISql>('iris/sql');
+const nums  = indexer.util<NumbersModule>('numbers');
+const chess = await indexer.load('chess');
+```
+
+Detalhes em [docs/architecture/core.md](docs/architecture/core.md).
+
+## Plugins
+
+| Plugin | Função |
+|--------|--------|
+| `iris/launcher` | Verificação de pré-requisitos e banner de inicialização |
+| `iris/health` | Monitoramento de saúde do sistema |
+| `iris/sql` | Banco SQLite com repositórios tipados |
+| `iris/cep` | Motor de processamento de eventos (janelas, correlação e pipelines), usado pelo antispam e pelo leveling |
+| `iris/indexer` | Gateway universal de comandos, serviços e utilitários |
+| `iris/permissions` | Permissões por nível de usuário |
+| `iris/session` | Conexão com o WhatsApp (Baileys) |
+| `iris/connection` | Reconexão automática e exibição do QR Code |
+| `iris/terminal` | Painel web remoto (HTTP/HTTPS, Socket.IO e WebSocket) |
+| `iris/antispam` | Detecção de spam por janela deslizante |
+| `iris/leveling` | XP e ranking |
+| `iris/groups` | Boas-vindas, despedidas e antilink |
+| `iris/dialogue` | Respostas naturais em vários idiomas, armazenadas no SQLite |
+| `iris/game-listener` | Respostas de jogos sem prefixo |
+| `iris/dynamic-commands` | Comandos definidos em JSON |
+| `iris/messaging` | Pipeline de mensagens e despacho de comandos |
+| `iris/reload` | Recarga de módulos quando os arquivos mudam |
+| `iris/media` | Processamento de imagens, figurinhas e buffers de URL |
+| `iris/ai` | IA de texto e imagem, com vários provedores (nuvem e locais) e fallback |
+| `iris/shell` | Execução de comandos shell com lista de permitidos e timeout |
+| `iris/backup` | Backups automáticos com rotação |
+| `iris/scheduler` | Agendamento de ações, com persistência |
+| `iris/autopilot` | Recursos automáticos opcionais, como alertas e sugestões de jogos e eventos |
+| `iris/events` | Eventos de raridade com multiplicadores de recursos |
+
+## Desenvolvimento
+
+```bash
+npm run dev          # inicia com recarga automática
+npm run typecheck    # verificação de tipos
+npm run lint         # ESLint
+npm test             # testes em TypeScript
+npm run test:i18n    # testes dos scripts de idioma
+npm run build:all    # compila para dist/
+```
+
+O guia de criação de comandos e plugins está em
+[Desenvolvimento](docs/wiki/Desenvolvimento.md), com exemplos na pasta
+[`Tutorial/`](Tutorial/README.md). O CI executa typecheck, testes e CodeQL em
+Node.js 22 e 24 a cada push e pull request.
+
+## Docker
+
+```bash
+docker build -t iris .
+```
+
+Ou com Docker Compose, a partir do exemplo:
+
+```bash
+cp docs/wiki/docker/docker-compose.example.yml docker-compose.yml
+docker compose up -d
+```
+
+Configuração completa em [Docker](docs/wiki/Docker.md).
+
+## Contribuindo
+
+Leia o [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir um pull request. Em
+resumo: faça um fork, crie uma branch, rode `npm run typecheck && npm test` e
+abra o PR preenchendo o template. Vulnerabilidades devem ser reportadas como
+descrito em [SECURITY.md](SECURITY.md).
+
+## Uso de IA
+
+Este projeto contou com ajuda de IA na programação e nas traduções. As IAs
+utilizadas foram as integradas ao [Codis](https://github.com/KillovSky/Codis),
+outro projeto do KillovSky.
+
+## Comunidade
+
+| Canal | Link |
+|-------|------|
+| Discord | [discord.gg/ZtN9UH7XZu](https://discord.gg/ZtN9UH7XZu) |
+| Telegram | [t.me/PROJETOIRIS](https://t.me/PROJETOIRIS) |
+| Issues | [github.com/KillovSky/Iris/issues](https://github.com/KillovSky/Iris/issues) |
+| NPM | [npmjs.com/~killovsky](https://npmjs.com/~killovsky) |
+| Links | [linktr.ee/killovsky](https://linktr.ee/killovsky) |
+
+O suporte não é prestado pelo WhatsApp.
+
+## Licença
+
+Distribuído sob a licença [MIT](LICENSE). Desenvolvido por
+[KillovSky](https://github.com/KillovSky), com o objetivo de manter o acesso e o
+compartilhamento livres. O projeto é aberto e sem fins lucrativos.

@@ -1,0 +1,154 @@
+/**
+ * Íris - Mobile & Responsive Styles
+ *
+ * Importado por todas as páginas do terminal.
+ * Não sobrescreve o design cyberpunk - apenas adapta o layout para telas pequenas.
+ *
+ * Breakpoints:
+ *   ≤ 900px  → tablet landscape / desktop pequeno
+ *   ≤ 640px  → tablet portrait / mobile grande
+ *   ≤ 420px  → mobile padrão
+ */
+
+/* hamburger: só aparece em mobile ──────────────────────────────────────── */
+.hamburger-btn { display: none; }
+
+/* mode bar no terminal ─────────────────────────────────────────────────── */
+#mode-bar {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .4rem 1rem;
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-border);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  font-size: 10px;
+}
+
+.mode-label {
+  color: var(--c-muted);
+  letter-spacing: 2px;
+  font-size: 9px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.mode-tabs { display: flex; gap: 2px; }
+
+.mode-tab {
+  padding: 4px 12px;
+  background: transparent;
+  border: 1px solid var(--c-border);
+  color: var(--c-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: .2s;
+}
+.mode-tab:hover  { color: var(--c-glow); border-color: rgba(0,255,224,.3); }
+.mode-tab.active { color: var(--c-glow); border-color: var(--c-glow); background: rgba(0,255,224,.06); box-shadow: 0 0 8px rgba(0,255,224,.15); }
+
+.repl-bin-wrap { display: flex; align-items: center; gap: .5rem; }
+.repl-bin-input {
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+  color: var(--c-glow);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 3px 8px;
+  width: 110px;
+  outline: none;
+}
+.repl-bin-input:focus { border-color: var(--c-glow); }
+
+.shell-label { color: var(--c-muted); font-size: 9px; letter-spacing: 1px; margin-left: auto; }
+
+/* tablet landscape (≤ 900px) ──────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .titlebar-nav { display: none; flex-direction: column; position: absolute; top: var(--titlebar-h); left: 0; right: 0; z-index: 200; background: var(--c-surface); border-bottom: 1px solid var(--c-border); padding: .5rem 0; }
+  .titlebar-nav.nav-open { display: flex; }
+  .titlebar-nav .nav-link { padding: .7rem 1.5rem; font-size: 11px; border: none; }
+  .hamburger-btn { display: flex !important; }
+  .titlebar-info .titlebar-path { display: none; }
+}
+
+/* tablet portrait / mobile grande (≤ 640px) ───────────────────────────── */
+@media (max-width: 640px) {
+  :root { --titlebar-h: 48px; --input-h: 56px; }
+
+  #terminal-titlebar {
+    padding: 0 .75rem;
+    gap: .5rem;
+  }
+
+  .titlebar-logo { width: 26px; height: 26px; font-size: 11px; }
+  .titlebar-name { font-size: 10px; letter-spacing: 2px; }
+
+  .ctrl-btn {
+    padding: 4px 8px;
+    font-size: 9px;
+  }
+
+  /* terminal input row */
+  #terminal-input-row {
+    padding: .4rem .6rem;
+    gap: .4rem;
+  }
+  .terminal-prompt { display: none; } /* esconde o prompt em mobile - fica na mode bar */
+  .terminal-input { font-size: 13px; padding: .4rem .5rem; }
+  .terminal-send-btn { width: 40px; height: 40px; font-size: 16px; flex-shrink: 0; }
+
+  /* mode bar em mobile: scroll horizontal */
+  #mode-bar { overflow-x: auto; flex-wrap: nowrap; gap: .4rem; scrollbar-width: none; }
+  #mode-bar::-webkit-scrollbar { display: none; }
+  .shell-label { display: none; }
+
+  /* config body */
+  #cfg-body { padding: 1rem .75rem 3rem; }
+
+  /* login */
+  .login-wrap { padding: 1rem .75rem; }
+  .login-card { padding: 1.5rem 1rem; }
+
+  /* stats grid */
+  #stats-grid { grid-template-columns: 1fr !important; padding: .75rem; }
+  .s-card.wide { grid-column: span 1 !important; }
+}
+
+/* mobile padrão (≤ 420px) ─────────────────────────────────────────────── */
+@media (max-width: 420px) {
+  .titlebar-name { letter-spacing: 1px; }
+
+  .status-text { display: none; } /* só o dot em telas muito pequenas */
+
+  .terminal-input { font-size: 14px; }
+
+  /* tabs do config */
+  .tab-btn { padding: 8px 10px; font-size: 9px; letter-spacing: 1px; }
+
+  /* output do terminal - fonte menor para caber mais conteúdo */
+  #terminal-output { font-size: 11px; }
+
+  /* Botões de ação - área de toque mínima 44px (WCAG) */
+  .ctrl-btn, .mode-tab, .tab-btn { min-height: 36px; min-width: 36px; }
+  .terminal-send-btn { min-height: 44px; min-width: 44px; }
+
+  /* Scroll bounce no iOS */
+  #terminal-output-wrap, #cfg-body, #stats-grid { -webkit-overflow-scrolling: touch; }
+}
+
+/* touch: aumentar área clicável de todos os links de nav ──────────────── */
+@media (hover: none) and (pointer: coarse) {
+  .nav-link { padding: .8rem 1rem; }
+  .ctrl-btn { padding: .5rem .75rem; }
+}
+
+/* safe area para notch / home bar no iOS ────────────────────────────── */
+@supports (padding: env(safe-area-inset-bottom)) {
+  #terminal-input-row, #cfg-body {
+    padding-bottom: calc(.5rem + env(safe-area-inset-bottom));
+  }
+}
