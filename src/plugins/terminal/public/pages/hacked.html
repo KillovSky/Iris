@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hackeando seu computador...</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:#000;color:#0f0;font-family:'Courier New',monospace;overflow:hidden;height:100vh}
+    #matrix{position:fixed;inset:0;z-index:0}
+    #overlay{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:2rem;text-align:center}
+    #overlay h1{font-size:clamp(1.5rem,4vw,3rem);color:#0f0;text-shadow:0 0 20px #0f0;margin-bottom:1.5rem;letter-spacing:4px;animation:flicker 1.5s infinite}
+    @keyframes flicker{0%,100%{opacity:1}50%{opacity:.7}}
+    #overlay p{font-size:1rem;color:#aaffaa;margin:.5rem 0;letter-spacing:1px}
+    .redirect-text{color:#ff4444;margin-top:1rem;font-size:.9rem}
+    .progress-wrap{width:min(500px,90vw);height:28px;background:#111;border:1px solid #0f0;margin-top:1.5rem;border-radius:2px;overflow:hidden;box-shadow:0 0 10px #0f08}
+    #progress-bar{height:100%;width:0;background:linear-gradient(90deg,#003300,#00ff00);transition:width 1s linear;box-shadow:0 0 8px #0f0}
+    #hacker-image{position:fixed;bottom:0;right:0;width:min(300px,45vw);opacity:.85;z-index:20;pointer-events:none}
+    .skull{font-size:3rem;margin-bottom:1rem;animation:spin 3s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <div id="overlay">
+    <div class="skull">💀</div>
+    <h1>VOCÊ FOI HACKEADO :)</h1>
+    <p>NÓS TE AVISAMOS PARA FICAR LONGE DO LOGIN.</p>
+    <p>Transferindo dados confidenciais para a nuvem...</p>
+    <p class="redirect-text" id="redirect-msg">Redirecionando em <span id="countdown">7</span>s...</p>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+  </div>
+  <img id="hacker-image" src="/assets/images/middle.png" alt="">
+  <script>
+    // Matrix rain
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+    const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    let cols, drops;
+    function init(){ cols=Math.floor(canvas.width/14); drops=Array(cols).fill(1); }
+    init(); window.addEventListener('resize', init);
+    function draw(){
+      ctx.fillStyle='rgba(0,0,0,0.05)'; ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle='#0f0'; ctx.font='14px monospace';
+      drops.forEach((y,i)=>{
+        const c=chars[Math.floor(Math.random()*chars.length)];
+        ctx.fillText(c,i*14,y*14);
+        if(y*14>canvas.height&&Math.random()>0.975) drops[i]=0;
+        drops[i]++;
+      });
+    }
+    setInterval(draw,35);
+
+    // Progress + redirect
+    let w=0, t=7;
+    const bar=document.getElementById('progress-bar');
+    const cd=document.getElementById('countdown');
+    const REDIRECT='https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+    const iv=setInterval(()=>{
+      w=Math.min(w+100/7,100); bar.style.width=w+'%';
+      t--; if(cd) cd.textContent=Math.max(t,0);
+      if(w>=100){ clearInterval(iv); window.top.location.href=REDIRECT; }
+    },1000);
+  </script>
+</body>
+</html>

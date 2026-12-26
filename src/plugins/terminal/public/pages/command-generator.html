@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Íris - Gerador de Comandos</title>
+  <link rel="stylesheet" href="../assets/css/terminal.css">
+  <link rel="stylesheet" href="../assets/css/mobile.css">
+  <style>
+    body { overflow: auto; }
+    #gen-root { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* ── layout ─────────────────────────────────────────────────────── */
+    #gen-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 0;
+      max-height: calc(100vh - var(--titlebar-h));
+      overflow: hidden;
+    }
+
+    /* ── form panel (esquerda) ───────────────────────────────────────── */
+    #gen-form {
+      padding: 1.5rem 1.25rem;
+      border-right: 1px solid var(--c-border);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .gen-section {
+      border: 1px solid var(--c-border);
+      padding: 1rem;
+      position: relative;
+    }
+    .gen-section::before {
+      content: attr(data-title);
+      position: absolute;
+      top: -9px; left: 12px;
+      background: var(--c-bg);
+      padding: 0 6px;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--c-glow);
+      text-transform: uppercase;
+    }
+
+    .field { display: flex; flex-direction: column; gap: .35rem; }
+    .field-label {
+      font-size: 9px; letter-spacing: 2px; color: var(--c-muted);
+      text-transform: uppercase;
+    }
+    .field-input, .field-select, .field-textarea {
+      background: var(--c-bg);
+      border: 1px solid var(--c-border);
+      color: var(--c-text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: .45rem .65rem;
+      outline: none;
+      transition: border-color .2s;
+      width: 100%;
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: var(--c-glow);
+      box-shadow: 0 0 0 2px rgba(0,255,224,.08);
+    }
+    .field-textarea { min-height: 80px; resize: vertical; }
+    .field-hint { font-size: 9px; color: var(--c-muted); line-height: 1.5; }
+
+    /* toggles */
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; }
+    .toggle-label { font-size: 10px; color: var(--c-text); }
+    .toggle-wrap { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+    .toggle-wrap input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .toggle-slider {
+      position: absolute; inset: 0; cursor: pointer;
+      background: var(--c-border); transition: .3s;
+    }
+    .toggle-slider::after {
+      content: ''; position: absolute;
+      width: 14px; height: 14px; left: 3px; top: 3px;
+      background: var(--c-muted); transition: .3s;
+    }
+    .toggle-wrap input:checked + .toggle-slider { background: rgba(0,255,224,.25); }
+    .toggle-wrap input:checked + .toggle-slider::after { background: var(--c-glow); transform: translateX(16px); box-shadow: 0 0 6px var(--c-glow); }
+
+    /* type selector pills */
+    .type-pills { display: flex; flex-wrap: wrap; gap: .3rem; }
+    .type-pill {
+      padding: 3px 10px;
+      font-size: 9px; letter-spacing: 1px; text-transform: uppercase;
+      border: 1px solid var(--c-border); color: var(--c-muted);
+      cursor: pointer; background: transparent; transition: .2s;
+    }
+    .type-pill.active { color: var(--c-glow); border-color: var(--c-glow); background: rgba(0,255,224,.06); }
+
+    /* action buttons */
+    .gen-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .gen-btn {
+      flex: 1; min-width: 120px;
+      padding: .55rem .75rem;
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px;
+      text-transform: uppercase; cursor: pointer; border: 1px solid; transition: .2s;
+    }
+    .gen-btn-primary { background: var(--c-glow); color: #000; border-color: var(--c-glow); }
+    .gen-btn-primary:hover { background: #fff; }
+    .gen-btn-ghost { background: transparent; color: var(--c-glow); border-color: rgba(0,255,224,.3); }
+    .gen-btn-ghost:hover { border-color: var(--c-glow); background: rgba(0,255,224,.05); }
+    .gen-btn-danger { background: transparent; color: var(--c-err); border-color: rgba(255,61,90,.3); }
+    .gen-btn-danger:hover { border-color: var(--c-err); background: rgba(255,61,90,.05); }
+
+    /* ── preview / output panel (direita) ───────────────────────────── */
+    #gen-preview {
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+
+    #preview-tabs {
+      display: flex; border-bottom: 1px solid var(--c-border); flex-shrink: 0;
+    }
+    .ptab {
+      padding: 10px 20px;
+      font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px;
+      text-transform: uppercase; background: transparent; border: none;
+      border-bottom: 2px solid transparent; color: var(--c-muted); cursor: pointer; transition: .2s;
+    }
+    .ptab:hover { color: var(--c-text); }
+    .ptab.active { color: var(--c-glow); border-bottom-color: var(--c-glow); }
+
+    .ptab-panel { display: none; flex: 1; overflow-y: auto; }
+    .ptab-panel.active { display: block; }
+
+    /* code output */
+    #code-output-wrap { position: relative; height: 100%; }
+    #code-output {
+      width: 100%; height: 100%;
+      background: var(--c-bg); color: var(--c-text);
+      font-family: var(--font-mono); font-size: 12px; line-height: 1.7;
+      padding: 1.25rem; border: none; outline: none; resize: none;
+      tab-size: 2;
+    }
+    .copy-btn {
+      position: absolute; top: .75rem; right: .75rem;
+      padding: 4px 12px; font-family: var(--font-mono); font-size: 9px;
+      letter-spacing: 2px; background: transparent; border: 1px solid var(--c-border);
+      color: var(--c-muted); cursor: pointer; text-transform: uppercase; transition: .2s;
+    }
+    .copy-btn:hover { color: var(--c-glow); border-color: var(--c-glow); }
+
+    /* dynamic commands preview */
+    #dyn-output {
+      padding: 1.25rem;
+      font-family: var(--font-mono); font-size: 12px; line-height: 1.7;
+      white-space: pre-wrap; color: var(--c-text);
+    }
+
+    /* guide panel */
+    #guide-panel { padding: 1.5rem; }
+    .guide-step {
+      border-left: 2px solid var(--c-border); padding: .75rem 1rem; margin-bottom: 1rem;
+    }
+    .guide-step.current { border-color: var(--c-glow); }
+    .guide-step-num { font-size: 9px; color: var(--c-glow); letter-spacing: 2px; }
+    .guide-step-title { font-size: 12px; color: var(--c-text); margin: .25rem 0; }
+    .guide-step-desc { font-size: 11px; color: var(--c-muted); line-height: 1.6; }
+    code { background: rgba(0,255,224,.08); padding: 1px 5px; color: var(--c-glow); font-size: 11px; }
+
+    /* ── toast ───────────────────────────────────────────────────────── */
+    #toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      padding: .6rem 1.25rem; background: var(--c-glow); color: #000;
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 1px;
+      opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 1000;
+    }
+    #toast.show { opacity: 1; }
+
+    /* ── mobile ──────────────────────────────────────────────────────── */
+    @media (max-width: 800px) {
+      #gen-body { grid-template-columns: 1fr; max-height: none; overflow: visible; }
+      #gen-preview { min-height: 400px; border-top: 1px solid var(--c-border); }
+      #code-output { min-height: 300px; }
+    }
+  </style>
+</head>
+<body>
+<div id="gen-root">
+
+  <!-- Titlebar -->
+  <div id="terminal-titlebar">
+    <div class="titlebar-left">
+      <div class="titlebar-logo">Í</div>
+      <div class="titlebar-info">
+        <span class="titlebar-name">GERADOR DE COMANDOS</span>
+        <span class="titlebar-path">iris command generator</span>
+      </div>
+      <nav class="titlebar-nav" id="main-nav">
+        <a href="/"                  class="nav-link">HOME</a>
+        <a href="/terminal"          class="nav-link">TERMINAL</a>
+        <a href="/logs"              class="nav-link">LOGS</a>
+        <a href="/stats"             class="nav-link">STATS</a>
+        <a href="/command-generator" class="nav-link active">GERADOR</a>
+        <a href="/config"            class="nav-link">CONFIG</a>
+        <a href="/api-docs"          class="nav-link">API</a>
+        <a href="/dashboard"         class="nav-link">DASHBOARD</a>
+      </nav>
+    </div>
+    <div class="titlebar-center"></div>
+    <div class="titlebar-right">
+      <button type="button" id="btn-hamburger" class="ctrl-btn hamburger-btn">☰</button>
+      <button type="button" id="btn-logout" class="ctrl-btn ctrl-danger" title="Sair">OFF</button>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div id="gen-body">
+
+    <!-- FORM LEFT -->
+    <div id="gen-form">
+
+      <!-- Tipo de saída -->
+      <div class="gen-section" data-title="Tipo de Saída">
+        <div class="field">
+          <span class="field-label">Quero gerar um(a)...</span>
+          <div class="type-pills">
+            <button class="type-pill active" data-type="command">Comando TS</button>
+            <button class="type-pill" data-type="dynamic">Cmd Dinâmico (JSON)</button>
+            <button class="type-pill" data-type="plugin">Plugin TS</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Identidade -->
+      <div class="gen-section" data-title="Identidade">
+        <div class="field">
+          <label class="field-label" for="f-name">Nome do Comando *</label>
+          <input type="text" id="f-name" class="field-input" placeholder="meu-comando" autocomplete="off" spellcheck="false">
+          <span class="field-hint">Sem espaços, sem prefixo. Ex: <code>ping</code>, <code>ban-user</code></span>
+        </div>
+        <div class="field" style="margin-top:.75rem">
+          <label class="field-label" for="f-aliases">Aliases (separados por vírgula)</label>
+          <input type="text" id="f-aliases" class="field-input" placeholder="p, pong, latencia" autocomplete="off">
+        </div>
+        <div class="field" style="margin-top:.75rem">
+          <label class="field-label" for="f-desc">Descrição</label>
+          <input type="text" id="f-desc" class="field-input" placeholder="Verifica a latência do bot" autocomplete="off">
+        </div>
+        <div class="field" style="margin-top:.75rem">
+          <label class="field-label" for="f-category">Categoria</label>
+          <select id="f-category" class="field-select">
+            <option value="util">util</option>
+            <option value="admin">admin</option>
+            <option value="fun">fun</option>
+            <option value="info">info</option>
+            <option value="media">media</option>
+            <option value="economy">economy</option>
+            <option value="games">games</option>
+            <option value="group">group</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Resposta -->
+      <div class="gen-section" data-title="Resposta">
+        <div class="field">
+          <label class="field-label" for="f-reply">Texto de resposta</label>
+          <textarea id="f-reply" class="field-textarea" placeholder="Olá, {{user}}! Comando funcionando. ✅"></textarea>
+          <span class="field-hint">Variáveis: <code>{{user}}</code> <code>{{sender}}</code> <code>{{group}}</code> <code>{{text}}</code></span>
+        </div>
+        <div class="field" style="margin-top:.75rem">
+          <label class="field-label" for="f-i18n-key">Chave i18n (opcional)</label>
+          <input type="text" id="f-i18n-key" class="field-input" placeholder="command.meu-comando.reply" autocomplete="off">
+          <span class="field-hint">Se preenchido, o código usará i18n em vez de texto direto.</span>
+        </div>
+      </div>
+
+      <!-- Restrições -->
+      <div class="gen-section" data-title="Restrições">
+        <div class="field">
+          <label class="field-label" for="f-minargs">Mínimo de argumentos</label>
+          <input type="number" id="f-minargs" class="field-input" value="0" min="0" max="20">
+        </div>
+        <div style="margin-top:.75rem; display: flex; flex-direction: column; gap:.6rem;">
+          <div class="toggle-row">
+            <span class="toggle-label">Só admins do grupo</span>
+            <label class="toggle-wrap"><input type="checkbox" id="f-admin"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label">Só funciona em grupos</span>
+            <label class="toggle-wrap"><input type="checkbox" id="f-group"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label">Só em conversas privadas</span>
+            <label class="toggle-wrap"><input type="checkbox" id="f-private"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label">Só o dono do bot</span>
+            <label class="toggle-wrap"><input type="checkbox" id="f-owner"><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Funcionalidades extras (só para TS) -->
+      <div class="gen-section" data-title="Extras (Typescript)" id="section-extras">
+        <div style="display: flex; flex-direction: column; gap:.6rem;">
+          <div class="toggle-row">
+            <span class="toggle-label">Acessar banco de dados</span>
+            <label class="toggle-wrap"><input type="checkbox" id="f-db"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label">Usar utilitários (numbers, strings...)</span>
+            <label class="toggle-wrap"><input type="checkbox" id="f-utils"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label">Usar sistema de permissões</span>
+            <label class="toggle-wrap"><input type="checkbox" id="f-perms"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label">Incluir exemplo de log</span>
+            <label class="toggle-wrap"><input type="checkbox" id="f-log" checked><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ações -->
+      <div class="gen-actions">
+        <button type="button" class="gen-btn gen-btn-primary" id="btn-generate">⚡ GERAR</button>
+        <button type="button" class="gen-btn gen-btn-ghost"   id="btn-reset">↺ LIMPAR</button>
+      </div>
+
+    </div><!-- /gen-form -->
+
+    <!-- PREVIEW RIGHT -->
+    <div id="gen-preview">
+      <div id="preview-tabs">
+        <button class="ptab active" data-tab="code">📄 Código</button>
+        <button class="ptab" data-tab="dynamic">🧩 JSON Dinâmico</button>
+        <button class="ptab" data-tab="guide">📖 Guia</button>
+      </div>
+
+      <!-- Código TS -->
+      <div class="ptab-panel active" id="tab-code">
+        <div id="code-output-wrap">
+          <textarea id="code-output" readonly spellcheck="false" placeholder="// Preencha o formulário e clique em ⚡ GERAR"></textarea>
+          <button class="copy-btn" id="btn-copy">COPIAR</button>
+        </div>
+      </div>
+
+      <!-- JSON dinâmico -->
+      <div class="ptab-panel" id="tab-dynamic">
+        <pre id="dyn-output">// Preencha o formulário e clique em ⚡ GERAR</pre>
+        <button class="copy-btn" id="btn-copy-dyn" style="position:relative;top:0;right:0;margin:0 1.25rem 1rem;">COPIAR JSON</button>
+      </div>
+
+      <!-- Guia -->
+      <div class="ptab-panel" id="tab-guide">
+        <div id="guide-panel">
+          <div class="gen-section" data-title="Como usar este gerador" style="margin-bottom:1.5rem">
+            <p style="font-size:11px;color:var(--c-text);line-height:1.8">
+              Este gerador cria o esqueleto do seu comando ou plugin da Íris.
+              O código gerado é um <strong style="color:var(--c-glow)">template pronto para usar</strong> - basta copiar para o lugar certo e implementar sua lógica.
+            </p>
+          </div>
+
+          <div class="guide-step current">
+            <div class="guide-step-num">PASSO 1</div>
+            <div class="guide-step-title">Preencha o formulário</div>
+            <div class="guide-step-desc">Defina o nome, aliases, descrição e restrições. Clique em ⚡ GERAR.</div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">PASSO 2 - Comando TypeScript</div>
+            <div class="guide-step-title">Salve o arquivo</div>
+            <div class="guide-step-desc">Copie o código gerado para <code>src/modules/commands/nome-do-comando/index.ts</code></div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">PASSO 3 - Comando TypeScript</div>
+            <div class="guide-step-title">Registre no registry</div>
+            <div class="guide-step-desc">
+              Abra <code>src/modules/commands/registry.ts</code> e adicione:<br>
+              <code>import { handler as X, meta as XMeta } from './nome/index.js';</code><br>
+              <code>{ handler: X, meta: XMeta },</code>
+            </div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">PASSO 2 - Comando Dinâmico (JSON)</div>
+            <div class="guide-step-title">Adicione ao dynamic-commands.json</div>
+            <div class="guide-step-desc">
+              Copie o objeto JSON gerado e adicione ao array em <code>databases/dynamic-commands.json</code>.
+              O bot recarrega automaticamente a cada 30 segundos.
+            </div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">PASSO 4</div>
+            <div class="guide-step-title">Adicione os textos i18n</div>
+            <div class="guide-step-desc">
+              Em <code>locales/pt-BR.json</code>: <code>"command.nome.reply": "Sua resposta aqui"</code><br>
+              Em <code>locales/en-US.json</code>: <code>"command.nome.reply": "Your reply here"</code>
+            </div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">PASSO 5</div>
+            <div class="guide-step-title">Verifique os tipos</div>
+            <div class="guide-step-desc">Execute <code>npm run typecheck</code> no terminal. Zero erros = pronto! 🎉</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /gen-preview -->
+  </div><!-- /gen-body -->
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+
+// ── Estado ────────────────────────────────────────────────────────────────
+let currentType = 'command';
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const val = id => ($( id)?.value ?? '').trim();
+const checked = id => $( id)?.checked ?? false;
+
+function slugify(s) {
+  return s.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+}
+
+function showToast(msg, ms = 2000) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), ms);
+}
+
+function copyText(text) {
+  navigator.clipboard?.writeText(text)
+    .then(() => showToast('✓ Copiado para a área de transferência!'))
+    .catch(() => {
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('✓ Copiado!');
+    });
+}
+
+// ── Gerador: Comando TypeScript ───────────────────────────────────────────
+function generateCommand() {
+  const name      = slugify(val('f-name') || 'meu-comando');
+  const aliases   = val('f-aliases').split(',').map(a => `'${a.trim()}'`).filter(Boolean);
+  const desc      = val('f-desc')   || 'Descrição do comando';
+  const category  = val('f-category') || 'util';
+  const reply     = val('f-reply');
+  const i18nKey   = val('f-i18n-key') || `command.${name}.reply`;
+  const minArgs   = parseInt(val('f-minargs') || '0', 10);
+  const adminOnly = checked('f-admin');
+  const groupOnly = checked('f-group');
+  const privateOnly = checked('f-private');
+  const ownerOnly = checked('f-owner');
+  const useDb     = checked('f-db');
+  const useUtils  = checked('f-utils');
+  const usePerms  = checked('f-perms');
+  const useLog    = checked('f-log');
+
+  const imports = [];
+  if (useDb)    imports.push("import type { ISql }         from '../../plugins/sql/index.js';");
+  if (usePerms) imports.push("import type { IPermissions } from '../../plugins/permissions/index.js';");
+
+  const utilBlock = useUtils ? `
+  // Utilitários: acesso síncrono via Indexer (sem I/O)
+  // const nums  = indexer.util<{ random: (a: number, b: number) => number }>('numbers');
+  // const strs  = indexer.util<{ capitalize: (s: string) => string }>('strings');
+` : '';
+
+  const dbBlock = useDb ? `
+  // Banco de dados via Indexer
+  const sql = indexer.service<ISql>('iris/sql');
+  // const user = sql.leveling.get(message.sender);
+` : '';
+
+  const permsBlock = usePerms ? `
+  // Verificar permissões
+  const perms = indexer.service<IPermissions>('iris/permissions');
+  // const isAdmin = perms.isAdmin(message.sender, message.groupId);
+` : '';
+
+  const replyBlock = reply
+    ? (val('f-i18n-key')
+      ? `  const texto = i18n.get('${i18nKey}', { user: message.pushName ?? message.sender });\n  await reply(texto);`
+      : `  await reply(${JSON.stringify(reply)}.replace('{{user}}', message.pushName ?? message.sender));`)
+    : `  const texto = i18n.get('${i18nKey}', { user: message.pushName ?? message.sender });\n  await reply(texto);`;
+
+  const logBlock = useLog
+    ? `\n  // Registrar execução no log\n  logger.info('${name}.executed', { sender: message.sender });`
+    : '';
+
+  const code = `/**
+ * Comando: ${name}
+ * Descrição: ${desc}
+ *
+ * Gerado por: Íris Command Generator
+ * Caminho: src/modules/commands/${name}/index.ts
+ */
+
+import type { CommandContext } from '../contracts.js';${imports.length ? '\n' + imports.join('\n') : ''}
+
+// ─── Metadados ────────────────────────────────────────────────────────────
+export const meta = {
+  name:         '${name}',
+  aliases:      [${aliases.join(', ')}],
+  description:  '${desc}',
+  category:     '${category}',
+  minArgs:      ${minArgs},
+  adminOnly:    ${adminOnly},
+  groupOnly:    ${groupOnly},
+  privateOnly:  ${privateOnly},
+  ownerOnly:    ${ownerOnly},
+} as const;
+
+// ─── Handler ──────────────────────────────────────────────────────────────
+export async function handler(ctx: CommandContext): Promise<void> {
+  const { message, reply, indexer, i18n${useLog ? ', logger' : ''} } = ctx;
+${utilBlock}${dbBlock}${permsBlock}
+  // ── Sua lógica aqui ─────────────────────────────────────────────────
+${replyBlock}${logBlock}
+}
+
+/*
+ * PRÓXIMOS PASSOS:
+ *
+ * 1. Registre em src/modules/commands/registry.ts:
+ *    import { handler as ${name.replace(/-/g, '_')}, meta as ${name.replace(/-/g, '_')}Meta } from './${name}/index.js';
+ *    { handler: ${name.replace(/-/g, '_')}, meta: ${name.replace(/-/g, '_')}Meta },
+ *
+ * 2. Adicione textos em locales/pt-BR.json e locales/en-US.json:
+ *    "${i18nKey}": "Sua resposta aqui"
+ *
+ * 3. Verifique os tipos: npm run typecheck
+ */
+`;
+
+  return code;
+}
+
+// ── Gerador: Plugin TypeScript ────────────────────────────────────────────
+function generatePlugin() {
+  const name  = slugify(val('f-name') || 'meu-plugin');
+  const iface = name.replace(/-./g, m => m[1].toUpperCase()).replace(/^./, m => m.toUpperCase());
+  const cls   = iface;
+  const desc  = val('f-desc') || 'Plugin gerado pelo Iris Command Generator';
+
+  return `/**
+ * Plugin: ${name}
+ * Descrição: ${desc}
+ *
+ * Gerado por: Íris Command Generator
+ * Caminho: src/plugins/${name}/index.ts
+ */
+
+import { BasePlugin }         from '../base-plugin.js';
+import type { PluginContext } from '../../contracts/plugin.js';
+
+// ─── Interface pública ────────────────────────────────────────────────────
+export interface I${iface} {
+  // Declare aqui os métodos que outros módulos podem chamar
+  ping(): string;
+}
+
+// ─── Implementação ────────────────────────────────────────────────────────
+export class ${cls}Plugin extends BasePlugin implements I${iface} {
+  readonly meta = {
+    id:           'iris/${name}',
+    version:      '1..0',
+    description:  '${desc}',
+    dependencies: [] as string[],
+  } as const;
+
+  #timer: NodeJS.Timeout | null = null;
+
+  protected override async onInit(ctx: PluginContext): Promise<void> {
+    // Registrar no ServiceRegistry - permite acesso via indexer.service<I${iface}>('iris/${name}')
+    ctx.services.register('iris/${name}', this);
+    ctx.logger.info('${name}.init');
+  }
+
+  protected override async onStart(ctx: PluginContext): Promise<void> {
+    // Iniciar timers, subscriptions, conexões
+    this.#timer = setInterval(() => {
+      ctx.logger.debug('${name}.tick');
+    }, 60_000);
+    ctx.logger.info('${name}.started');
+  }
+
+  protected override async onStop(_ctx: PluginContext): Promise<void> {
+    // Cancelar tudo que foi aberto no onStart
+    if (this.#timer) { clearInterval(this.#timer); this.#timer = null; }
+  }
+
+  protected override async onDispose(_ctx: PluginContext): Promise<void> {
+    // Liberar recursos finais (conexões de banco, handles, etc.)
+  }
+
+  // ─── Métodos públicos ────────────────────────────────────────────────
+  ping(): string { return 'pong from ${name}'; }
+}
+
+/*
+ * PRÓXIMOS PASSOS:
+ *
+ * 1. Registre em src/bootstrap.ts:
+ *    import { ${cls}Plugin } from './plugins/${name}/index.js';
+ *    kernel.register(new ${cls}Plugin());
+ *
+ * 2. Use em qualquer comando:
+ *    import type { I${iface} } from '../../plugins/${name}/index.js';
+ *    const plugin = ctx.indexer.service<I${iface}>('iris/${name}');
+ *    const result = plugin.ping();
+ *
+ * 3. Verifique os tipos: npm run typecheck
+ */
+`;
+}
+
+// ── Gerador: JSON Dinâmico ────────────────────────────────────────────────
+function generateDynamic() {
+  const name    = slugify(val('f-name') || 'meu-comando');
+  const aliases = val('f-aliases').split(',').map(a => a.trim()).filter(Boolean);
+  const reply   = val('f-reply') || 'Olá, {{user}}! ✅';
+  const obj = {
+    command:   name,
+    ...(aliases.length ? { aliases } : {}),
+    reply,
+    adminOnly: checked('f-admin'),
+    groupOnly: checked('f-group'),
+    enabled:   true,
+  };
+  return JSON.stringify(obj, null, 2);
+}
+
+// ── Gerar e exibir ────────────────────────────────────────────────────────
+function generate() {
+  let tsCode = '', dynCode = '';
+
+  if (currentType === 'command') {
+    tsCode  = generateCommand();
+    dynCode = generateDynamic();
+  } else if (currentType === 'plugin') {
+    tsCode  = generatePlugin();
+    dynCode = '// Plugins não são criados via JSON dinâmico.\n// Use o código TypeScript gerado na aba "Código".';
+  } else {
+    tsCode  = '// Selecione "Comando TS" ou "Plugin TS" para gerar código TypeScript.';
+    dynCode = generateDynamic();
+  }
+
+  $('code-output').value = tsCode;
+  $('dyn-output').textContent = dynCode;
+
+  // Mudar para aba correta
+  if (currentType === 'dynamic') activateTab('dynamic');
+  else activateTab('code');
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────
+function activateTab(name) {
+  document.querySelectorAll('.ptab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.ptab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+}
+
+// ── Event listeners ───────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Type pills
+  document.querySelectorAll('.type-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.type-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentType = btn.dataset.type;
+      const extrasSection = $('section-extras');
+      if (extrasSection) extrasSection.style.display = currentType === 'dynamic' ? 'none' : '';
+    });
+  });
+
+  // Tabs
+  document.querySelectorAll('.ptab').forEach(btn => {
+    btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+  });
+
+  // Gerar
+  $('btn-generate')?.addEventListener('click', generate);
+
+  // Reset
+  $('btn-reset')?.addEventListener('click', () => {
+    ['f-name','f-aliases','f-desc','f-reply','f-i18n-key'].forEach(id => { if ($(id)) $(id).value = ''; });
+    ['f-admin','f-group','f-private','f-owner','f-db','f-utils','f-perms'].forEach(id => { if ($(id)) $(id).checked = false; });
+    if ($('f-log')) $('f-log').checked = true;
+    if ($('f-minargs')) $('f-minargs').value = '0';
+    $('code-output').value = '';
+    $('dyn-output').textContent = '// Preencha o formulário e clique em ⚡ GERAR';
+    showToast('Formulário limpo.');
+  });
+
+  // Copiar código
+  $('btn-copy')?.addEventListener('click', () => copyText($('code-output')?.value ?? ''));
+  $('btn-copy-dyn')?.addEventListener('click', () => copyText($('dyn-output')?.textContent ?? ''));
+
+  // Hamburger
+  $('btn-hamburger')?.addEventListener('click', () => $('main-nav')?.classList.toggle('nav-open'));
+
+  // Logout
+  $('btn-logout')?.addEventListener('click', async () => {
+    await fetch('/logout', { method: 'POST' });
+    window.location.href = '/login';
+  });
+
+  // Gerar ao pressionar Enter no campo nome
+  $('f-name')?.addEventListener('keydown', e => { if (e.key === 'Enter') generate(); });
+});
+</script>
+</body>
+</html>

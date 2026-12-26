@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Íris - Logs</title>
+  <link rel="stylesheet" href="/assets/css/terminal.css">
+  <link rel="stylesheet" href="/assets/css/mobile.css">
+  <style>
+    #logs-root { display:flex; flex-direction:column; height:100vh; }
+    #logs-toolbar {
+      height: var(--titlebar-h); flex-shrink:0;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 1rem; background:var(--c-surface);
+      border-bottom:1px solid var(--c-border); gap:1rem;
+    }
+    #logs-toolbar::after {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:1px;
+      background:linear-gradient(90deg,transparent,var(--c-glow) 30%,var(--c-glow) 70%,transparent);
+      opacity:.35;
+    }
+    .tb-left { display:flex; align-items:center; gap:10px; }
+    .tb-logo { width:28px; height:28px; border:1.5px solid var(--c-glow); border-radius:3px;
+      display:flex; align-items:center; justify-content:center;
+      font-family:var(--font-disp); font-size:12px; color:var(--c-glow); }
+    .tb-title { font-family:var(--font-disp); font-size:12px; letter-spacing:3px; color:var(--c-glow); }
+    .nav-links { display:flex; gap:.5rem; }
+    .nav-link {
+      padding:4px 12px; font-family:var(--font-mono); font-size:10px;
+      letter-spacing:2px; text-decoration:none; color:var(--c-muted);
+      border:1px solid transparent; transition:.2s;
+    }
+    .nav-link:hover, .nav-link.active {
+      color:var(--c-glow); border-color:rgba(0,255,224,.25);
+    }
+    .tb-right { display:flex; gap:.5rem; }
+    .ctrl-btn {
+      padding:4px 10px; background:transparent; border:1px solid var(--c-border);
+      color:var(--c-muted); font-family:var(--font-mono); font-size:10px;
+      letter-spacing:1px; cursor:pointer; transition:.2s;
+    }
+    .ctrl-btn:hover { color:var(--c-glow); border-color:var(--c-glow); }
+    .ctrl-danger:hover { color:var(--c-err); border-color:var(--c-err); }
+
+    #logs-filters {
+      display:flex; align-items:center; gap:.75rem; padding:.5rem 1rem;
+      background:#040b12; border-bottom:1px solid var(--c-border); flex-shrink:0; flex-wrap:wrap;
+    }
+    .filter-label { font-size:10px; color:var(--c-muted); letter-spacing:1px; }
+    .filter-btn {
+      padding:3px 10px; font-family:var(--font-mono); font-size:10px;
+      letter-spacing:1px; background:transparent; border:1px solid var(--c-border);
+      color:var(--c-muted); cursor:pointer; transition:.2s;
+    }
+    .filter-btn:hover { border-color:var(--c-glow); color:var(--c-glow); }
+    .filter-btn.active { border-color:var(--c-glow); color:var(--c-glow); background:rgba(0,255,224,.06); }
+    .filter-btn.lvl-warn.active  { border-color:var(--c-warn); color:var(--c-warn); background:rgba(255,179,64,.06); }
+    .filter-btn.lvl-error.active { border-color:var(--c-err);  color:var(--c-err);  background:rgba(255,61,90,.06); }
+    #filter-search {
+      flex:1; min-width:160px; max-width:320px;
+      background:transparent; border:1px solid var(--c-border);
+      color:var(--c-text); font-family:var(--font-mono); font-size:11px;
+      padding:3px 8px; outline:none;
+    }
+    #filter-search:focus { border-color:var(--c-glow); }
+    #logs-count { font-size:10px; color:var(--c-muted); letter-spacing:1px; margin-left:auto; }
+
+    #logs-output-wrap { flex:1; overflow-y:auto; padding:.5rem 1rem; }
+    #logs-output { font-size:12px; line-height:1.7; white-space:pre-wrap; word-break:break-all; }
+    .log-line { display:block; padding:1px 0; }
+    .log-line.hidden { display:none; }
+    .lvl-out   { color:var(--c-text); }
+    .lvl-info  { color:#5bc8f5; }
+    .lvl-warn  { color:var(--c-warn); }
+    .lvl-err   { color:var(--c-err); }
+    .lvl-debug { color:var(--c-muted); }
+    .lvl-cmd   { color:var(--c-cmd); }
+
+    #logs-status { text-align:center; padding:2rem; color:var(--c-muted); font-size:11px; letter-spacing:1px; }
+  </style>
+</head>
+<body>
+<div id="logs-root">
+
+  <div id="logs-toolbar" style="position:relative;">
+    <div class="tb-left">
+      <div class="tb-logo">Í</div>
+      <span class="tb-title">LOGS</span>
+      <nav class="nav-links">
+        <a href="/"                  class="nav-link">HOME</a>
+        <a href="/terminal"          class="nav-link">TERMINAL</a>
+        <a href="/logs"              class="nav-link active">LOGS</a>
+        <a href="/stats"             class="nav-link">STATS</a>
+        <a href="/command-generator" class="nav-link">GERADOR</a>
+        <a href="/config"            class="nav-link">CONFIG</a>
+        <a href="/api-docs"          class="nav-link">API</a>
+        <a href="/dashboard"         class="nav-link">DASHBOARD</a>
+      </nav>
+    </div>
+    <div class="tb-right">
+      <button type="button" id="btn-hamburger" class="ctrl-btn hamburger-btn" aria-label="Menu">☰</button>
+      <button id="btn-refresh" class="ctrl-btn">↺ REFRESH</button>
+      <button id="btn-download" class="ctrl-btn">⬇ EXPORT</button>
+      <button id="btn-clear-view" class="ctrl-btn">CLR</button>
+      <button id="btn-logout" class="ctrl-btn ctrl-danger">OFF</button>
+    </div>
+  </div>
+
+  <div id="logs-filters">
+    <span class="filter-label">// NÍVEL</span>
+    <button class="filter-btn active" data-level="all">TODOS</button>
+    <button class="filter-btn" data-level="info">INFO</button>
+    <button class="filter-btn lvl-warn" data-level="warn">WARN</button>
+    <button class="filter-btn lvl-error" data-level="error">ERROR</button>
+    <button class="filter-btn" data-level="debug">DEBUG</button>
+    <input id="filter-search" type="text" placeholder="filtrar texto…" autocomplete="off">
+    <span id="logs-count">0 linhas</span>
+  </div>
+
+  <div id="logs-output-wrap">
+    <div id="logs-status">Carregando logs…</div>
+    <pre id="logs-output" aria-label="Saída de logs"></pre>
+  </div>
+
+</div>
+<script src="/assets/js/logs.js"></script>
+
+  <script>
+    document.getElementById('btn-hamburger')?.addEventListener('click', () => {
+      document.getElementById('main-nav')?.classList.toggle('nav-open');
+    });
+  </script>
+</body>
+</html>

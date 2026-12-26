@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Íris — bot de WhatsApp em TypeScript, organizado em plugins, com painel web.">
+  <title>Íris — Bot de WhatsApp</title>
+  <link rel="icon" href="/assets/images/favicon-32x32.png" sizes="32x32">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #070a0d;
+      --surface: #0d1117;
+      --card:    #141c24;
+      --border:  #1e2a38;
+      --border2: #28384a;
+      --accent:  #00c896;
+      --adim:    rgba(0,200,150,.08);
+      --aglow:   rgba(0,200,150,.22);
+      --purple:  #8b5cf6;
+      --green:   #22d97a;
+      --text:    #d4dde8;
+      --text2:   #7a8fa8;
+      --text3:   #3d5068;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;overflow-x:hidden;line-height:1.6}
+
+    /* Grain overlay */
+    body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.45}
+
+    /* ── Nav ── */
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;background:rgba(7,10,13,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+    .nav-brand{display:flex;align-items:center;gap:.5rem;font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--accent);letter-spacing:.1em;text-decoration:none}
+    .nav-mark{width:30px;height:30px;border:1.5px solid var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;box-shadow:0 0 10px var(--aglow);animation:gp 4s ease-in-out infinite}
+    @keyframes gp{0%,100%{box-shadow:0 0 10px var(--aglow)}50%{box-shadow:0 0 22px rgba(0,200,150,.45)}}
+    .nav-links{display:flex;align-items:center;gap:.1rem}
+    .nav-link{font-size:.72rem;font-weight:500;color:var(--text2);text-decoration:none;padding:.3rem .6rem;border-radius:5px;transition:all .18s;font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+    .nav-link:hover{color:var(--accent);background:var(--adim)}
+    .nav-cta{background:var(--accent);color:#000;font-weight:700;border-radius:6px;padding:.3rem .9rem}
+    .nav-cta:hover{background:#fff;color:#000}
+    @media(max-width:640px){
+      .nav-links .nav-link:not(.nav-cta){display:none}
+      nav{padding:0 1rem}
+    }
+
+    /* ── Main ── */
+    main{position:relative;z-index:1}
+
+    /* ── Hero ── */
+    .hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:7rem 1.5rem 5rem;position:relative;overflow:hidden}
+    .hero-glow{position:absolute;width:700px;height:700px;background:radial-gradient(ellipse,rgba(0,200,150,.06) 0%,transparent 70%);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+    .hero-badge{display:inline-flex;align-items:center;gap:.45rem;background:var(--card);border:1px solid var(--border2);padding:.3rem .85rem;border-radius:99px;font-size:.68rem;font-family:'JetBrains Mono',monospace;color:var(--text2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.75rem;animation:fu .5s .1s both}
+    .hero-badge-dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green);animation:blink 2s infinite;flex-shrink:0}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+    .hero-title{font-family:'Syne',sans-serif;font-size:clamp(2.6rem,8vw,6rem);font-weight:800;line-height:.95;letter-spacing:-.02em;color:#fff;margin-bottom:.8rem;animation:fu .6s .2s both}
+    .hl{color:transparent;background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;background-clip:text}
+    .hero-sub{font-size:clamp(.88rem,2vw,1.05rem);color:var(--text2);max-width:500px;margin:0 auto 2.5rem;line-height:1.75;animation:fu .6s .3s both}
+    @keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    .hero-actions{display:flex;gap:.85rem;flex-wrap:wrap;justify-content:center;animation:fu .6s .4s both}
+    .btn{display:inline-flex;align-items:center;gap:.4rem;padding:.75rem 1.5rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;cursor:pointer;border:none;border-radius:7px;transition:all .18s;white-space:nowrap}
+    .btn-primary{background:var(--accent);color:#000}
+    .btn-primary:hover{background:#fff;box-shadow:0 0 24px var(--aglow)}
+    .btn-outline{background:transparent;color:var(--accent);border:1px solid rgba(0,200,150,.3)}
+    .btn-outline:hover{border-color:var(--accent);background:var(--adim)}
+    .btn-ghost{background:var(--card);color:var(--text2);border:1px solid var(--border2)}
+    .btn-ghost:hover{color:var(--text);border-color:var(--border2)}
+
+    /* ── Terminal preview ── */
+    .term-wrap{margin:4rem auto 0;max-width:640px;width:100%;background:var(--card);border:1px solid var(--border2);border-radius:10px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.55),0 0 60px rgba(0,200,150,.03);animation:fu .8s .5s both}
+    .term-bar{background:var(--surface);padding:.6rem .9rem;display:flex;align-items:center;gap:.45rem;border-bottom:1px solid var(--border)}
+    .td{width:11px;height:11px;border-radius:50%}
+    .td-r{background:#ff5f57}.td-y{background:#febc2e}.td-g{background:#28c840}
+    .term-title{flex:1;text-align:center;font-size:.65rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+    .term-body{padding:1rem 1.25rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;line-height:1.85;color:var(--text2)}
+    .tp{color:var(--accent)}.tc{color:#fff}.tok{color:var(--green)}.td2{color:var(--text3)}.tw{color:#f59e0b}.tpu{color:var(--purple)}.tor{color:#fb923c}
+    .tcur{display:inline-block;width:7px;height:14px;background:var(--accent);animation:cur 1s step-end infinite;vertical-align:middle}
+    @keyframes cur{0%,100%{opacity:1}50%{opacity:0}}
+
+    /* ── Stats bar ── */
+    .stats-bar{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface);padding:1.75rem 1.5rem;display:flex;justify-content:center;gap:3.5rem;flex-wrap:wrap}
+    .stat{text-align:center}
+    .stat-n{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;color:transparent;background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;background-clip:text;line-height:1}
+    .stat-l{font-size:.65rem;color:var(--text2);letter-spacing:.08em;text-transform:uppercase;margin-top:.2rem;font-family:'JetBrains Mono',monospace}
+
+    /* ── Section ── */
+    .section{padding:5rem 1.5rem;max-width:1080px;margin:0 auto}
+    .sec-eyebrow{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.15em;color:var(--accent);text-transform:uppercase;margin-bottom:.85rem;display:flex;align-items:center;gap:.6rem}
+    .sec-eyebrow::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent);max-width:200px}
+    .sec-title{font-family:'Syne',sans-serif;font-size:clamp(1.6rem,4vw,2.5rem);font-weight:800;color:#fff;line-height:1.1;margin-bottom:.85rem}
+    .sec-desc{font-size:.95rem;color:var(--text2);max-width:480px;line-height:1.8}
+
+    /* ── Module grid ── */
+    .module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:3.5rem}
+    .module-card{background:var(--surface);padding:1.6rem;display:flex;flex-direction:column;gap:.6rem;text-decoration:none;color:inherit;position:relative;overflow:hidden;transition:background .18s}
+    .module-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--purple));transform:scaleX(0);transform-origin:left;transition:transform .3s}
+    .module-card:hover{background:var(--card)}
+    .module-card:hover::before{transform:scaleX(1)}
+    .mc-num{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--text3);letter-spacing:.12em}
+    .mc-icon{font-size:1.7rem;line-height:1}
+    .mc-title{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;color:#fff;letter-spacing:.06em;text-transform:uppercase}
+    .mc-desc{font-size:.78rem;color:var(--text2);line-height:1.65;flex:1}
+    .mc-arrow{font-size:.65rem;color:var(--accent);letter-spacing:.06em;font-family:'JetBrains Mono',monospace}
+    .mc-arrow.dim{color:var(--text3)}
+
+    /* ── Architecture ── */
+    .arch-box{margin-top:3.5rem;background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:2rem;overflow:hidden}
+    .arch-layer{display:flex;align-items:center;gap:.85rem;padding:.7rem 1rem;border-radius:7px;border:1px solid}
+    .arch-layer+.arch-layer{margin-top:.45rem}
+    .arch-layer.pl{background:rgba(139,92,246,.07);border-color:rgba(139,92,246,.22)}
+    .arch-layer.mo{background:rgba(251,146,60,.07);border-color:rgba(251,146,60,.22)}
+    .arch-layer.in{background:rgba(0,200,150,.05);border-color:rgba(0,200,150,.18)}
+    .arch-layer.co{background:rgba(34,217,122,.05);border-color:rgba(34,217,122,.18)}
+    .arch-layer.cr{background:rgba(0,200,150,.09);border-color:var(--accent);box-shadow:0 0 16px rgba(0,200,150,.07)}
+    .arch-lbl{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;min-width:110px}
+    .arch-layer.pl .arch-lbl{color:var(--purple)}.arch-layer.mo .arch-lbl{color:#fb923c}.arch-layer.in .arch-lbl{color:var(--accent)}.arch-layer.co .arch-lbl{color:var(--green)}.arch-layer.cr .arch-lbl{color:var(--accent)}
+    .arch-pills{display:flex;gap:.35rem;flex-wrap:wrap}
+    .arch-pill{font-size:.62rem;padding:.15rem .45rem;border-radius:4px;font-family:'JetBrains Mono',monospace}
+    .arch-layer.pl .arch-pill{background:rgba(139,92,246,.12);color:#c4b5fd}
+    .arch-layer.mo .arch-pill{background:rgba(251,146,60,.12);color:#fca97c}
+    .arch-layer.in .arch-pill{background:rgba(0,200,150,.09);color:var(--accent)}
+    .arch-layer.co .arch-pill{background:rgba(34,217,122,.09);color:var(--green)}
+    .arch-layer.cr .arch-pill{background:rgba(0,200,150,.12);color:var(--accent)}
+    .arch-arrow{text-align:center;color:var(--text3);font-size:.72rem;margin:.12rem 0;font-family:'JetBrains Mono',monospace}
+
+    /* ── Quickstart ── */
+    .steps{margin-top:3.5rem;border:1px solid var(--border2);border-radius:10px;overflow:hidden}
+    .step{display:flex;gap:1.25rem;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);background:var(--surface);transition:background .15s}
+    .step:last-child{border-bottom:none}
+    .step:hover{background:var(--card)}
+    .step-num{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--accent);min-width:32px;padding-top:1px;line-height:1;flex-shrink:0}
+    .step-body{}
+    .step-title{font-size:.9rem;font-weight:600;color:#fff;margin-bottom:.28rem}
+    .step-desc{font-size:.8rem;color:var(--text2);line-height:1.65}
+    code{background:var(--adim);border:1px solid rgba(0,200,150,.14);padding:1px 5px;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:.76em;color:var(--accent)}
+    a.il{color:var(--accent);text-decoration:none}
+    a.il:hover{text-decoration:underline}
+
+    /* ── Footer ── */
+    footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.85rem}
+    footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.25}
+    .footer-brand{display:flex;align-items:center;gap:.5rem}
+    .footer-logo{font-family:'Syne',sans-serif;font-weight:800;color:var(--accent);letter-spacing:.1em;font-size:.95rem}
+    .footer-copy{font-size:.7rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+    .footer-links{display:flex;gap:1rem;flex-wrap:wrap}
+    .footer-link{font-size:.7rem;color:var(--text2);text-decoration:none;transition:color .15s;font-family:'JetBrains Mono',monospace}
+    .footer-link:hover{color:var(--accent)}
+    .footer-meta{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text3);letter-spacing:.07em}
+    @media(max-width:640px){
+      footer{flex-direction:column;align-items:flex-start}
+      .stats-bar{gap:1.75rem}
+      .section{padding:3.5rem 1rem}
+      .step{gap:.75rem;flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="/" class="nav-brand">
+      <div class="nav-mark">Í</div>
+      ÍRIS
+    </a>
+    <div class="nav-links">
+      <a href="/logs"              class="nav-link">Logs</a>
+      <a href="/stats"             class="nav-link">Stats</a>
+      <a href="/terminal"          class="nav-link">Terminal</a>
+      <a href="/command-generator" class="nav-link">Gerador</a>
+      <a href="/api-docs"          class="nav-link">API</a>
+      <a href="/config"            class="nav-link">Config</a>
+      <a href="/dashboard"         class="nav-link nav-cta">Dashboard ▶</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="hero">
+      <div class="hero-glow"></div>
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        v2.0.0 Coffee
+      </div>
+      <h1 class="hero-title">
+        BOT DE<br><span class="hl">WHATSAPP</span><br>EM PLUGINS.
+      </h1>
+      <p class="hero-sub">
+        Bot de WhatsApp de código aberto, escrito em TypeScript, com painel web
+        para terminal, conversas, logs e configurações.
+      </p>
+      <div class="hero-actions">
+        <a href="/dashboard"         class="btn btn-primary">▶ &nbsp;Dashboard</a>
+        <a href="/terminal"          class="btn btn-outline">⌨ &nbsp;Terminal</a>
+        <a href="/api-docs"          class="btn btn-ghost">📡 &nbsp;API</a>
+      </div>
+      <div class="term-wrap">
+        <div class="term-bar">
+          <div class="td td-r"></div><div class="td td-y"></div><div class="td td-g"></div>
+          <div class="term-title">iris@Coffee ~ node dist/index.js</div>
+        </div>
+        <div class="term-body">
+          <div><span class="tok">✓</span> <span class="td2">Kernel initialized</span></div>
+          <div><span class="tok">✓</span> <span class="td2">Event bus ready</span></div>
+          <div><span class="tok">✓</span> <span class="td2">SQLite adapter   (node:sqlite)</span></div>
+          <div><span class="tok">✓</span> <span class="td2">I18n loaded      (pt-BR, en-US)</span></div>
+          <div><span class="tok">✓</span> <span class="td2">Plugins loaded   (23)</span></div>
+          <div><span class="tpu">→</span> <span class="td2">WhatsApp connecting…</span></div>
+          <div><span class="tok">✓</span> <span class="td2">Connected  </span><span class="tw">·</span><span class="td2">  Dashboard</span> <span class="tor">https://localhost:3000</span></div>
+          <div>&nbsp;</div>
+          <div><span class="tp">iris@Coffee</span> <span class="td2">~</span> <span class="tcur"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-n">23</div><div class="stat-l">Plugins</div></div>
+      <div class="stat"><div class="stat-n">136</div><div class="stat-l">Comandos</div></div>
+      <div class="stat"><div class="stat-n">13</div><div class="stat-l">Categorias</div></div>
+      <div class="stat"><div class="stat-n">2</div><div class="stat-l">Idiomas</div></div>
+      <div class="stat"><div class="stat-n">MIT</div><div class="stat-l">Licença</div></div>
+    </div>
+
+    <section class="section">
+      <div class="sec-eyebrow">// Módulos</div>
+      <h2 class="sec-title">Ferramentas<br>do painel.</h2>
+      <p class="sec-desc">Terminal, conversas, logs, métricas e configurações, todos atrás do login.</p>
+
+      <div class="module-grid">
+        <a href="/dashboard" class="module-card">
+          <div class="mc-num">01</div><div class="mc-icon">📱</div>
+          <div class="mc-title">Dashboard WhatsApp</div>
+          <div class="mc-desc">Conversas e grupos como no WhatsApp Web: mensagens com mídia, membros, perfis e envio de mensagens.</div>
+          <div class="mc-arrow">→ ACESSAR</div>
+        </a>
+        <a href="/terminal" class="module-card">
+          <div class="mc-num">02</div><div class="mc-icon">⌨️</div>
+          <div class="mc-title">Terminal Web</div>
+          <div class="mc-desc">Shell, REPL de Node.js e REPL genérico em tempo real, com a saída enviada por Socket.IO e histórico de 500 linhas.</div>
+          <div class="mc-arrow">→ ACESSAR</div>
+        </a>
+        <a href="/logs" class="module-card">
+          <div class="mc-num">03</div><div class="mc-icon">📋</div>
+          <div class="mc-title">Logs ao vivo</div>
+          <div class="mc-desc">Filtre e acompanhe os logs, coloridos por severidade, com histórico circular em tempo real.</div>
+          <div class="mc-arrow">→ VER LOGS</div>
+        </a>
+        <a href="/stats" class="module-card">
+          <div class="mc-num">04</div><div class="mc-icon">📊</div>
+          <div class="mc-title">Estatísticas</div>
+          <div class="mc-desc">Uptime, memória, comandos, conexões ativas e eventos disparados, atualizados ao vivo.</div>
+          <div class="mc-arrow">→ VER STATS</div>
+        </a>
+        <a href="/api-docs" class="module-card">
+          <div class="mc-num">05</div><div class="mc-icon">📡</div>
+          <div class="mc-title">API REST</div>
+          <div class="mc-desc">Documentação da API REST: autenticação, grupos, mensagens, membros, configurações e envio de mídia.</div>
+          <div class="mc-arrow">→ VER DOCS</div>
+        </a>
+        <a href="/command-generator" class="module-card">
+          <div class="mc-num">06</div><div class="mc-icon">🔧</div>
+          <div class="mc-title">Gerador de Comandos</div>
+          <div class="mc-desc">Monte comandos dinâmicos em JSON ou o esqueleto de um comando em TypeScript, com resposta, permissões e aliases.</div>
+          <div class="mc-arrow">→ CRIAR</div>
+        </a>
+        <a href="/config" class="module-card">
+          <div class="mc-num">07</div><div class="mc-icon">⚙️</div>
+          <div class="mc-title">Configurações</div>
+          <div class="mc-desc">Edite o config.json da Íris pelo painel, sem abrir o arquivo.</div>
+          <div class="mc-arrow">→ CONFIGURAR</div>
+        </a>
+        <div class="module-card">
+          <div class="mc-num">08</div><div class="mc-icon">🔐</div>
+          <div class="mc-title">Segurança do painel</div>
+          <div class="mc-desc">Limite de tentativas em 4 estágios, sessões assinadas com HMAC e vinculadas ao IP, TLS 1.2 ou superior e registro de auditoria.</div>
+          <div class="mc-arrow dim">// INTERNO</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="sec-eyebrow">// Arquitetura</div>
+      <h2 class="sec-title">Arquitetura<br>em camadas.</h2>
+      <p class="sec-desc">Cada camada depende apenas das anteriores, e os módulos se comunicam por contratos.</p>
+      <div class="arch-box">
+        <div class="arch-layer pl"><div class="arch-lbl">PLUGINS</div><div class="arch-pills"><span class="arch-pill">messaging</span><span class="arch-pill">terminal</span><span class="arch-pill">session</span><span class="arch-pill">leveling</span><span class="arch-pill">+19 mais</span></div></div>
+        <div class="arch-arrow">↑ EventBus ↓</div>
+        <div class="arch-layer mo"><div class="arch-lbl">MODULES</div><div class="arch-pills"><span class="arch-pill">commands/</span><span class="arch-pill">handlers/</span><span class="arch-pill">136 comandos</span></div></div>
+        <div class="arch-arrow">↑ contratos ↓</div>
+        <div class="arch-layer in"><div class="arch-lbl">INFRA</div><div class="arch-pills"><span class="arch-pill">cache/memory</span><span class="arch-pill">db/sqlite</span><span class="arch-pill">i18n/json</span><span class="arch-pill">logger</span></div></div>
+        <div class="arch-arrow">↑ implementa ↓</div>
+        <div class="arch-layer co"><div class="arch-lbl">CONTRACTS</div><div class="arch-pills"><span class="arch-pill">ICache</span><span class="arch-pill">IDatabase</span><span class="arch-pill">ILogger</span><span class="arch-pill">IPlugin</span></div></div>
+        <div class="arch-arrow">↑ fundação ↓</div>
+        <div class="arch-layer cr"><div class="arch-lbl">CORE</div><div class="arch-pills"><span class="arch-pill">Kernel</span><span class="arch-pill">EventBus</span><span class="arch-pill">Bootstrap</span></div></div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="sec-eyebrow">// Início rápido</div>
+      <h2 class="sec-title">Primeiros passos.</h2>
+      <div class="steps">
+        <div class="step"><div class="step-num">01</div><div class="step-body"><div class="step-title">Configure as credenciais</div><div class="step-desc">Em <code>databases/config.json</code>, defina <code>yourName</code> e <code>secretKey</code>. Ou edite pela <a class="il" href="/config">página de configurações</a>.</div></div></div>
+        <div class="step"><div class="step-num">02</div><div class="step-body"><div class="step-title">Faça login</div><div class="step-desc">Acesse <a class="il" href="/login">/login</a> e autentique. Rate limiting protege contra brute-force em 4 estágios.</div></div></div>
+        <div class="step"><div class="step-num">03</div><div class="step-body"><div class="step-title">Terminal ao vivo</div><div class="step-desc">Após o login, <a class="il" href="/terminal">/terminal</a> conecta via Socket.IO. Execute shell, Node.js REPL e veja logs ao vivo.</div></div></div>
+        <div class="step"><div class="step-num">04</div><div class="step-body"><div class="step-title">Dashboard WhatsApp</div><div class="step-desc">Acesse <a class="il" href="/dashboard">/dashboard</a> — grupos, mensagens com mídia, perfis de usuários, broadcast e envio direto.</div></div></div>
+        <div class="step"><div class="step-num">05</div><div class="step-body"><div class="step-title">Crie seu primeiro comando</div><div class="step-desc">Use <a class="il" href="/command-generator">/command-generator</a> para criar comandos dinâmicos. Exporta para <code>dynamic-commands.json</code>.</div></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-brand">
+      <div class="footer-logo">ÍRIS</div>
+      <div class="footer-copy">© 2025-2026 KillovSky</div>
+    </div>
+    <div class="footer-links">
+      <a href="/dashboard"  class="footer-link">Dashboard</a>
+      <a href="/terminal"   class="footer-link">Terminal</a>
+      <a href="/api-docs"   class="footer-link">API</a>
+      <a href="/stats"      class="footer-link">Stats</a>
+      <a href="/legacy"     class="footer-link">Classic</a>
+    </div>
+    <div class="footer-meta">v2.0.0 Coffee &nbsp;·&nbsp; MIT &nbsp;·&nbsp; TypeScript</div>
+  </footer>
+
+</body>
+</html>

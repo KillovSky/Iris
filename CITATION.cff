@@ -1,0 +1,50 @@
+cff-version: 1.2.0
+message: >-
+  Se você usar o Projeto Íris em pesquisas, publicações ou projetos derivados,
+  por favor cite usando as informações abaixo.
+
+type: software
+title: "Projeto Íris"
+abstract: >-
+  Íris é uma bot de WhatsApp de código aberto, escrita em TypeScript e organizada
+  em plugins. O núcleo (Kernel e EventBus) é pequeno, os módulos se comunicam por
+  contratos de interface por meio de um gateway central (Indexer), e o painel web
+  tem autenticação por sessões assinadas e limite progressivo de tentativas.
+
+authors:
+  - family-names: "KillovSky"
+    alias: "KillovSky"
+    orcid: ""
+    email: ""
+
+repository-code: "https://github.com/KillovSky/Iris"
+url: "https://killovsky.github.io/Iris"
+license: MIT
+version: "2.0.0"
+date-released: "2026-12-25"
+
+keywords:
+  - whatsapp
+  - bot
+  - typescript
+  - baileys
+  - plugin-system
+  - socket-io
+  - modular-architecture
+  - open-source
+  - nodejs
+  - gateway-pattern
+
+references:
+  - type: software
+    title: "baileys"
+    url: "https://github.com/WhiskeySockets/Baileys"
+    notes: "Biblioteca de conexão com WhatsApp Web utilizada como adapter de sessão."
+  - type: software
+    title: "Socket.IO"
+    url: "https://socket.io"
+    notes: "Utilizado no terminal web para comunicação em tempo real."
+  - type: software
+    title: "better-sqlite3"
+    url: "https://github.com/WiseLibs/better-sqlite3"
+    notes: "Driver SQLite utilizado na camada de infraestrutura de banco de dados."

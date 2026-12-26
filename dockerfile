@@ -1,58 +1,66 @@
-# Estágio 1: Ambiente de construção (Builder)
-FROM node:20 AS builder
+# Estágio 1: Builder - compila TypeScript e instala dependências
+FROM node:22-slim AS builder
 
-# Define o diretório de trabalho DENTRO do container de build
-WORKDIR /app
+WORKDIR /build
 
-# Instala o git E jq para clonar o repositório e modificar um arquivo json
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends git jq && \
-    rm -rf /var/lib/apt/lists/*
-
-# Clonamos o repositório no diretório de trabalho (/app)
-RUN git clone https://github.com/KillovSky/Iris.git .
-
-# Altera a linha em index.js (Correção de erro 500)
-RUN sed -i 's/messageData.blockNumber = await kill.fetchBlocklist();/messageData.blockNumber = [];/' /app/lib/Commands/Main/Construct/index.js
-
-# Altera a propriedade "fixEscape" no arquivo "config.json" para true
-RUN jq '.fixEscape.value = true' /app/lib/Databases/Configurations/config.json > /app/lib/Databases/Configurations/config.json.tmp && \
-    mv /app/lib/Databases/Configurations/config.json.tmp /app/lib/Databases/Configurations/config.json
-
-# Instala as dependências de produção usando --omit=dev (antiga flag de produção)
-RUN npm install --omit=dev
-
-# Força a atualização do pacote youtube-dl-exec (se necessário)
-RUN npm uninstall youtube-dl-exec && npm install youtube-dl-exec@latest --omit=dev
-
-# Estágio 2: Ambiente de tempo de execução (Runtime)
-# Usando a imagem slim do Node.js para um tamanho menor
-FROM node:20-slim AS runtime
-
-# Define o diretório de trabalho final como /Iris
-WORKDIR /Iris
-
-# Instala as dependências de runtime necessárias no sistema operacional
+# Instalar dependências de compilação nativas (canvas, sharp, better-sqlite3)
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-    ca-certificates \
-    curl \
-    sqlite3 \
-    python3 \
-    tesseract-ocr \
-    #tesseract-ocr-por # Adicione pacotes de idioma se necessário
-    zip \
-    unzip \
-    nano \
-    git && \
-    rm -rf /var/lib/apt/lists/*
+      python3 make g++ git \
+    && rm -rf /var/lib/apt/lists/*
 
-# Copia a aplicação construída (do /app no builder) para /Iris no runtime
-# Já com os arquivos modificados
-COPY --from=builder /app /Iris
+# Copiar manifesto primeiro - layer cache ao instalar deps
+COPY package*.json ./
+RUN npm ci --ignore-scripts
 
-# Expõe a porta
+# Copiar código-fonte e compilar
+COPY tsconfig*.json ./
+COPY src/ ./src/
+COPY locales/ ./locales/
+
+RUN npm run build:all
+
+# Reinstalar apenas dependências de produção
+RUN npm ci --omit=dev --ignore-scripts
+
+# Estágio 2: Runtime - imagem final mínima
+FROM node:22-slim AS runtime
+
+WORKDIR /app
+
+# Dependências de runtime do sistema operacional
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      ca-certificates \
+      curl \
+      sqlite3 \
+      python3 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Artefatos do builder
+COPY --from=builder /build/dist/        ./dist/
+COPY --from=builder /build/node_modules/ ./node_modules/
+COPY --from=builder /build/locales/     ./locales/
+COPY --from=builder /build/package.json ./
+
+# Assets do terminal web (não compilados - servidos diretamente do disco)
+COPY src/plugins/terminal/public/ ./src/plugins/terminal/public/
+COPY src/plugins/terminal/security/certificates/ \
+     ./src/plugins/terminal/security/certificates/
+
+# Config de exemplo - o usuário deve montar databases/config.json como volume
+COPY databases/config.example.json ./databases/config.json
+
+# Porta do terminal HTTP (HTTPS é opcional e requer certificados montados)
 EXPOSE 3000
 
-# Define o comando para iniciar a Iris
-CMD ["node", "/Iris/lib/Initialize/checker.js"]
+# Usuário não-root para segurança
+RUN groupadd -r iris && useradd -r -g iris iris \
+    && chown -R iris:iris /app
+USER iris
+
+# Health check via endpoint público
+HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
+  CMD curl -f http://localhost:3000/health || exit 1
+
+CMD ["node", "dist/iris.js"]

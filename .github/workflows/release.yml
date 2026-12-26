@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publicar Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Verificar tipos
+        run: npm run typecheck
+
+      - name: Executar testes
+        run: npm test
+
+      - name: Compilar (ESM + CJS)
+        run: npm run build:all
+
+      - name: Extrair versão da tag
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Criar release no GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Íris v${{ steps.version.outputs.version }}"
+          body: |
+            Íris Core v${{ steps.version.outputs.version }}
+
+            As mudanças desta versão estão no [CHANGELOG](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md).
+            Para instalar, siga o [guia da Wiki](https://github.com/${{ github.repository }}/wiki/Instalacao-Universal).
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-beta') || contains(github.ref_name, '-rc') || contains(github.ref_name, '-alpha') }}
+          generate_release_notes: true

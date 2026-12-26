@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "ES2022",
+    "moduleResolution": "Bundler",
+    "outDir": "./dist/cjs",
+    "declaration": true,
+    "declarationMap": false,
+    "verbatimModuleSyntax": false
+  }
+}

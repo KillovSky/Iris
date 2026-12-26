@@ -1,0 +1,809 @@
+{
+  "4devs": {
+    "place": "src/modules/commands/4devs/index.ts",
+    "alias": [
+      "4devs"
+    ]
+  },
+  "afk": {
+    "place": "src/modules/commands/afk/index.ts",
+    "alias": [
+      "afk",
+      "ausente",
+      "away",
+      "ocupado"
+    ]
+  },
+  "ajuda": {
+    "place": "src/modules/commands/ajuda/index.ts",
+    "alias": [
+      "ajuda",
+      "help",
+      "menu",
+      "comandos",
+      "commands",
+      "start"
+    ]
+  },
+  "aniversario": {
+    "place": "src/modules/commands/aniversario/index.ts",
+    "alias": [
+      "aniversario",
+      "aniversário",
+      "birthday",
+      "bday",
+      "niver"
+    ]
+  },
+  "antilink": {
+    "place": "src/modules/commands/antilink/index.ts",
+    "alias": [
+      "antilink",
+      "anti-link",
+      "nolink",
+      "semlink"
+    ]
+  },
+  "audio": {
+    "place": "src/modules/commands/audio/index.ts",
+    "alias": [
+      "audio",
+      "som",
+      "voz",
+      "efeito",
+      "fine",
+      "fat",
+      "nightcore",
+      "slow",
+      "fast",
+      "deep",
+      "robot",
+      "vibra",
+      "blown",
+      "elevate",
+      "bass",
+      "jazz",
+      "classical",
+      "rock",
+      "octasound"
+    ]
+  },
+  "avisar": {
+    "place": "src/modules/commands/avisar/index.ts",
+    "alias": [
+      "avisar",
+      "aviso",
+      "broadcast",
+      "anuncio",
+      "anúncio",
+      "announce"
+    ]
+  },
+  "blackjack": {
+    "place": "src/modules/commands/blackjack/index.ts",
+    "alias": [
+      "blackjack",
+      "bj",
+      "21"
+    ]
+  },
+  "calculadora": {
+    "place": "src/modules/commands/calculadora/index.ts",
+    "alias": [
+      "calculadora",
+      "calc",
+      "calcular",
+      "math",
+      "matematica"
+    ]
+  },
+  "cep": {
+    "place": "src/modules/commands/cep/index.ts",
+    "alias": [
+      "cep",
+      "postal",
+      "endereco",
+      "endereço",
+      "zipcode"
+    ]
+  },
+  "chat": {
+    "place": "src/modules/commands/chat/index.ts",
+    "alias": [
+      "chat",
+      "conversa",
+      "ia",
+      "gpt",
+      "ai"
+    ]
+  },
+  "cheats": {
+    "place": "src/modules/commands/cheats/index.ts",
+    "alias": [
+      "cheats",
+      "cheat",
+      "hack",
+      "godmode",
+      "setxp",
+      "setlevel",
+      "give"
+    ]
+  },
+  "chess": {
+    "place": "src/modules/commands/chess/index.ts",
+    "alias": [
+      "chess",
+      "xadrez"
+    ]
+  },
+  "clima": {
+    "place": "src/modules/commands/clima/index.ts",
+    "alias": [
+      "clima",
+      "tempo",
+      "weather",
+      "previsao",
+      "previsão"
+    ]
+  },
+  "contar": {
+    "place": "src/modules/commands/contar/index.ts",
+    "alias": [
+      "contar",
+      "count",
+      "counter"
+    ]
+  },
+  "convert": {
+    "place": "src/modules/commands/convert/index.ts",
+    "alias": [
+      "convert",
+      "converter",
+      "toimg",
+      "tovideo",
+      "toaudio"
+    ]
+  },
+  "cooldown": {
+    "place": "src/modules/commands/cooldown/index.ts",
+    "alias": [
+      "cooldown",
+      "cd",
+      "cooldowns"
+    ]
+  },
+  "curiosidade": {
+    "place": "src/modules/commands/curiosidade/index.ts",
+    "alias": [
+      "curiosidade",
+      "curiosidades",
+      "sabia",
+      "fato",
+      "fact"
+    ]
+  },
+  "dado": {
+    "place": "src/modules/commands/dado/index.ts",
+    "alias": [
+      "dado",
+      "dice",
+      "rolar",
+      "roll",
+      "d20",
+      "d6",
+      "d8"
+    ]
+  },
+  "daily": {
+    "place": "src/modules/commands/daily/index.ts",
+    "alias": [
+      "daily",
+      "diario",
+      "dailyreward"
+    ]
+  },
+  "ddd": {
+    "place": "src/modules/commands/ddd/index.ts",
+    "alias": [
+      "ddd",
+      "codigoregiao",
+      "dddbr"
+    ]
+  },
+  "default": {
+    "place": "src/modules/commands/default/index.ts",
+    "alias": [
+      "default"
+    ]
+  },
+  "deletar": {
+    "place": "src/modules/commands/deletar/index.ts",
+    "alias": [
+      "deletar",
+      "del",
+      "apagar",
+      "delete",
+      "rmsg"
+    ]
+  },
+  "economia": {
+    "place": "src/modules/commands/economia/index.ts",
+    "alias": [
+      "economia",
+      "eco",
+      "wallet"
+    ]
+  },
+  "encurtar": {
+    "place": "src/modules/commands/encurtar/index.ts",
+    "alias": [
+      "encurtar",
+      "encurta",
+      "tinyurl",
+      "shorturl",
+      "short"
+    ]
+  },
+  "everyone": {
+    "place": "src/modules/commands/everyone/index.ts",
+    "alias": [
+      "everyone",
+      "all",
+      "todos"
+    ]
+  },
+  "feedback": {
+    "place": "src/modules/commands/feedback/index.ts",
+    "alias": [
+      "feedback",
+      "sugestao",
+      "bug",
+      "report",
+      "contato"
+    ]
+  },
+  "figlet": {
+    "place": "src/modules/commands/figlet/index.ts",
+    "alias": [
+      "figlet",
+      "ascii",
+      "artetexto",
+      "asciifont"
+    ]
+  },
+  "fitness": {
+    "place": "src/modules/commands/fitness/index.ts",
+    "alias": [
+      "fitness",
+      "imc",
+      "kcal",
+      "fitlife",
+      "health_calc"
+    ]
+  },
+  "forca": {
+    "place": "src/modules/commands/forca/index.ts",
+    "alias": [
+      "forca",
+      "hangman",
+      "adivinhar"
+    ]
+  },
+  "games": {
+    "place": "src/modules/commands/games/index.ts",
+    "alias": [
+      "games",
+      "jogos",
+      "casino",
+      "flip",
+      "roleta",
+      "slot"
+    ]
+  },
+  "giveaway": {
+    "place": "src/modules/commands/giveaway/index.ts",
+    "alias": [
+      "giveaway",
+      "sorteio",
+      "raffle",
+      "giveway"
+    ]
+  },
+  "handlers": {
+    "place": "src/modules/commands/handlers/index.ts",
+    "alias": [
+      "handlers",
+      "config",
+      "cfg",
+      "settings",
+      "setup",
+      "group",
+      "configurar",
+      "configuracao",
+      "configuração",
+      "eventos",
+      "events"
+    ]
+  },
+  "horoscopo": {
+    "place": "src/modules/commands/horoscopo/index.ts",
+    "alias": [
+      "horoscopo",
+      "horóscopo",
+      "signo",
+      "zodiac",
+      "astro"
+    ]
+  },
+  "id": {
+    "place": "src/modules/commands/id/index.ts",
+    "alias": [
+      "id",
+      "jid",
+      "myjid",
+      "meujid",
+      "whoami"
+    ]
+  },
+  "jokenpo": {
+    "place": "src/modules/commands/jokenpo/index.ts",
+    "alias": [
+      "jokenpo",
+      "pedra",
+      "papel",
+      "tesoura",
+      "rps"
+    ]
+  },
+  "lembrete": {
+    "place": "src/modules/commands/lembrete/index.ts",
+    "alias": [
+      "lembrete",
+      "lembrar",
+      "remind",
+      "reminder",
+      "alarme",
+      "alarm"
+    ]
+  },
+  "mal": {
+    "place": "src/modules/commands/mal/index.ts",
+    "alias": [
+      "mal",
+      "anime",
+      "myanimelist",
+      "animes"
+    ]
+  },
+  "manager": {
+    "place": "src/modules/commands/manager/index.ts",
+    "alias": [
+      "manager",
+      "promote",
+      "admin",
+      "demote",
+      "deadmin",
+      "kick",
+      "remove",
+      "ban",
+      "banir",
+      "unban",
+      "desbanir",
+      "warn",
+      "unwarn",
+      "warns",
+      "muteall",
+      "silenciartodos",
+      "unmuteall",
+      "dessilenciartodos",
+      "lock",
+      "soadm",
+      "onlyadms",
+      "unlock",
+      "link",
+      "revokelink",
+      "groupinfo",
+      "ephemeral",
+      "temporario",
+      "subject",
+      "renomear",
+      "nome",
+      "desc",
+      "description",
+      "descricao",
+      "add",
+      "unkick",
+      "softban",
+      "softkick",
+      "joinapproval",
+      "approval",
+      "approvalmode",
+      "photo",
+      "setphoto",
+      "fotodogrupo",
+      "addmode"
+    ]
+  },
+  "marry": {
+    "place": "src/modules/commands/marry/index.ts",
+    "alias": [
+      "marry",
+      "casar",
+      "casamento",
+      "divorce",
+      "divorcio",
+      "couples",
+      "casais",
+      "accept",
+      "aceitar",
+      "reject",
+      "recusar",
+      "flower",
+      "flor"
+    ]
+  },
+  "meme": {
+    "place": "src/modules/commands/meme/index.ts",
+    "alias": [
+      "meme",
+      "gay",
+      "kiss",
+      "shipimg",
+      "tweet",
+      "instapost",
+      "reverse",
+      "jooj",
+      "ojjo",
+      "drake",
+      "wolverine",
+      "petpet",
+      "trigger",
+      "blur",
+      "jail",
+      "wanted",
+      "wasted",
+      "rip",
+      "opinion",
+      "bolsonero",
+      "morrepraga",
+      "bandeira",
+      "spongebob",
+      "briggs"
+    ]
+  },
+  "mine": {
+    "place": "src/modules/commands/mine/index.ts",
+    "alias": [
+      "mine",
+      "minerar",
+      "mining"
+    ]
+  },
+  "mix": {
+    "place": "src/modules/commands/mix/index.ts",
+    "alias": [
+      "mix",
+      "palavramix",
+      "wordmix",
+      "scramble",
+      "embaralhar",
+      "guess",
+      "advinha",
+      "inverse",
+      "back"
+    ]
+  },
+  "moeda": {
+    "place": "src/modules/commands/moeda/index.ts",
+    "alias": [
+      "moeda",
+      "cambio",
+      "câmbio",
+      "currency",
+      "exchange",
+      "cotacao"
+    ]
+  },
+  "mute": {
+    "place": "src/modules/commands/mute/index.ts",
+    "alias": [
+      "mute",
+      "mutar",
+      "silenciar",
+      "unmute",
+      "desmutar"
+    ]
+  },
+  "nasa": {
+    "place": "src/modules/commands/nasa/index.ts",
+    "alias": [
+      "nasa",
+      "apod",
+      "space",
+      "cosmos",
+      "astronomia"
+    ]
+  },
+  "nsfw": {
+    "place": "src/modules/commands/nsfw/index.ts",
+    "alias": [
+      "nsfw",
+      "adulto",
+      "adult"
+    ]
+  },
+  "perfil": {
+    "place": "src/modules/commands/perfil/index.ts",
+    "alias": [
+      "perfil",
+      "profile",
+      "card",
+      "cartao",
+      "cartão"
+    ]
+  },
+  "piada": {
+    "place": "src/modules/commands/piada/index.ts",
+    "alias": [
+      "piada",
+      "piadas",
+      "joke",
+      "jokes",
+      "humor"
+    ]
+  },
+  "ping": {
+    "place": "src/modules/commands/ping/index.ts",
+    "alias": [
+      "ping",
+      "latency",
+      "pong",
+      "latencia",
+      "status",
+      "info",
+      "sistema",
+      "bot",
+      "botinfo",
+      "health",
+      "diagnostico",
+      "sysinfo",
+      "uptime"
+    ]
+  },
+  "poll": {
+    "place": "src/modules/commands/poll/index.ts",
+    "alias": [
+      "poll",
+      "votacao",
+      "eleicao",
+      "urna",
+      "enquete",
+      "votar"
+    ]
+  },
+  "qrcode": {
+    "place": "src/modules/commands/qrcode/index.ts",
+    "alias": [
+      "qrcode",
+      "qr",
+      "qr-code"
+    ]
+  },
+  "quiz": {
+    "place": "src/modules/commands/quiz/index.ts",
+    "alias": [
+      "quiz",
+      "trivia",
+      "pergunta",
+      "vof"
+    ]
+  },
+  "rank": {
+    "place": "src/modules/commands/rank/index.ts",
+    "alias": [
+      "rank",
+      "ranking",
+      "score",
+      "placar",
+      "lvl",
+      "xp"
+    ]
+  },
+  "react": {
+    "place": "src/modules/commands/react/index.ts",
+    "alias": [
+      "react",
+      "reacao",
+      "reação",
+      "emoji"
+    ]
+  },
+  "regras": {
+    "place": "src/modules/commands/regras/index.ts",
+    "alias": [
+      "regras",
+      "regra",
+      "rules",
+      "rule",
+      "normas"
+    ]
+  },
+  "resumo": {
+    "place": "src/modules/commands/resumo/index.ts",
+    "alias": [
+      "resumo",
+      "resume",
+      "resumir",
+      "summarize"
+    ]
+  },
+  "senha": {
+    "place": "src/modules/commands/senha/index.ts",
+    "alias": [
+      "senha",
+      "password",
+      "gerarsenha",
+      "pwgen"
+    ]
+  },
+  "ship": {
+    "place": "src/modules/commands/ship/index.ts",
+    "alias": [
+      "ship",
+      "shippar"
+    ]
+  },
+  "shopping": {
+    "place": "src/modules/commands/shopping/index.ts",
+    "alias": [
+      "shopping",
+      "shop",
+      "loja",
+      "store",
+      "buy",
+      "comprar",
+      "sell",
+      "vender",
+      "balance",
+      "carteira",
+      "saldo",
+      "transfer",
+      "pay",
+      "pagar"
+    ]
+  },
+  "sortear": {
+    "place": "src/modules/commands/sortear/index.ts",
+    "alias": [
+      "sortear",
+      "sorteia",
+      "pick",
+      "escolher",
+      "random"
+    ]
+  },
+  "sticker": {
+    "place": "src/modules/commands/sticker/index.ts",
+    "alias": [
+      "sticker",
+      "s",
+      "stiker",
+      "figurinha",
+      "fig"
+    ]
+  },
+  "tabela": {
+    "place": "src/modules/commands/tabela/index.ts",
+    "alias": [
+      "tabela",
+      "table",
+      "tabular"
+    ]
+  },
+  "telegraph": {
+    "place": "src/modules/commands/telegraph/index.ts",
+    "alias": [
+      "telegraph",
+      "tgh",
+      "upload",
+      "hostimg",
+      "imghost"
+    ]
+  },
+  "tictactoe": {
+    "place": "src/modules/commands/tictactoe/index.ts",
+    "alias": [
+      "tictactoe",
+      "velha",
+      "jogodavelha",
+      "ttt"
+    ]
+  },
+  "tradutor": {
+    "place": "src/modules/commands/tradutor/index.ts",
+    "alias": [
+      "tradutor",
+      "trad",
+      "traduzir",
+      "translate",
+      "tr"
+    ]
+  },
+  "trendings": {
+    "place": "src/modules/commands/trendings/index.ts",
+    "alias": [
+      "trendings",
+      "trend",
+      "trends",
+      "twitter",
+      "x",
+      "viral"
+    ]
+  },
+  "ttp": {
+    "place": "src/modules/commands/ttp/index.ts",
+    "alias": [
+      "ttp",
+      "attp",
+      "text2pic",
+      "texto"
+    ]
+  },
+  "tts": {
+    "place": "src/modules/commands/tts/index.ts",
+    "alias": [
+      "tts",
+      "falar",
+      "speak",
+      "say",
+      "gtts"
+    ]
+  },
+  "validar": {
+    "place": "src/modules/commands/validar/index.ts",
+    "alias": [
+      "validar",
+      "validarcpf",
+      "validarcnpj",
+      "checkcpf",
+      "checkcnpj"
+    ]
+  },
+  "verdadeoudesia": {
+    "place": "src/modules/commands/verdadeoudesia/index.ts",
+    "alias": [
+      "verdadeoudesia"
+    ]
+  },
+  "whois": {
+    "place": "src/modules/commands/whois/index.ts",
+    "alias": [
+      "whois",
+      "quem",
+      "queme"
+    ]
+  },
+  "youtube": {
+    "place": "src/modules/commands/youtube/index.ts",
+    "alias": [
+      "youtube",
+      "yt",
+      "play",
+      "video",
+      "mp3",
+      "mp4"
+    ]
+  },
+  "images": {
+    "place": "src/modules/commands/images/index.ts",
+    "alias": [
+      "images",
+      "img",
+      "imagem",
+      "image",
+      "foto",
+      "search",
+      "buscar"
+    ]
+  }
+}

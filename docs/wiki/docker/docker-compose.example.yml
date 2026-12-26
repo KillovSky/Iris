@@ -1,0 +1,15 @@
+# Exemplo de Docker Compose para a Íris 2.0.
+# Copie para a raiz do projeto como docker-compose.yml e rode: docker compose up -d
+services:
+  iris:
+    build: .
+    image: iris:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      # config.json, bancos SQLite, sessão do WhatsApp (databases/sessions)
+      # e backups (databases/backups) ficam todos nesta pasta.
+      - ./databases:/app/databases
+    environment:
+      - NODE_ENV=production

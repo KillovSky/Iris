@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Íris — Dashboard</title>
+<link rel="icon" href="/assets/images/favicon-32x32.png" sizes="32x32">
+<script>
+  (function(){
+    try {
+      var t = localStorage.getItem('iris-theme') || 'abissal';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch(e) { document.documentElement.setAttribute('data-theme','abissal'); }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/dashboard.css">
+</head>
+<body>
+
+<!-- LIGHTBOX -->
+<div id="lb">
+  <button id="lb-close" onclick="closeLb()">✕</button>
+  <div id="lb-content"></div>
+  <div class="lb-bar">
+    <a id="lb-dl" class="lb-btn" download>⬇ Baixar</a>
+    <button class="lb-btn" onclick="closeLb()">Fechar</button>
+  </div>
+</div>
+
+<!-- COMMAND PALETTE -->
+<div id="cpal-ov" onclick="if(event.target===this)closePalette()">
+  <div id="cpal">
+    <div class="cp-hdr">
+      <span class="cp-ic">⌘</span>
+      <input class="cp-inp" id="cpal-inp" placeholder="Buscar ações, grupos, comandos…" oninput="updatePalette()" autocomplete="off">
+      <span class="cp-esc">ESC</span>
+    </div>
+    <div class="cp-res" id="cpal-res"></div>
+    <div class="cp-ft"><span>↑↓ navegar</span><span>↵ executar</span><span>ESC fechar</span></div>
+  </div>
+</div>
+
+<!-- KEYBOARD SHORTCUTS -->
+<div id="sc-modal" onclick="if(event.target===this)closeSC()">
+  <div class="sc-panel">
+    <div class="sc-hdr"><span class="sc-ttl">⌨ Atalhos de Teclado</span><button class="sc-close" onclick="closeSC()">✕</button></div>
+    <div class="sc-sec"><div class="sc-sec-t">Global</div>
+      <div class="sc-row"><span class="sc-act">Paleta de comandos</span><span class="sc-keys"><span class="sc-key">Ctrl</span><span class="sc-key">K</span></span></div>
+      <div class="sc-row"><span class="sc-act">Nova conversa</span><span class="sc-keys"><span class="sc-key">Ctrl</span><span class="sc-key">N</span></span></div>
+      <div class="sc-row"><span class="sc-act">Detalhes do chat</span><span class="sc-keys"><span class="sc-key">Ctrl</span><span class="sc-key">D</span></span></div>
+      <div class="sc-row"><span class="sc-act">Ver atalhos</span><span class="sc-keys"><span class="sc-key">?</span></span></div>
+    </div>
+    <div class="sc-sec"><div class="sc-sec-t">Conversa</div>
+      <div class="sc-row"><span class="sc-act">Buscar mensagens</span><span class="sc-keys"><span class="sc-key">Ctrl</span><span class="sc-key">F</span></span></div>
+      <div class="sc-row"><span class="sc-act">Enviar mensagem</span><span class="sc-keys"><span class="sc-key">Enter</span></span></div>
+      <div class="sc-row"><span class="sc-act">Nova linha</span><span class="sc-keys"><span class="sc-key">Shift</span><span class="sc-key">Enter</span></span></div>
+      <div class="sc-row"><span class="sc-act">Cancelar reply/edit</span><span class="sc-keys"><span class="sc-key">Esc</span></span></div>
+    </div>
+    <div class="sc-sec"><div class="sc-sec-t">Formatação (WhatsApp)</div>
+      <div class="sc-row"><span class="sc-act">Negrito</span><span class="sc-keys"><span class="sc-key">Ctrl</span><span class="sc-key">B</span></span></div>
+      <div class="sc-row"><span class="sc-act">Itálico</span><span class="sc-keys"><span class="sc-key">Ctrl</span><span class="sc-key">I</span></span></div>
+      <div class="sc-row"><span class="sc-act">Tachado</span><span class="sc-keys"><span class="sc-key">Ctrl</span><span class="sc-key">S</span></span></div>
+      <div class="sc-row"><span class="sc-act">Código inline</span><span class="sc-keys"><span class="sc-key">Ctrl</span><span class="sc-key">E</span></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-ov" id="modal-nc">
+  <div class="modal">
+    <div class="m-hdr"><span class="m-title">✎ Nova conversa</span><button class="m-close" onclick="closeModal('modal-nc')">✕</button></div>
+    <div class="m-body">
+      <div class="m-lbl">Número (código país + DDD)</div>
+      <input class="m-inp" id="nc-num" placeholder="55119XXXXXXXX" type="tel" oninput="this.value=this.value.replace(/\D/g,'')">
+      <div class="m-lbl">Mensagem</div>
+      <textarea class="m-ta" id="nc-txt" placeholder="Escreva a mensagem…"></textarea>
+      <button class="m-btn" onclick="sendToAny()">▶ Enviar</button>
+    </div>
+  </div>
+</div>
+<div class="modal-ov" id="modal-bc">
+  <div class="modal">
+    <div class="m-hdr"><span class="m-title" style="color:var(--purple)">📡 Broadcast</span><button class="m-close" onclick="closeModal('modal-bc')">✕</button></div>
+    <div class="m-body">
+      <div class="m-lbl">Mensagem</div>
+      <textarea class="m-ta" id="bc-txt" placeholder="Digite a mensagem…" style="height:88px"></textarea>
+      <span class="bc-sa" onclick="bcToggleAll()">Selecionar todos</span>
+      <div class="bc-cnt" id="bc-cnt">0 grupos</div>
+      <div class="bc-list" id="bc-list"></div>
+      <button class="m-btn purple" onclick="sendBroadcast()">📡 Enviar broadcast</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE DRAWER -->
+<div class="pdrawer" id="pdrawer">
+  <div class="p-overlay" onclick="closePro()"></div>
+  <div class="ppanel">
+    <div class="pp-hdr"><button class="pp-back" onclick="closePro()">✕</button><span class="pp-title">Perfil</span></div>
+    <div class="pp-body" id="pbody"><div class="p-empty">Carregando…</div></div>
+  </div>
+</div>
+
+<!-- CONTEXT MENUS -->
+<div class="ctx" id="msg-ctx"></div>
+<div class="ctx" id="sb-ctx"></div>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="tb-l">
+    <button class="ib" id="mob-menu" onclick="toggleMobileSidebar()" title="Menu" style="display:none">☰</button>
+    <a href="/" class="logo"><div class="logo-mk">Í</div>ÍRIS</a>
+    <nav class="nav">
+      <a href="/"                  class="nav-a">Home</a>
+      <a href="/terminal"          class="nav-a">Terminal</a>
+      <a href="/logs"              class="nav-a">Logs</a>
+      <a href="/stats"             class="nav-a">Stats</a>
+      <a href="/command-generator" class="nav-a">Gerador</a>
+      <a href="/config"            class="nav-a">Config</a>
+      <a href="/api-docs"          class="nav-a">API</a>
+      <a href="/dashboard"         class="nav-a active">Dashboard</a>
+    </nav>
+  </div>
+  <div class="tb-r">
+    <div class="pill"><b id="sv-msgs">0</b> msgs</div>
+    <div class="pill" id="sp-grps" style="display:none"><b id="sv-grps">0</b> grupos</div>
+    <div class="pill"><div class="cdot connecting" id="cdot"></div><span id="clbl">Conectando…</span></div>
+    <button class="tbtn" onclick="togglePalette()">⌘ K</button>
+    <button class="tbtn" onclick="openSC()">?</button>
+    <div class="theme-sw" id="theme-sw">
+      <button class="tbtn" onclick="toggleThemeMenu()" title="Tema">
+        <span class="theme-dot"></span>
+      </button>
+      <div class="theme-menu" id="theme-menu">
+        <div class="theme-opt" data-theme-opt="abissal" onclick="setTheme('abissal')">
+          <span class="theme-sw-dot" style="background:#0b0e14"></span> Abissal
+        </div>
+        <div class="theme-opt" data-theme-opt="ametista" onclick="setTheme('ametista')">
+          <span class="theme-sw-dot" style="background:#b892ff"></span> Ametista
+        </div>
+        <div class="theme-opt" data-theme-opt="esmeralda" onclick="setTheme('esmeralda')">
+          <span class="theme-sw-dot" style="background:#0a1712"></span> Esmeralda
+        </div>
+        <div class="theme-opt" data-theme-opt="aurora" onclick="setTheme('aurora')">
+          <span class="theme-sw-dot" style="background:#ffffff;border-color:#c7cfdc"></span> Aurora
+        </div>
+      </div>
+    </div>
+    <button class="tbtn danger" onclick="logout()">Sair</button>
+  </div>
+</header>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item">⏱ Uptime <b id="stat-uptime">0s</b></div>
+  <div class="stat-dot"></div>
+  <div class="stat-item">👥 Grupos <b id="stat-groups">0</b></div>
+  <div class="stat-dot"></div>
+  <div class="stat-item">💬 Msgs hoje <b id="stat-msgs">0</b></div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="layout">
+
+  <div class="sb-scrim" onclick="toggleMobileSidebar()"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-resizer" id="sb-resizer"></div>
+    <div class="sb-head">
+      <div class="sb-tabs">
+        <div class="sb-tab on" id="stab-all"    onclick="setTab('all')">Todas</div>
+        <div class="sb-tab"    id="stab-groups" onclick="setTab('groups')">Grupos</div>
+        <div class="sb-tab"    id="stab-unread" onclick="setTab('unread')">Não lidos</div>
+      </div>
+      <button class="ib purple" onclick="openBroadcast()" title="Broadcast">📡</button>
+      <button class="ib accent" onclick="openModal('modal-nc')" title="Nova conversa (Ctrl+N)">+</button>
+    </div>
+    <div class="sb-srch">
+      <span class="srch-ic">⌕</span>
+      <input class="srch-inp" id="sb-srch" placeholder="Buscar conversas…" oninput="onSbSrch()" autocomplete="off">
+      <button class="srch-x" id="sb-clr" onclick="clrSrch()">✕</button>
+    </div>
+    <div class="chips">
+      <div class="chip on" id="chip-all"     onclick="setChip('all')">Todos</div>
+      <div class="chip"    id="chip-active"  onclick="setChip('active')">Ativos</div>
+      <div class="chip"    id="chip-ignored" onclick="setChip('ignored')">Ignorados</div>
+      <div class="chip"    id="chip-lv"      onclick="setChip('lv')">📈 Level</div>
+      <div class="chip"    id="chip-al"      onclick="setChip('al')">🔗 Antilink</div>
+      <div class="chip"    id="chip-starred" onclick="setChip('starred')">⭐ Favs</div>
+    </div>
+    <div class="glist" id="glist">
+      <div style="padding:.6rem">
+        <div class="skel" style="height:54px;margin-bottom:.4rem"></div>
+        <div class="skel" style="height:54px;margin-bottom:.4rem"></div>
+        <div class="skel" style="height:54px"></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="chat-area" id="chat-area">
+
+    <div class="empty-state" id="chat-empty">
+      <div class="empty-logo">💬</div>
+      <div class="empty-title">Íris Dashboard</div>
+      <div class="empty-sub">// selecione uma conversa para começar</div>
+      <div class="empty-hint">pressione <span class="kbd">Ctrl K</span> para ações rápidas</div>
+    </div>
+
+    <div id="cv">
+      <div class="chat-hdr">
+        <div class="ch-info" onclick="openPanel('info')">
+          <div class="ch-av"><div class="ch-av-in" id="cv-av"></div></div>
+          <div style="min-width:0">
+            <div class="ch-name" id="cv-title">—</div>
+            <div class="ch-sub"  id="cv-sub"></div>
+          </div>
+        </div>
+        <div class="ch-acts">
+          <button class="abt" title="Buscar (Ctrl+F)"  onclick="toggleCS()">🔍</button>
+          <button class="abt" title="Membros"          onclick="openPanel('members')">👥</button>
+          <button class="abt" title="Features"         onclick="openPanel('features')">⚡</button>
+          <button class="abt" title="Galeria de mídia" onclick="openPanel('media')">🖼</button>
+          <button class="abt" title="Configurar"       onclick="openPanel('settings')">⚙</button>
+        </div>
+      </div>
+
+      <div class="csbar" id="csbar">
+        <input class="csi" id="csi" placeholder="Buscar na conversa…" oninput="doCS()" autocomplete="off">
+        <span class="cs-cnt" id="cs-info"></span>
+        <button class="cs-nav" onclick="navCS(-1)">↑</button>
+        <button class="cs-nav" onclick="navCS(1)">↓</button>
+        <button class="cs-nav" onclick="toggleCS()">✕</button>
+      </div>
+
+      <div class="mfeed" id="mfeed"
+        onscroll="onFeedScroll()"
+        ondrop="onDrop(event)" ondragover="event.preventDefault()"
+        ondragenter="showDrag()" ondragleave="hideDrag()">
+        <div class="feed-empty">// aguardando mensagens…</div>
+      </div>
+
+      <div class="typing-ind" id="typing-ind"></div>
+      <button id="scrollbtn" onclick="scrollBot(true)">↓<div class="sbu" id="sbu"></div></button>
+
+      <div class="compose-wrap" id="compose-area">
+        <div class="drag-ovl" id="drag-ovl">
+          <span style="font-size:2rem">📎</span>
+          <span class="drag-txt">Solte para anexar</span>
+        </div>
+        <div class="reply-bar" id="reply-bar">
+          <div class="reply-acc"></div>
+          <div class="reply-inf">
+            <div class="reply-nm" id="reply-sndr"></div>
+            <div class="reply-tx" id="reply-txt"></div>
+          </div>
+          <button class="xbar" onclick="clearReply()">✕</button>
+        </div>
+        <div class="edit-bar" id="edit-bar">
+          <div class="edit-acc"></div>
+          <div class="edit-inf">✏ Editando mensagem</div>
+          <button class="xbar" onclick="clearEdit()">✕</button>
+        </div>
+        <div class="fmt-bar" id="fmt-bar">
+          <button class="fb" onclick="applyFmt('bold')"   title="Ctrl+B"><b>B</b></button>
+          <button class="fb" onclick="applyFmt('italic')" title="Ctrl+I"><i>I</i></button>
+          <button class="fb" onclick="applyFmt('strike')" title="Tachado"><s>S</s></button>
+          <button class="fb" onclick="applyFmt('code')"   title="Ctrl+E">‹›</button>
+          <button class="fb" onclick="applyFmt('mono')"   title="Monoespaço">⌨</button>
+          <div class="fb-sep"></div>
+          <button class="fb" onclick="toggleFmt()" style="margin-left:auto;opacity:.5">✕</button>
+        </div>
+        <div class="media-prev" id="media-prev">
+          <img class="prev-thumb" id="prev-thumb" src="" alt="">
+          <div class="prev-icon" id="prev-icon">📄</div>
+          <div class="prev-inf">
+            <div class="prev-nm" id="prev-name">—</div>
+            <div class="prev-sz" id="prev-size">—</div>
+          </div>
+          <button class="prev-sticker-btn" id="prev-sticker-btn" onclick="toggleStickerMode()"
+            title="Enviar como figurinha" style="display:none">🏷️</button>
+          <button class="prev-x" onclick="clearMedia()">✕</button>
+        </div>
+        <div class="qr-bar" id="qreplies"></div>
+        <div class="cbar">
+          <button class="cbtn" onclick="toggleEmoji()">😊</button>
+          <button class="cbtn" onclick="toggleFmt()">Aa</button>
+          <button class="cbtn" onclick="document.getElementById('file-inp').click()">📎</button>
+          <input type="file" id="file-inp"
+            accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.zip,.rar,.txt,.csv"
+            onchange="onFile(this)">
+          <div class="cinput-wrap" style="position:relative">
+            <div class="ep" id="ep">
+              <div class="ep-hdr"><input class="ep-search" id="ep-search" placeholder="Buscar emoji…" oninput="filterE(this.value)" autocomplete="off"></div>
+              <div class="ep-cats" id="ep-cats"></div>
+              <div class="eg" id="eg"></div>
+            </div>
+            <div class="cmdac" id="cmdac"></div>
+            <textarea class="cinput" id="cinput" placeholder="Escreva uma mensagem…" rows="1"
+              onkeydown="onCKey(event)" oninput="onCInput()" onfocus="showQR()"></textarea>
+            <span class="char-cnt" id="char-cnt"></span>
+          </div>
+          <button class="send-btn" id="csend" onclick="sendMsg()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div><!-- /cv -->
+
+    <div class="dpanel" id="dpanel">
+      <div class="dp-hdr">
+        <button class="dp-back" onclick="closePanel()">✕</button>
+        <span class="dp-title" id="dp-title">Detalhes</span>
+      </div>
+      <div class="dp-tabs">
+        <div class="dp-tab on" id="dtab-info"     onclick="swPanel('info')">Info</div>
+        <div class="dp-tab"    id="dtab-features" onclick="swPanel('features')">Features</div>
+        <div class="dp-tab"    id="dtab-members"  onclick="swPanel('members')">Membros</div>
+        <div class="dp-tab"    id="dtab-media"    onclick="swPanel('media')">Mídia</div>
+        <div class="dp-tab"    id="dtab-settings" onclick="swPanel('settings')">Config</div>
+        <div class="dp-tab"    id="dtab-actions"  onclick="swPanel('actions')">Ações</div>
+      </div>
+      <div class="dp-body" id="dbody"></div>
+    </div>
+
+  </div><!-- /chat-area -->
+</div><!-- /layout -->
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+  if (window.innerWidth <= 680) document.getElementById('mob-menu').style.display = 'flex';
+  window.addEventListener('resize', () => {
+    const b = document.getElementById('mob-menu');
+    if (b) b.style.display = window.innerWidth <= 680 ? 'flex' : 'none';
+  });
+
+  function markThemeOpt(t) {
+    document.querySelectorAll('.theme-opt').forEach(el =>
+      el.classList.toggle('on', el.dataset.themeOpt === t));
+  }
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem('iris-theme', t); } catch(e) {}
+    markThemeOpt(t);
+    document.getElementById('theme-menu').classList.remove('show');
+  }
+  function toggleThemeMenu() {
+    document.getElementById('theme-menu').classList.toggle('show');
+  }
+  document.addEventListener('click', (e) => {
+    const sw = document.getElementById('theme-sw');
+    if (sw && !sw.contains(e.target)) document.getElementById('theme-menu').classList.remove('show');
+  });
+  markThemeOpt(document.documentElement.getAttribute('data-theme') || 'abissal');
+</script>
+<script src="/assets/js/dashboard.js" defer></script>
+<script src="/socket.io/socket.io.js" onerror="console.warn('socket.io offline')"></script>
+</body>
+</html>

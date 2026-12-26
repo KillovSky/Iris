@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acesso Bloqueado - Íris</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&display=swap');
+    :root{--c-bg:#020408;--c-glow:#ff3d5a;--c-glow2:#ff8c00;--c-text:#ffb3b3;--c-muted:#4a2020;--font-mono:'Share Tech Mono',monospace;--font-disp:'Orbitron',monospace}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:100%;height:100%;background:var(--c-bg);font-family:var(--font-mono);color:var(--c-text);overflow:hidden}
+    body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,61,90,0.04) 2px,rgba(255,61,90,0.04) 4px);pointer-events:none;z-index:99}
+    .wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;text-align:center;gap:1.5rem}
+    .photo{width:min(280px,70vw);border:2px solid var(--c-glow);box-shadow:0 0 40px rgba(255,61,90,.5);animation:pulse 2s ease-in-out infinite}
+    @keyframes pulse{0%,100%{box-shadow:0 0 40px rgba(255,61,90,.5)}50%{box-shadow:0 0 80px rgba(255,61,90,.9)}}
+    h1{font-family:var(--font-disp);font-size:clamp(1.2rem,4vw,2rem);letter-spacing:4px;color:var(--c-glow);text-shadow:0 0 20px var(--c-glow);text-transform:uppercase}
+    p{font-size:.85rem;line-height:1.8;color:var(--c-text);max-width:520px}
+    p strong{color:var(--c-glow)}
+    .ip-box{border:1px solid var(--c-glow);padding:.75rem 1.5rem;background:rgba(255,61,90,.06);font-size:.9rem;letter-spacing:2px;color:var(--c-glow)}
+    .scan{height:2px;width:100%;max-width:400px;background:linear-gradient(90deg,transparent,var(--c-glow),transparent);animation:scan 2s linear infinite}
+    @keyframes scan{0%{transform:scaleX(0) translateX(-100%)}50%{transform:scaleX(1)}100%{transform:scaleX(0) translateX(100%)}}
+    .back{margin-top:1rem;font-size:.75rem;color:var(--c-muted);text-decoration:none;letter-spacing:1px;border:1px solid var(--c-muted);padding:.4rem .9rem;transition:.2s}
+    .back:hover{color:var(--c-glow);border-color:var(--c-glow)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <img class="photo" src="/assets/images/yumeko.png" alt="Bloqueado">
+    <div class="scan"></div>
+    <h1>⚠ Ops, parece que você se perdeu!</h1>
+    <p>Identificamos uma movimentação suspeita no servidor.<br>
+       Por questões de segurança, seu acesso foi <strong>bloqueado</strong>.<br><br>
+       Seu endereço <strong>IP (<span id="ip">detectando…</span>)</strong> e informações foram registrados.<br>
+       Recomendamos que você saia <strong>imediatamente</strong>.</p>
+    <div class="ip-box">IP REGISTRADO: <span id="ip2">-</span></div>
+    <a href="/" class="back">← voltar ao início</a>
+  </div>
+  <script>
+    fetch('/api/my-ip').then(r=>r.json()).then(d=>{
+      const ip=d.ip||'desconhecido';
+      document.getElementById('ip').textContent=ip;
+      document.getElementById('ip2').textContent=ip;
+    }).catch(()=>{});
+  </script>
+</body>
+</html>

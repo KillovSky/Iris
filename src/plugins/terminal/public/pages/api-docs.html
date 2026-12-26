@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Íris — API Docs</title>
+<link rel="icon" href="/assets/images/favicon-32x32.png" sizes="32x32">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap');
+  :root{--bg:#080b0f;--surface:#0f1318;--surface2:#161b23;--card:#1c2330;--border:#232d3d;--border2:#2d3a4d;--cyan:#00e5c8;--cyan-dim:rgba(0,229,200,.08);--purple:#9b5de5;--green:#22d97a;--red:#f97070;--yellow:#f5a623;--text:#cdd6f4;--text2:#7a8ba0;--muted:#3d4f65;--header-h:64px;--sidebar-w:260px}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;display:flex;flex-direction:column}
+
+  /* topbar */
+  .topbar{height:var(--header-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;flex-shrink:0;z-index:100}
+  .topbar-brand{display:flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.9rem;color:var(--cyan);font-weight:700;text-decoration:none}
+  .topbar-nav{display:flex;gap:.15rem}
+  .t-link{color:var(--text2);text-decoration:none;padding:.3rem .7rem;border-radius:6px;font-size:.78rem;transition:all .15s}
+  .t-link:hover,.t-link.active{color:var(--text);background:var(--border)}
+  .topbar-right{display:flex;gap:.5rem}
+  .btn-sm{background:transparent;border:1px solid var(--border);color:var(--text2);padding:.3rem .75rem;border-radius:6px;cursor:pointer;font-size:.75rem;transition:all .15s}
+  .btn-sm:hover{color:var(--red);border-color:var(--red)}
+
+  /* layout */
+  .layout{display:flex;flex:1;overflow:hidden}
+
+  /* sidebar */
+  .sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;flex-shrink:0;padding:.75rem 0}
+  .sidebar::-webkit-scrollbar{width:3px}
+  .sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+  .sidebar-section{padding:.35rem .75rem .15rem;font-size:.62rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-top:.5rem}
+  .sidebar-item{display:flex;align-items:center;gap:.5rem;padding:.4rem .75rem;cursor:pointer;font-size:.8rem;border-left:2px solid transparent;transition:all .1s;color:var(--text2);text-decoration:none}
+  .sidebar-item:hover{background:var(--surface2);color:var(--text)}
+  .sidebar-item.active{background:var(--cyan-dim);color:var(--cyan);border-left-color:var(--cyan)}
+  .method-badge{font-family:'JetBrains Mono',monospace;font-size:.58rem;font-weight:700;padding:.1rem .35rem;border-radius:3px;flex-shrink:0;min-width:38px;text-align:center}
+  .get   {background:rgba(34,217,122,.15);color:var(--green)}
+  .post  {background:rgba(0,229,200,.12); color:var(--cyan)}
+  .patch {background:rgba(245,166,35,.12);color:var(--yellow)}
+  .delete{background:rgba(249,112,112,.12);color:var(--red)}
+
+  /* content */
+  .content{flex:1;overflow-y:auto;padding:2rem 2.5rem}
+  .content::-webkit-scrollbar{width:4px}
+  .content::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+  .doc-section{display:none}
+  .doc-section.active{display:block}
+
+  .doc-h1{font-size:1.6rem;font-weight:700;color:#fff;margin-bottom:.5rem}
+  .doc-h2{font-size:1.15rem;font-weight:600;color:#fff;margin:2rem 0 .75rem;display:flex;align-items:center;gap:.75rem}
+  .doc-h3{font-size:.9rem;font-weight:600;color:var(--text);margin:1.25rem 0 .5rem}
+  .doc-desc{font-size:.88rem;color:var(--text2);line-height:1.7;margin-bottom:1.25rem;max-width:700px}
+
+  .endpoint-card{background:var(--surface);border:1px solid var(--border2);border-radius:10px;overflow:hidden;margin-bottom:1.5rem}
+  .endpoint-header{display:flex;align-items:center;gap:.75rem;padding:.85rem 1.25rem;background:var(--surface2);border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;user-select:none}
+  .endpoint-header:hover{background:var(--card)}
+  .endpoint-path{font-family:'JetBrains Mono',monospace;font-size:.88rem;color:var(--text);flex:1}
+  .endpoint-desc{font-size:.75rem;color:var(--text2);margin-left:auto}
+  .endpoint-body{padding:1.25rem;display:none}
+  .endpoint-body.open{display:block}
+  .endpoint-toggle{color:var(--text2);font-size:.8rem;transition:transform .2s;flex-shrink:0}
+  .endpoint-toggle.open{transform:rotate(90deg)}
+
+  .param-table{width:100%;border-collapse:collapse;margin:.75rem 0}
+  .param-table th{text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:.4rem .6rem;border-bottom:1px solid var(--border)}
+  .param-table td{padding:.5rem .6rem;font-size:.82rem;border-bottom:1px solid var(--border);vertical-align:top}
+  .param-table tr:last-child td{border-bottom:none}
+  .param-name{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-size:.8rem}
+  .param-type{font-family:'JetBrains Mono',monospace;color:var(--purple);font-size:.75rem}
+  .param-req{font-size:.65rem;padding:.1rem .35rem;border-radius:3px;background:rgba(249,112,112,.12);color:var(--red)}
+  .param-opt{font-size:.65rem;padding:.1rem .35rem;border-radius:3px;background:var(--border);color:var(--muted)}
+
+  pre{background:var(--card);border:1px solid var(--border2);border-radius:8px;padding:1rem 1.25rem;overflow-x:auto;margin:.75rem 0}
+  pre code{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--text);background:none;border:none;padding:0}
+  code{font-family:'JetBrains Mono',monospace;font-size:.8em;background:rgba(0,229,200,.07);border:1px solid rgba(0,229,200,.15);padding:1px 5px;border-radius:4px;color:var(--cyan)}
+
+  .auth-box{background:rgba(245,166,35,.05);border:1px solid rgba(245,166,35,.25);border-radius:8px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:.83rem;color:#e0c068;line-height:1.7}
+  .auth-box strong{color:var(--yellow)}
+
+  .sep{height:1px;background:var(--border);margin:1.5rem 0}
+
+  .resp-ok   {color:var(--green)}
+  .resp-err  {color:var(--red)}
+  .resp-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:.35rem}
+
+  .intro-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-top:1.5rem}
+  .intro-card{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:1rem;font-size:.82rem}
+  .intro-card-title{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:.5rem}
+  .intro-card-val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-size:.88rem}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="/" class="topbar-brand">⚜️ &nbsp;Íris</a>
+  <nav class="topbar-nav">
+    <a href="/"                  class="t-link">Home</a>
+    <a href="/terminal"          class="t-link">Terminal</a>
+    <a href="/logs"              class="t-link">Logs</a>
+    <a href="/stats"             class="t-link">Stats</a>
+    <a href="/command-generator" class="t-link">Gerador</a>
+    <a href="/config"            class="t-link">Config</a>
+    <a href="/api-docs"          class="t-link active">API Docs</a>
+    <a href="/dashboard"         class="t-link">Dashboard</a>
+  </nav>
+  <div class="topbar-right">
+    <button class="btn-sm" onclick="fetch('/logout',{method:'POST'}).then(()=>location.href='/login')">Sair</button>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- Sidebar nav -->
+  <aside class="sidebar">
+    <div class="sidebar-section">Geral</div>
+    <a class="sidebar-item active" onclick="show('intro')">📖 Introdução</a>
+    <a class="sidebar-item"        onclick="show('auth')">🔐 Autenticação</a>
+
+    <div class="sidebar-section">Dashboard</div>
+    <a class="sidebar-item" onclick="show('groups')">
+      <span class="method-badge get">GET</span> Grupos
+    </a>
+    <a class="sidebar-item" onclick="show('group-detail')">
+      <span class="method-badge get">GET</span> Detalhes
+    </a>
+    <a class="sidebar-item" onclick="show('group-patch')">
+      <span class="method-badge patch">PATCH</span> Atualizar
+    </a>
+    <a class="sidebar-item" onclick="show('members')">
+      <span class="method-badge post">POST</span> Membros
+    </a>
+    <a class="sidebar-item" onclick="show('messages')">
+      <span class="method-badge get">GET</span> Mensagens
+    </a>
+    <a class="sidebar-item" onclick="show('last-messages')">
+      <span class="method-badge get">GET</span> Últimas msgs
+    </a>
+
+    <div class="sidebar-section">Envio</div>
+    <a class="sidebar-item" onclick="show('send-text')">
+      <span class="method-badge post">POST</span> Enviar texto
+    </a>
+    <a class="sidebar-item" onclick="show('send-media')">
+      <span class="method-badge post">POST</span> Enviar mídia
+    </a>
+    <a class="sidebar-item" onclick="show('actions')">
+      <span class="method-badge post">POST</span> Outras rotas
+    </a>
+
+    <div class="sidebar-section">Sistema</div>
+    <a class="sidebar-item" onclick="show('health')">
+      <span class="method-badge get">GET</span> Health
+    </a>
+    <a class="sidebar-item" onclick="show('stats-api')">
+      <span class="method-badge get">GET</span> Stats
+    </a>
+    <a class="sidebar-item" onclick="show('iris-config')">
+      <span class="method-badge get">GET</span> Config
+    </a>
+    <a class="sidebar-item" onclick="show('iris-config-put')">
+      <span class="method-badge patch">PATCH</span> Config PUT
+    </a>
+    <a class="sidebar-item" onclick="show('ips')">
+      <span class="method-badge get">GET</span> IP Bloqueados
+    </a>
+
+    <div class="sidebar-section">WebSocket</div>
+    <a class="sidebar-item" onclick="show('socket-io')">⚡ Socket.IO</a>
+  </aside>
+
+  <!-- Main content -->
+  <div class="content">
+
+    <!-- INTRO -->
+    <div class="doc-section active" id="sec-intro">
+      <div class="doc-h1">Documentação da API</div>
+      <div class="doc-desc">
+        A Íris expõe uma API REST completa para controle do bot, gestão de grupos e envio de mensagens.
+        Todos os endpoints protegidos requerem autenticação via cookie de sessão obtido em <code>POST /login</code>.
+      </div>
+
+      <div class="intro-grid">
+        <div class="intro-card">
+          <div class="intro-card-title">Base URL</div>
+          <div class="intro-card-val">http(s)://localhost:3000</div>
+        </div>
+        <div class="intro-card">
+          <div class="intro-card-title">Formato</div>
+          <div class="intro-card-val">application/json</div>
+        </div>
+        <div class="intro-card">
+          <div class="intro-card-title">Auth</div>
+          <div class="intro-card-val">Cookie HttpOnly</div>
+        </div>
+        <div class="intro-card">
+          <div class="intro-card-title">Versão</div>
+          <div class="intro-card-val">v2.0.0 Coffee</div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="doc-h3">Formato de resposta padrão</div>
+      <pre><code>// Sucesso
+{ "ok": true, "data": ... }
+
+// Erro
+{ "ok": false, "error": "Descrição do erro" }</code></pre>
+
+      <div class="doc-h3">Códigos de status</div>
+      <table class="param-table">
+        <tr><th>Código</th><th>Significado</th></tr>
+        <tr><td class="param-name">200</td><td>Sucesso</td></tr>
+        <tr><td class="param-name">400</td><td>Parâmetros inválidos</td></tr>
+        <tr><td class="param-name">401</td><td>Não autenticado</td></tr>
+        <tr><td class="param-name">403</td><td>Sessão inválida ou IP diferente</td></tr>
+        <tr><td class="param-name">404</td><td>Recurso não encontrado</td></tr>
+        <tr><td class="param-name">500</td><td>Erro interno</td></tr>
+        <tr><td class="param-name">503</td><td>Plugin indisponível (sessão WA offline)</td></tr>
+      </table>
+    </div>
+
+    <!-- AUTH -->
+    <div class="doc-section" id="sec-auth">
+      <div class="doc-h1">Autenticação</div>
+      <div class="doc-desc">A autenticação usa cookies HttpOnly com IP binding opcional. O cookie <code>sid</code> é definido automaticamente após login bem-sucedido e enviado em todas as requisições subsequentes.</div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge post">POST</span>
+          <span class="endpoint-path">/login</span>
+          <span class="endpoint-desc">Autentica e cria sessão</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="doc-h3">Request Body</div>
+          <table class="param-table">
+            <tr><th>Campo</th><th>Tipo</th><th>Req.</th><th>Descrição</th></tr>
+            <tr><td class="param-name">username</td><td class="param-type">string</td><td><span class="param-req">req</span></td><td>Usuário (<code>yourName</code> no config)</td></tr>
+            <tr><td class="param-name">password</td><td class="param-type">string</td><td><span class="param-req">req</span></td><td>Senha (<code>secretKey</code> no config)</td></tr>
+            <tr><td class="param-name">ip</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>IP do cliente para binding de sessão</td></tr>
+          </table>
+          <div class="doc-h3">Resposta de sucesso</div>
+          <pre><code>{ "ok": true, "redirect": "/terminal" }</code></pre>
+          <div class="doc-h3">Rate limiting</div>
+          <div class="doc-desc">4 estágios: <strong>ok → blocked → hacked → prank</strong>. Após falhas consecutivas, o IP é bloqueado progressivamente.</div>
+        </div>
+      </div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge post">POST</span>
+          <span class="endpoint-path">/logout</span>
+          <span class="endpoint-desc">Encerra sessão e limpa cookie</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="doc-desc">Invalida a sessão atual e remove o cookie <code>sid</code>. Sem body necessário.</div>
+          <pre><code>{ "ok": true }</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- GROUPS LIST -->
+    <div class="doc-section" id="sec-groups">
+      <div class="doc-h1">Listar Grupos</div>
+      <div class="auth-box">🔐 <strong>Requer autenticação.</strong> Inclua o cookie de sessão ou faça login primeiro.</div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge get">GET</span>
+          <span class="endpoint-path">/api/dashboard/groups</span>
+          <span class="endpoint-desc">Lista todos os grupos com features</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="doc-desc">Retorna todos os grupos/contatos conhecidos com suas configurações de features, prefixo e idioma.</div>
+          <div class="doc-h3">Resposta</div>
+          <pre><code>{
+  "ok": true,
+  "groups": [
+    {
+      "id":           "120363000000000000@g.us",
+      "name":         "Meu Grupo",
+      "memberCount":  42,
+      "prefix":       "!",
+      "lang":         "pt-BR",
+      "ignore_group": 0,
+      "leveling":     1,
+      "antilink":     0,
+      "antispam":     1,
+      "welcome":      0,
+      "farewell":     0
+    }
+  ]
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- GROUP DETAIL -->
+    <div class="doc-section" id="sec-group-detail">
+      <div class="doc-h1">Detalhes do Grupo</div>
+      <div class="auth-box">🔐 <strong>Requer autenticação.</strong></div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge get">GET</span>
+          <span class="endpoint-path">/api/dashboard/groups/:chatId</span>
+          <span class="endpoint-desc">Detalhes + membros + admins</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="doc-h3">Path params</div>
+          <table class="param-table">
+            <tr><th>Param</th><th>Tipo</th><th>Descrição</th></tr>
+            <tr><td class="param-name">chatId</td><td class="param-type">string</td><td>JID do grupo (URL-encoded)</td></tr>
+          </table>
+          <div class="doc-h3">Resposta</div>
+          <pre><code>{
+  "ok": true,
+  "group": {
+    "id":          "120363000000000000@g.us",
+    "name":        "Meu Grupo",
+    "memberCount": 42,
+    "prefix":      "!",
+    "lang":        "pt-BR",
+    "features": {
+      "leveling":     true,
+      "welcome":      false,
+      "farewell":     false,
+      "antilink":     false,
+      "antispam":     true,
+      "muteall":      false,
+      "ignore_group": false
+    },
+    "members": [
+      { "id": "5511999999999@s.whatsapp.net", "admin": null },
+      { "id": "5511888888888@s.whatsapp.net", "admin": "admin" },
+      { "id": "5511777777777@s.whatsapp.net", "admin": "superadmin" }
+    ]
+  }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- GROUP PATCH -->
+    <div class="doc-section" id="sec-group-patch">
+      <div class="doc-h1">Atualizar Grupo</div>
+      <div class="auth-box">🔐 <strong>Requer autenticação.</strong></div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge patch">PATCH</span>
+          <span class="endpoint-path">/api/dashboard/groups/:chatId</span>
+          <span class="endpoint-desc">Toggle feature ou atualiza config</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="doc-h3">Body — Toggle de feature</div>
+          <pre><code>{ "feature": "leveling", "enabled": true }</code></pre>
+          <div class="doc-h3">Body — Atualizar configuração</div>
+          <pre><code>{ "prefix": "!" }
+{ "lang": "en-US" }
+{ "ignore_group": true }</code></pre>
+          <div class="doc-h3">Features disponíveis</div>
+          <div class="doc-desc"><code>leveling</code> · <code>welcome</code> · <code>farewell</code> · <code>antilink</code> · <code>antispam</code> · <code>muteall</code> · <code>ignore_group</code></div>
+          <div class="doc-h3">Resposta</div>
+          <pre><code>{ "ok": true }</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEMBERS -->
+    <div class="doc-section" id="sec-members">
+      <div class="doc-h1">Ações em Membros</div>
+      <div class="auth-box">🔐 <strong>Requer autenticação.</strong> O bot precisa ser admin do grupo.</div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge post">POST</span>
+          <span class="endpoint-path">/api/dashboard/member/promote</span>
+          <span class="endpoint-desc">Promove membro a admin</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <pre><code>// Request
+{ "chatId": "120363...@g.us", "userId": "5511...@s.whatsapp.net" }
+
+// Response
+{ "ok": true }</code></pre>
+        </div>
+      </div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge post">POST</span>
+          <span class="endpoint-path">/api/dashboard/member/demote</span>
+          <span class="endpoint-desc">Rebaixa admin para membro</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <pre><code>{ "chatId": "120363...@g.us", "userId": "5511...@s.whatsapp.net" }</code></pre>
+        </div>
+      </div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge post">POST</span>
+          <span class="endpoint-path">/api/dashboard/member/remove</span>
+          <span class="endpoint-desc">Remove membro do grupo</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <pre><code>{ "chatId": "120363...@g.us", "userId": "5511...@s.whatsapp.net" }</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="doc-section" id="sec-messages">
+      <div class="doc-h1">Histórico de Mensagens</div>
+      <div class="auth-box">🔐 <strong>Requer autenticação.</strong> Retorna o buffer em memória — mensagens recentes, máx 200.</div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge get">GET</span>
+          <span class="endpoint-path">/api/dashboard/messages</span>
+          <span class="endpoint-desc">Mensagens recentes de um chat</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="doc-h3">Query params</div>
+          <table class="param-table">
+            <tr><th>Param</th><th>Tipo</th><th>Req.</th><th>Descrição</th></tr>
+            <tr><td class="param-name">chatId</td><td class="param-type">string</td><td><span class="param-req">req</span></td><td>JID do chat</td></tr>
+            <tr><td class="param-name">limit</td><td class="param-type">number</td><td><span class="param-opt">opt</span></td><td>Máx mensagens (padrão 100, máx 200)</td></tr>
+          </table>
+          <div class="doc-h3">Resposta</div>
+          <pre><code>{
+  "ok": true,
+  "messages": [
+    {
+      "id":           "ABCDEF123456",
+      "chatId":       "120363...@g.us",
+      "chatName":     "Meu Grupo",
+      "isGroup":      true,
+      "senderId":     "5511...@s.whatsapp.net",
+      "senderName":   "João",
+      "body":         "Olá pessoal!",
+      "mediaType":    "text",
+      "timestamp":    1700000000,
+      "fromMe":       false,
+      "mediaBase64":  null,
+      "mediaMime":    null,
+      "mediaFilename": null
+    }
+  ]
+}</code></pre>
+          <div class="doc-h3">Tipos de mídia</div>
+          <div class="doc-desc">Quando <code>mediaType</code> é <code>image</code>, <code>video</code>, <code>audio</code>, <code>sticker</code> ou <code>document</code>, o campo <code>mediaBase64</code> pode conter a mídia em Base64 (se disponível e menor que 4 MB). Use com <code>mediaMime</code> para renderizar: <code>data:image/jpeg;base64,...</code></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAST MESSAGES -->
+    <div class="doc-section" id="sec-last-messages">
+      <div class="doc-h1">Últimas Mensagens</div>
+      <div class="auth-box">🔐 <strong>Requer autenticação.</strong></div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge get">GET</span>
+          <span class="endpoint-path">/api/dashboard/last-messages</span>
+          <span class="endpoint-desc">Última mensagem de cada chat</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="doc-desc">Usado pela sidebar do dashboard para mostrar preview de cada conversa.</div>
+          <pre><code>{
+  "ok": true,
+  "lastMessages": [
+    { "chatId": "120363...@g.us", "msg": { /* WhatsappMessage */ } },
+    { "chatId": "5511...@s.whatsapp.net", "msg": { /* WhatsappMessage */ } }
+  ]
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEND TEXT -->
+    <div class="doc-section" id="sec-send-text">
+      <div class="doc-h1">Enviar Texto</div>
+      <div class="auth-box">🔐 <strong>Requer autenticação.</strong> O bot precisa estar conectado ao WhatsApp.</div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge post">POST</span>
+          <span class="endpoint-path">/api/dashboard/send</span>
+          <span class="endpoint-desc">Envia mensagem de texto</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="doc-h3">Request Body</div>
+          <table class="param-table">
+            <tr><th>Campo</th><th>Tipo</th><th>Req.</th><th>Descrição</th></tr>
+            <tr><td class="param-name">chatId</td><td class="param-type">string</td><td><span class="param-req">req</span></td><td>JID do destino</td></tr>
+            <tr><td class="param-name">text</td><td class="param-type">string</td><td><span class="param-req">req</span></td><td>Texto da mensagem</td></tr>
+          </table>
+          <div class="doc-h3">Exemplo</div>
+          <pre><code>// Request
+POST /api/dashboard/send
+{ "chatId": "120363...@g.us", "text": "Olá!" }
+
+// Response
+{ "ok": true, "id": "ABCDEF123456" }</code></pre>
+          <div class="doc-h3">Erros comuns</div>
+          <pre><code>{ "ok": false, "error": "Session plugin unavailable" }  // Bot offline
+{ "ok": false, "error": "chatId required" }
+{ "ok": false, "error": "text required" }</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEND MEDIA -->
+    <div class="doc-section" id="sec-send-media">
+      <div class="doc-h1">Enviar Mídia</div>
+      <div class="auth-box">🔐 <strong>Requer autenticação.</strong> O bot precisa estar conectado ao WhatsApp.</div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge post">POST</span>
+          <span class="endpoint-path">/api/dashboard/send-media</span>
+          <span class="endpoint-desc">Envia imagem, vídeo, áudio ou documento</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="doc-h3">Request Body</div>
+          <table class="param-table">
+            <tr><th>Campo</th><th>Tipo</th><th>Req.</th><th>Descrição</th></tr>
+            <tr><td class="param-name">chatId</td><td class="param-type">string</td><td><span class="param-req">req</span></td><td>JID do destino</td></tr>
+            <tr><td class="param-name">mediaBase64</td><td class="param-type">string</td><td><span class="param-req">req</span></td><td>Mídia em Base64 (máx ~16 MB)</td></tr>
+            <tr><td class="param-name">mimetype</td><td class="param-type">string</td><td><span class="param-req">req</span></td><td>MIME type (ex: <code>image/jpeg</code>)</td></tr>
+            <tr><td class="param-name">caption</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Legenda da mídia</td></tr>
+            <tr><td class="param-name">filename</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Nome do arquivo (para documentos)</td></tr>
+            <tr><td class="param-name">asSticker</td><td class="param-type">boolean</td><td><span class="param-opt">opt</span></td><td>Envia imagem como sticker</td></tr>
+            <tr><td class="param-name">asGif</td><td class="param-type">boolean</td><td><span class="param-opt">opt</span></td><td>Envia vídeo como GIF</td></tr>
+            <tr><td class="param-name">ptt</td><td class="param-type">boolean</td><td><span class="param-opt">opt</span></td><td>Áudio como push-to-talk (voz)</td></tr>
+          </table>
+          <div class="doc-h3">Exemplo — Enviar imagem</div>
+          <pre><code>{
+  "chatId":     "120363...@g.us",
+  "mediaBase64": "/9j/4AAQSkZJR...",
+  "mimetype":   "image/jpeg",
+  "caption":    "Olha que foto!"
+}</code></pre>
+          <div class="doc-h3">Exemplo — Enviar sticker</div>
+          <pre><code>{
+  "chatId":     "120363...@g.us",
+  "mediaBase64": "UklGR...",
+  "mimetype":   "image/webp",
+  "asSticker":  true
+}</code></pre>
+          <div class="doc-h3">Resposta</div>
+          <pre><code>{ "ok": true, "id": "ABCDEF123456" }</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTRAS ROTAS -->
+    <div class="doc-section" id="sec-actions">
+      <div class="doc-h1">Outras rotas</div>
+      <div class="auth-box">🔐 <strong>Requer autenticação.</strong> As rotas do dashboard precisam do bot conectado e respondem <code>503</code> quando ele está offline.</div>
+      <p class="doc-desc">Rotas usadas pelo dashboard e pela página de configuração. Os campos de corpo são enviados em JSON, salvo indicação de query string.</p>
+      <table class="param-table">
+        <tr><th>Método</th><th>Rota</th><th>Função</th><th>Campos</th></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/send-to-any</td><td>Envia mensagem para qualquer número, mesmo sem conversa aberta</td><td>—</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/react</td><td>Reage a uma mensagem com um emoji</td><td>chatId, msgId, remoteJid, fromMe, emoji</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/edit-message</td><td>Edita uma mensagem enviada pela Íris</td><td>chatId, msgId, remoteJid, fromMe, newText</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/delete-message</td><td>Apaga uma mensagem para todos</td><td>chatId, msgId, remoteJid, fromMe</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/pin-message</td><td>Fixa uma mensagem no grupo</td><td>chatId, msgId, remoteJid, fromMe, duration (opcional)</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/forward</td><td>Encaminha uma mensagem para outra conversa</td><td>fromChatId, msgId, toChatId</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/read</td><td>Marca a conversa como lida</td><td>chatId</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/presence</td><td>Envia a presença na conversa (digitando, gravando etc.)</td><td>chatId, presence</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/presence-subscribe</td><td>Passa a receber a presença de um contato</td><td>chatId</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/history</td><td>Solicita mensagens mais antigas de uma conversa</td><td>chatId, count, fromMe, oldestId, timestamp</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/label</td><td>Aplica ou remove uma etiqueta</td><td>chatId, labelId, remove (opcional), messageId (opcional)</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/disappearing</td><td>Define o tempo das mensagens temporárias</td><td>chatId, duration</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/block</td><td>Bloqueia ou desbloqueia um contato</td><td>userId, block</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/reject-call</td><td>Rejeita uma chamada recebida</td><td>callId, callFrom</td></tr>
+            <tr><td><span class="method-badge get">GET</span></td><td class="param-name">/api/dashboard/group-participants</td><td>Lista os participantes de um grupo</td><td>chatId (query)</td></tr>
+            <tr><td><span class="method-badge get">GET</span></td><td class="param-name">/api/dashboard/group-invite</td><td>Obtém o link de convite do grupo</td><td>chatId (query)</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/group-invite-reset</td><td>Gera um novo link de convite</td><td>chatId</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/group-settings</td><td>Altera nome, descrição ou restrições do grupo</td><td>chatId, subject, desc, restrict</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/channels/create</td><td>Cria um canal</td><td>name, description</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/channels/follow</td><td>Segue ou deixa de seguir um canal</td><td>jid, unfollow</td></tr>
+            <tr><td><span class="method-badge post">POST</span></td><td class="param-name">/api/dashboard/communities/create</td><td>Cria uma comunidade</td><td>—</td></tr>
+            <tr><td><span class="method-badge get">GET</span></td><td class="param-name">/api/config</td><td>Lê a configuração do terminal (campos sensíveis omitidos)</td><td>—</td></tr>
+            <tr><td><span class="method-badge put">PUT</span></td><td class="param-name">/api/config</td><td>Altera a configuração do terminal, apenas em memória</td><td>corpo JSON</td></tr>
+            <tr><td><span class="method-badge get">GET</span></td><td class="param-name">/api/logs</td><td>Últimas linhas do log do sistema</td><td>—</td></tr>
+            <tr><td><span class="method-badge get">GET</span></td><td class="param-name">/api/shell-info</td><td>Informações do shell disponível para o terminal</td><td>—</td></tr>
+            <tr><td><span class="method-badge get">GET</span></td><td class="param-name">/api/my-ip</td><td>IP do cliente, como o servidor o enxerga</td><td>—</td></tr>
+      </table>
+    </div>
+
+    <!-- HEALTH -->
+    <div class="doc-section" id="sec-health">
+      <div class="doc-h1">Health Check</div>
+      <div class="doc-desc">Endpoint público — não requer autenticação. Útil para monitoramento e load balancers.</div>
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge get">GET</span>
+          <span class="endpoint-path">/health</span>
+          <span class="endpoint-desc">Status do servidor</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <pre><code>{ "ok": true, "scope": "terminal" }</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS API -->
+    <div class="doc-section" id="sec-stats-api">
+      <div class="doc-h1">Estatísticas</div>
+      <div class="auth-box">🔐 <strong>Requer autenticação.</strong></div>
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge get">GET</span>
+          <span class="endpoint-path">/api/stats</span>
+          <span class="endpoint-desc">Métricas do processo em tempo real</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <pre><code>{
+  "ok": true,
+  "uptime":        3600,
+  "memoryMB":      48.2,
+  "commandsRun":   142,
+  "activeClients": 2,
+  "nodeVersion":   "v22.0.0",
+  "platform":      "linux"
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- IRIS CONFIG GET -->
+    <div class="doc-section" id="sec-iris-config">
+      <div class="doc-h1">Configurações do Bot</div>
+      <div class="auth-box">🔐 <strong>Requer autenticação.</strong></div>
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge get">GET</span>
+          <span class="endpoint-path">/api/iris-config</span>
+          <span class="endpoint-desc">Lê config.json completo</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="doc-desc">Retorna o conteúdo de <code>databases/config.json</code>. Campos sensíveis como <code>secretKey</code> podem estar mascarados.</div>
+          <pre><code>{ "ok": true, "config": { /* conteúdo do config.json */ } }</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- IRIS CONFIG PUT -->
+    <div class="doc-section" id="sec-iris-config-put">
+      <div class="doc-h1">Atualizar Configurações</div>
+      <div class="auth-box">🔐 <strong>Requer autenticação.</strong></div>
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge patch">PUT</span>
+          <span class="endpoint-path">/api/iris-config</span>
+          <span class="endpoint-desc">Salva config.json em disco</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="doc-desc">Substitui o <code>config.json</code> com o objeto enviado. <strong>Atenção:</strong> substitui todo o arquivo. Envie o objeto completo.</div>
+          <pre><code>// Request
+PUT /api/iris-config
+{ /* config.json completo */ }
+
+// Response
+{ "ok": true }</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- IPS -->
+    <div class="doc-section" id="sec-ips">
+      <div class="doc-h1">IPs Bloqueados</div>
+      <div class="auth-box">🔐 <strong>Requer autenticação.</strong></div>
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge get">GET</span>
+          <span class="endpoint-path">/api/ips</span>
+          <span class="endpoint-desc">Lista IPs bloqueados por rate limiting</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <pre><code>{ "ok": true, "ips": ["192.168.1.100", "10.0.0.5"] }</code></pre>
+        </div>
+      </div>
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge delete">DELETE</span>
+          <span class="endpoint-path">/api/ips/:ip</span>
+          <span class="endpoint-desc">Remove IP da lista de bloqueados</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <pre><code>DELETE /api/ips/192.168.1.100
+
+{ "ok": true }</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOCKET.IO -->
+    <div class="doc-section" id="sec-socket-io">
+      <div class="doc-h1">Socket.IO</div>
+      <div class="doc-desc">A Íris usa Socket.IO em <code>/socket.io</code> para streaming em tempo real. O handshake requer o cookie de sessão.</div>
+      <div class="auth-box">🔐 O cookie de sessão é enviado automaticamente no handshake WebSocket pelo browser.</div>
+
+      <div class="doc-h2">Eventos do servidor → cliente</div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge get">EVENT</span>
+          <span class="endpoint-path">history</span>
+          <span class="endpoint-desc">Logs recentes ao reconectar</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <pre><code>// Payload: string[] (últimas 500 linhas de log)
+socket.on('history', (lines: string[]) => { ... });</code></pre>
+        </div>
+      </div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge get">EVENT</span>
+          <span class="endpoint-path">log</span>
+          <span class="endpoint-desc">Linha de log em tempo real</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <pre><code>socket.on('log', (line: string) => { ... });</code></pre>
+        </div>
+      </div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge get">EVENT</span>
+          <span class="endpoint-path">whatsapp:message</span>
+          <span class="endpoint-desc">Mensagem WhatsApp em tempo real</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <pre><code>interface WhatsappMessage {
+  id:            string;
+  chatId:        string;
+  chatName:      string;
+  isGroup:       boolean;
+  senderId:      string;
+  senderName:    string;
+  body:          string;
+  mediaType:     'text'|'image'|'video'|'audio'|'sticker'|'document';
+  timestamp:     number;
+  fromMe:        boolean;
+  mediaBase64?:  string;   // Base64 da mídia (se disponível, ≤4 MB)
+  mediaMime?:    string;   // 'image/jpeg', 'video/mp4', etc.
+  mediaFilename?: string;  // Nome do arquivo (documentos)
+}
+
+socket.on('whatsapp:message', (msg: WhatsappMessage) => { ... });</code></pre>
+        </div>
+      </div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge get">EVENT</span>
+          <span class="endpoint-path">whatsapp:history</span>
+          <span class="endpoint-desc">Buffer de mensagens ao reconectar</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <pre><code>// Payload: WhatsappMessage[] (últimas 200 mensagens de todos os chats)
+socket.on('whatsapp:history', (msgs: WhatsappMessage[]) => { ... });</code></pre>
+        </div>
+      </div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge get">EVENT</span>
+          <span class="endpoint-path">whatsapp:command</span>
+          <span class="endpoint-desc">Comando recebido em tempo real</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <pre><code>interface WhatsappCommandEvent {
+  command:   string;  // ex: "!ping"
+  senderId:  string;
+  chatId:    string;
+  timestamp: number;
+}
+
+socket.on('whatsapp:command', (evt: WhatsappCommandEvent) => { ... });</code></pre>
+        </div>
+      </div>
+
+      <div class="doc-h2">Eventos cliente → servidor</div>
+
+      <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method-badge post">EMIT</span>
+          <span class="endpoint-path">command</span>
+          <span class="endpoint-desc">Executa comando no terminal</span>
+          <span class="endpoint-toggle">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <pre><code>interface ExecPayload {
+  command: string;
+  mode?: 'shell' | 'node' | 'repl';  // padrão: 'shell'
+}
+
+socket.emit('command', { command: 'ls -la', mode: 'shell' });
+
+// Respostas via:
+socket.on('chunk',  (c: { type:'out'|'err', data:string, mode:string }) => ...);
+socket.on('result', (r: { ok:boolean, stdout:string, stderr:string, exitCode:number }) => ...);</code></pre>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /layout -->
+
+<script>
+function show(id) {
+  document.querySelectorAll('.doc-section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  const sec = document.getElementById('sec-' + id);
+  if (sec) sec.classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+function toggleEndpoint(header) {
+  const body = header.nextElementSibling;
+  const tog  = header.querySelector('.endpoint-toggle');
+  body.classList.toggle('open');
+  tog.classList.toggle('open');
+}
+// Open all endpoints by default on load
+document.querySelectorAll('.endpoint-body').forEach(b => b.classList.add('open'));
+document.querySelectorAll('.endpoint-toggle').forEach(t => t.classList.add('open'));
+</script>
+</body>
+</html>

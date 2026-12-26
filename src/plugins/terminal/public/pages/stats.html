@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Íris - Stats</title>
+  <link rel="stylesheet" href="/assets/css/terminal.css">
+  <link rel="stylesheet" href="/assets/css/mobile.css">
+  <style>
+    body { overflow: auto; }
+    #stats-root { display:flex; flex-direction:column; min-height:100vh; }
+
+    /* ── grid ── */
+    #stats-grid {
+      flex:1; padding:1.5rem;
+      display:grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px,1fr));
+      gap:1rem;
+      max-width:1400px; margin:0 auto; width:100%;
+    }
+
+    /* ── card ── */
+    .s-card {
+      background:var(--c-surface); border:1px solid var(--c-border);
+      padding:1.25rem 1.5rem; position:relative; overflow:hidden;
+    }
+    .s-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+      background:linear-gradient(90deg,transparent,var(--c-glow),transparent);
+      opacity:.5;
+    }
+    .s-card.wide  { grid-column: span 2; }
+    .s-card.alert { --c-glow:#ff3d5a; }
+    .s-card.warn  { --c-glow:#ffb340; }
+
+    .s-card-title {
+      font-family:var(--font-disp); font-size:9px; letter-spacing:3px;
+      color:var(--c-muted); text-transform:uppercase; margin-bottom:.75rem;
+    }
+    .s-value {
+      font-family:var(--font-disp); font-size:2rem; color:var(--c-glow);
+      text-shadow:0 0 20px rgba(0,255,224,.4); line-height:1;
+    }
+    .s-value.sm { font-size:1.25rem; }
+    .s-value.xs { font-size:.9rem; }
+    .s-unit  { font-size:.65rem; color:var(--c-muted); letter-spacing:2px; margin-top:.3rem; }
+
+    /* ── bar ── */
+    .s-bar-wrap { margin-top:.75rem; }
+    .s-bar-label { display:flex; justify-content:space-between; font-size:10px; color:var(--c-muted); margin-bottom:.3rem; }
+    .s-bar { height:6px; background:rgba(0,255,224,.08); border-radius:1px; overflow:hidden; }
+    .s-bar-fill { height:100%; background:var(--c-glow); box-shadow:0 0 6px var(--c-glow); transition:width .6s ease; }
+    .s-bar-fill.warn { background:var(--c-warn); box-shadow:0 0 6px var(--c-warn); }
+    .s-bar-fill.danger { background:var(--c-err); box-shadow:0 0 6px var(--c-err); }
+
+    /* ── table ── */
+    .s-table { width:100%; border-collapse:collapse; font-size:11px; margin-top:.5rem; }
+    .s-table td { padding:.35rem 0; border-bottom:1px solid rgba(0,255,224,.05); }
+    .s-table td:last-child { text-align:right; color:var(--c-glow); }
+    .s-table td:first-child { color:var(--c-muted); }
+
+    /* ── status dot ── */
+    .s-online { color:#00ffe0; } .s-warn { color:#ffb340; } .s-danger { color:#ff3d5a; }
+
+    /* ── refresh ── */
+    #stats-refresh-info { font-size:9px; color:var(--c-muted); letter-spacing:2px; text-align:center; padding:.5rem; }
+
+    /* ── mobile ── */
+    @media (max-width:600px) {
+      #stats-grid { grid-template-columns:1fr; padding:1rem .75rem; }
+      .s-card.wide { grid-column:span 1; }
+      .s-value { font-size:1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stats-root">
+
+    <!-- Titlebar -->
+    <div id="terminal-titlebar">
+      <div class="titlebar-left">
+        <div class="titlebar-logo">Í</div>
+        <div class="titlebar-info">
+          <span class="titlebar-name">ÍRIS STATS</span>
+          <span class="titlebar-path" id="stats-uptime-badge">uptime: --</span>
+        </div>
+        <nav class="titlebar-nav" id="main-nav">
+          <a href="/"                  class="nav-link">HOME</a>
+          <a href="/terminal"          class="nav-link">TERMINAL</a>
+          <a href="/logs"              class="nav-link">LOGS</a>
+          <a href="/stats"             class="nav-link active">STATS</a>
+          <a href="/command-generator" class="nav-link">GERADOR</a>
+          <a href="/config"            class="nav-link">CONFIG</a>
+          <a href="/api-docs"          class="nav-link">API</a>
+          <a href="/dashboard"         class="nav-link">DASHBOARD</a>
+        </nav>
+      </div>
+      <div class="titlebar-center">
+        <span id="stats-status" class="status-badge status-connecting">
+          <span class="status-dot"></span>
+          <span class="status-text">CARREGANDO</span>
+        </span>
+      </div>
+      <div class="titlebar-right">
+        <button type="button" id="btn-hamburger" class="ctrl-btn hamburger-btn">☰</button>
+        <button type="button" id="btn-refresh" class="ctrl-btn ctrl-primary" title="Atualizar (F5)">↻ REFRESH</button>
+        <button type="button" id="btn-logout"  class="ctrl-btn ctrl-danger">OFF</button>
+      </div>
+    </div>
+
+    <!-- Stats grid -->
+    <div id="stats-grid">
+
+      <!-- Uptime -->
+      <div class="s-card" id="card-uptime">
+        <div class="s-card-title">⏱ Uptime do Processo</div>
+        <div class="s-value" id="val-uptime">--</div>
+        <div class="s-unit">desde o último start</div>
+      </div>
+
+      <!-- PID & Versão -->
+      <div class="s-card" id="card-pid">
+        <div class="s-card-title">⚙️ Processo</div>
+        <table class="s-table">
+          <tr><td>PID</td><td id="val-pid">--</td></tr>
+          <tr><td>Node.js</td><td id="val-node-ver">--</td></tr>
+          <tr><td>Plataforma</td><td id="val-platform">--</td></tr>
+          <tr><td>Arch</td><td id="val-arch">--</td></tr>
+        </table>
+      </div>
+
+      <!-- Heap -->
+      <div class="s-card" id="card-heap">
+        <div class="s-card-title">🧠 Heap Node.js</div>
+        <div class="s-value" id="val-heap">--</div>
+        <div class="s-unit" id="val-heap-total">de -- total</div>
+        <div class="s-bar-wrap">
+          <div class="s-bar-label">
+            <span>Heap Used</span>
+            <span id="val-heap-pct">--%</span>
+          </div>
+          <div class="s-bar"><div class="s-bar-fill" id="bar-heap" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- RSS -->
+      <div class="s-card" id="card-rss">
+        <div class="s-card-title">💾 Memória RSS</div>
+        <div class="s-value" id="val-rss">--</div>
+        <div class="s-unit">Resident Set Size (processo total)</div>
+        <div class="s-bar-wrap">
+          <div class="s-bar-label">
+            <span>RSS vs Heap Total</span>
+            <span id="val-rss-pct">--%</span>
+          </div>
+          <div class="s-bar"><div class="s-bar-fill" id="bar-rss" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- External -->
+      <div class="s-card" id="card-external">
+        <div class="s-card-title">🔌 Memória Externa</div>
+        <div class="s-value sm" id="val-external">--</div>
+        <div class="s-unit">bindings nativos (sharp, sqlite, etc.)</div>
+      </div>
+
+      <!-- Timestamp -->
+      <div class="s-card" id="card-time">
+        <div class="s-card-title">🕐 Relógio do Servidor</div>
+        <div class="s-value sm" id="val-time">--</div>
+        <div class="s-unit" id="val-tz">UTC offset --</div>
+      </div>
+
+    </div>
+
+    <p id="stats-refresh-info">Atualiza a cada 5 segundos - <span id="stats-last-update">--</span></p>
+  </div>
+
+  <script>
+    'use strict';
+
+    function fmtBytes(b) {
+      if (b >= 1073741824) return (b/1073741824).toFixed(2) + ' GB';
+      if (b >= 1048576)    return (b/1048576).toFixed(1) + ' MB';
+      if (b >= 1024)       return (b/1024).toFixed(1) + ' KB';
+      return b + ' B';
+    }
+
+    function fmtUptime(ms) {
+      const s = Math.floor(ms/1000), m = Math.floor(s/60), h = Math.floor(m/60), d = Math.floor(h/24);
+      if (d>0)  return `${d}d ${h%24}h ${m%60}min`;
+      if (h>0)  return `${h}h ${m%60}min ${s%60}s`;
+      if (m>0)  return `${m}min ${s%60}s`;
+      return `${s}s`;
+    }
+
+    function barClass(pct) {
+      if (pct >= 90) return 'danger';
+      if (pct >= 70) return 'warn';
+      return '';
+    }
+
+    function setBar(id, pct) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.width = Math.min(pct,100) + '%';
+      el.className = 's-bar-fill ' + barClass(pct);
+    }
+
+    async function loadStats() {
+      try {
+        const r = await fetch('/api/stats');
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const d = await r.json();
+        const p = d.process;
+        const mem = p.memory;
+
+        // Status badge
+        const badge = document.getElementById('stats-status');
+        if (badge) { badge.className = 'status-badge status-online'; badge.querySelector('.status-text').textContent = 'ONLINE'; }
+
+        // Uptime
+        document.getElementById('val-uptime').textContent    = fmtUptime(p.uptime);
+        document.getElementById('stats-uptime-badge').textContent = 'up ' + fmtUptime(p.uptime);
+
+        // Processo
+        document.getElementById('val-pid').textContent       = p.pid;
+        document.getElementById('val-node-ver').textContent  = p.version;
+        document.getElementById('val-platform').textContent  = p.platform + '/' + p.arch;
+        document.getElementById('val-arch').textContent      = p.arch;
+
+        // Heap
+        const heapPct = Math.round(mem.heapUsed / mem.heapTotal * 100);
+        document.getElementById('val-heap').textContent      = fmtBytes(mem.heapUsed);
+        document.getElementById('val-heap-total').textContent = 'de ' + fmtBytes(mem.heapTotal) + ' total';
+        document.getElementById('val-heap-pct').textContent  = heapPct + '%';
+        setBar('bar-heap', heapPct);
+
+        // RSS
+        const rssPct = Math.round(mem.rss / mem.heapTotal * 100);
+        document.getElementById('val-rss').textContent       = fmtBytes(mem.rss);
+        document.getElementById('val-rss-pct').textContent   = rssPct + '%';
+        setBar('bar-rss', Math.min(rssPct,100));
+
+        // External
+        document.getElementById('val-external').textContent  = fmtBytes(mem.external);
+
+        // Relógio
+        const now = new Date(d.timestamp);
+        document.getElementById('val-time').textContent = now.toLocaleTimeString('pt-BR', {hour12:false});
+        document.getElementById('val-tz').textContent   = 'UTC' + (now.getTimezoneOffset()/60 <= 0 ? '+' : '') + (-now.getTimezoneOffset()/60);
+
+        document.getElementById('stats-last-update').textContent = 'última atualização: ' + now.toLocaleTimeString('pt-BR');
+
+      } catch(e) {
+        const badge = document.getElementById('stats-status');
+        if (badge) { badge.className = 'status-badge status-error'; badge.querySelector('.status-text').textContent = 'ERRO'; }
+      }
+    }
+
+    document.getElementById('btn-refresh')?.addEventListener('click', () => void loadStats());
+    document.getElementById('btn-logout')?.addEventListener('click', async () => { await fetch('/logout',{method:'POST'}); window.location.href='/login'; });
+    document.getElementById('btn-hamburger')?.addEventListener('click', () => { document.getElementById('main-nav')?.classList.toggle('nav-open'); });
+    document.addEventListener('keydown', e => { if(e.key==='F5'||e.key==='r'&&e.ctrlKey){e.preventDefault();void loadStats();}});
+
+    void loadStats();
+    setInterval(loadStats, 5000);
+  </script>
+</body>
+</html>

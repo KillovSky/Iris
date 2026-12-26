@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Terminal de desenvolvimento do Projeto Íris.">
+  <title>Íris - Terminal</title>
+  <link rel="stylesheet" href="/assets/css/terminal.css">
+  <link rel="stylesheet" href="/assets/css/mobile.css">
+</head>
+<body>
+  <div id="terminal-root">
+
+    <!-- Titlebar -->
+    <div id="terminal-titlebar">
+      <div class="titlebar-left">
+        <div class="titlebar-logo">Í</div>
+        <div class="titlebar-info">
+          <span class="titlebar-name">ÍRIS TERMINAL</span>
+          <span class="titlebar-path" id="terminal-cwd">root@iris:~</span>
+        </div>
+        <nav class="titlebar-nav" id="main-nav">
+          <a href="/"                  class="nav-link">HOME</a>
+          <a href="/terminal"          class="nav-link active">TERMINAL</a>
+          <a href="/logs"              class="nav-link">LOGS</a>
+          <a href="/stats"             class="nav-link">STATS</a>
+          <a href="/command-generator" class="nav-link">GERADOR</a>
+          <a href="/config"            class="nav-link">CONFIG</a>
+          <a href="/api-docs"          class="nav-link">API</a>
+          <a href="/dashboard"         class="nav-link">DASHBOARD</a>
+        </nav>
+      </div>
+      <div class="titlebar-center">
+        <span id="terminal-status" class="status-badge status-connecting" aria-live="polite">
+          <span class="status-dot"></span>
+          <span class="status-text">CONECTANDO</span>
+        </span>
+      </div>
+      <div class="titlebar-right">
+        <button type="button" id="btn-hamburger" class="ctrl-btn hamburger-btn" aria-label="Menu" title="Menu">☰</button>
+        <button type="button" id="terminal-clear" class="ctrl-btn" title="Limpar (Ctrl+L)">CLR</button>
+        <button type="button" id="terminal-logout" class="ctrl-btn ctrl-danger" title="Sair">OFF</button>
+      </div>
+    </div>
+
+    <!-- Mode bar -->
+    <div id="mode-bar">
+      <span class="mode-label">MODO:</span>
+      <div class="mode-tabs" role="tablist" aria-label="Modo de execução">
+        <button class="mode-tab active" data-mode="shell"  role="tab" title="Shell do sistema operacional">SHELL</button>
+        <button class="mode-tab"        data-mode="node"   role="tab" title="Node.js no contexto da Íris (REPL persistente)">NODE.JS</button>
+        <button class="mode-tab"        data-mode="repl"   role="tab" title="REPL genérico (python, ruby, lua...)">REPL</button>
+      </div>
+      <div id="repl-bin-wrap" class="repl-bin-wrap" hidden>
+        <span class="mode-label">BIN:</span>
+        <input type="text" id="repl-bin" class="repl-bin-input" value="python3" placeholder="python3" autocomplete="off" spellcheck="false">
+      </div>
+      <span id="shell-label" class="shell-label" aria-live="polite"></span>
+    </div>
+
+    <!-- Output area -->
+    <div id="terminal-output-wrap">
+      <pre id="terminal-output" aria-label="Saída do terminal" aria-live="polite"></pre>
+    </div>
+
+    <!-- Stdin interativo - aparece quando o processo aguarda input do usuário -->
+    <div id="stdin-wrap" class="stdin-wrap" hidden>
+      <span class="stdin-label" aria-label="Aguardando resposta do processo">📥 Resposta:</span>
+      <input
+        type="text"
+        id="stdin-input"
+        class="stdin-input"
+        placeholder="Digite a resposta e pressione Enter…"
+        aria-label="Entrada interativa para o processo"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+      >
+      <button type="button" id="stdin-send" class="stdin-send-btn" title="Enviar resposta (Enter)">↵</button>
+    </div>
+
+    <!-- Input row -->
+    <div id="terminal-input-row">
+      <span class="terminal-prompt" id="terminal-prompt" aria-hidden="true">shell@iris:~$</span>
+      <textarea
+        id="terminal-input"
+        class="terminal-input"
+        rows="1"
+        placeholder="Digite um comando… (Enter=enviar, Shift+Enter=nova linha, Ctrl+C=cancelar)"
+        aria-label="Entrada de comando"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+      ></textarea>
+      <button type="button" id="terminal-send" class="terminal-send-btn" title="Executar (Enter)">▶</button>
+    </div>
+
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/assets/js/terminal.js"></script>
+</body>
+</html>

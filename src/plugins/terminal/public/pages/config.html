@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Íris - Config</title>
+  <link rel="stylesheet" href="/assets/css/terminal.css">
+  <link rel="stylesheet" href="/assets/css/mobile.css">
+  <style>
+    body { overflow: auto; }
+    #cfg-root { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* toolbar */
+    #cfg-toolbar {
+      position: sticky; top: 0; z-index: 10;
+      height: var(--titlebar-h); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1rem; background: var(--c-surface);
+      border-bottom: 1px solid var(--c-border); gap: 1rem;
+      position: relative;
+    }
+    #cfg-toolbar::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--c-glow) 30%, var(--c-glow) 70%, transparent);
+      opacity: .35;
+    }
+    .tb-left  { display: flex; align-items: center; gap: 10px; }
+    .tb-logo  { width: 28px; height: 28px; border: 1.5px solid var(--c-glow); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-family: var(--font-disp); font-size: 12px; color: var(--c-glow); }
+    .tb-title { font-family: var(--font-disp); font-size: 12px; letter-spacing: 3px; color: var(--c-glow); }
+    .nav-links { display: flex; gap: .5rem; }
+    .nav-link  { padding: 4px 12px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; text-decoration: none; color: var(--c-muted); border: 1px solid transparent; transition: .2s; }
+    .nav-link:hover, .nav-link.active { color: var(--c-glow); border-color: rgba(0,255,224,.25); }
+    .tb-right  { display: flex; gap: .5rem; }
+    .ctrl-btn  { padding: 4px 10px; background: transparent; border: 1px solid var(--c-border); color: var(--c-muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: 1px; cursor: pointer; transition: .2s; }
+    .ctrl-btn:hover { color: var(--c-glow); border-color: var(--c-glow); }
+    .ctrl-danger:hover { color: var(--c-err); border-color: var(--c-err); }
+    .ctrl-primary { color: var(--c-glow); border-color: rgba(0,255,224,.3); }
+    .ctrl-primary:hover { background: rgba(0,255,224,.08); }
+
+    /* tab bar */
+    #cfg-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--c-border); flex-shrink: 0; }
+    .tab-btn {
+      padding: 10px 20px; background: transparent; border: none; border-bottom: 2px solid transparent;
+      color: var(--c-muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px;
+      cursor: pointer; text-transform: uppercase; transition: .2s;
+    }
+    .tab-btn:hover { color: var(--c-text); }
+    .tab-btn.active { color: var(--c-glow); border-bottom-color: var(--c-glow); }
+
+    /* body */
+    #cfg-body { flex: 1; max-width: 980px; margin: 0 auto; padding: 2rem 1.5rem 4rem; width: 100%; }
+
+    .cfg-notice {
+      padding: .75rem 1rem; border: 1px solid rgba(255,179,64,.3);
+      color: var(--c-warn); font-size: 11px; line-height: 1.6; margin-bottom: 1.5rem;
+      background: rgba(255,179,64,.04);
+    }
+    .cfg-ok-notice {
+      padding: .75rem 1rem; border: 1px solid rgba(0,255,224,.3);
+      color: var(--c-glow); font-size: 11px; line-height: 1.6; margin-bottom: 1.5rem;
+      background: rgba(0,255,224,.03); display: none;
+    }
+
+    /* toast */
+    #cfg-toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      padding: .75rem 1.25rem; border: 1px solid var(--c-glow);
+      background: #020408; color: var(--c-glow); font-size: 11px; letter-spacing: 1px;
+      opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 100;
+    }
+    #cfg-toast.visible  { opacity: 1; }
+    #cfg-toast.err { border-color: var(--c-err); color: var(--c-err); }
+
+    /* sections */
+    .section-title {
+      font-family: var(--font-disp); font-size: 10px; letter-spacing: 3px;
+      color: var(--c-glow); text-transform: uppercase; margin-bottom: 1rem;
+      padding-bottom: .5rem; border-bottom: 1px solid var(--c-border);
+      display: flex; align-items: center; gap: .75rem;
+    }
+    .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--c-border), transparent); }
+
+    /* grid */
+    .cfg-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1px; background: var(--c-border); border: 1px solid var(--c-border); margin-bottom: 2rem;
+    }
+    .cfg-field {
+      background: var(--c-surface); padding: 1rem 1.25rem;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .cfg-field label { font-size: 10px; letter-spacing: 1px; color: var(--c-glow2); text-transform: uppercase; }
+    .cfg-field .field-desc { font-size: 10px; color: var(--c-muted); line-height: 1.5; }
+    .cfg-field input, .cfg-field select, .cfg-field textarea {
+      background: #020408; border: 1px solid var(--c-border);
+      color: var(--c-text); font-family: var(--font-mono); font-size: 12px;
+      padding: 5px 8px; outline: none; width: 100%; transition: .2s;
+    }
+    .cfg-field input:focus, .cfg-field select:focus, .cfg-field textarea:focus { border-color: var(--c-glow); }
+    .cfg-field textarea { resize: vertical; min-height: 80px; }
+    .cfg-field select option { background: #020408; }
+
+    /* toggle */
+    .toggle-wrap { display: flex; align-items: center; gap: .75rem; margin-top: 2px; }
+    .toggle { position: relative; width: 40px; height: 20px; flex-shrink: 0; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; inset: 0; background: var(--c-border); cursor: pointer; transition: .2s; border: 1px solid var(--c-border); }
+    .toggle-slider::before { content: ''; position: absolute; left: 2px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; background: var(--c-muted); transition: .2s; }
+    .toggle input:checked + .toggle-slider { background: rgba(0,255,224,.15); border-color: var(--c-glow); }
+    .toggle input:checked + .toggle-slider::before { transform: translate(20px,-50%); background: var(--c-glow); }
+    .toggle-val { font-size: 11px; color: var(--c-muted); }
+
+    /* array textarea */
+    .array-hint { font-size: 10px; color: var(--c-muted); margin-top: 4px; }
+
+    /* panel states */
+    #cfg-loading { text-align: center; padding: 3rem; color: var(--c-muted); font-size: 11px; letter-spacing: 2px; }
+    #cfg-error   { text-align: center; padding: 3rem; color: var(--c-err);   font-size: 11px; letter-spacing: 2px; display: none; }
+    #cfg-editor  { display: none; }
+    .tab-panel   { display: none; }
+    .tab-panel.active { display: block; }
+  </style>
+</head>
+<body>
+<div id="cfg-root">
+
+  <div id="cfg-toolbar" style="position:sticky;">
+    <div class="tb-left">
+      <div class="tb-logo">Í</div>
+      <span class="tb-title">CONFIG</span>
+      <nav class="nav-links">
+        <a href="/"                  class="nav-link">HOME</a>
+        <a href="/terminal"          class="nav-link">TERMINAL</a>
+        <a href="/logs"              class="nav-link">LOGS</a>
+        <a href="/stats"             class="nav-link">STATS</a>
+        <a href="/command-generator" class="nav-link">GERADOR</a>
+        <a href="/config"            class="nav-link active">CONFIG</a>
+        <a href="/api-docs"          class="nav-link">API</a>
+        <a href="/dashboard"         class="nav-link">DASHBOARD</a>
+      </nav>
+    </div>
+    <div class="tb-right">
+      <button type="button" id="btn-hamburger" class="ctrl-btn hamburger-btn" aria-label="Menu">☰</button>
+      <button id="btn-save"   class="ctrl-btn ctrl-primary">✓ SALVAR</button>
+      <button id="btn-reload" class="ctrl-btn">↺ RELOAD</button>
+      <button id="btn-logout" class="ctrl-btn ctrl-danger">OFF</button>
+    </div>
+  </div>
+
+  <div id="cfg-tabs">
+    <button class="tab-btn active" data-tab="iris">🤖 Íris (Bot)</button>
+    <button class="tab-btn" data-tab="terminal">🖥 Terminal (Web)</button>
+  </div>
+
+  <div id="cfg-body">
+    <div class="cfg-notice" id="notice-warn">
+      ⚠ Alterações na aba <strong>Íris</strong> são salvas diretamente em <code>databases/config.json</code>.
+      Alterações na aba <strong>Terminal</strong> são aplicadas apenas em memória (reinicie para persistir).
+      Campos de senha e chaves TLS não são exibidos.
+    </div>
+    <div class="cfg-ok-notice" id="notice-ok">✓ Configuração salva com sucesso em disco.</div>
+
+    <div id="cfg-loading">Carregando configuração…</div>
+    <div id="cfg-error"></div>
+    <div id="cfg-editor">
+      <div class="tab-panel active" id="tab-iris"></div>
+      <div class="tab-panel"       id="tab-terminal"></div>
+    </div>
+  </div>
+
+  <div id="cfg-toast"></div>
+
+</div>
+<script src="/assets/js/config.js"></script>
+
+  <script>
+    document.getElementById('btn-hamburger')?.addEventListener('click', () => {
+      document.getElementById('main-nav')?.classList.toggle('nav-open');
+    });
+  </script>
+</body>
+</html>
