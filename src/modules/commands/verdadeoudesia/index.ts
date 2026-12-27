@@ -9,6 +9,7 @@ import type { CommandModule, CommandContext } from '../contracts.js';
 import { resolveTarget }                      from '../../../utils/target.js';
 import { shortJid }                           from '../../../utils/jid.js';
 import { getAllDialogues, pickRandom }         from '../../../utils/dialogue.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 async function handler(ctx: CommandContext): Promise<void> {
   const { message, session, sql, i18n, argl } = ctx;
@@ -25,7 +26,7 @@ async function handler(ctx: CommandContext): Promise<void> {
   const isDesafio = cmd === 'desafio' || cmd === 'dare'  || cmd === 'd' || cmd === 'desafiar';
   const isRandom  = !isVerdade && !isDesafio;
 
-  const pickVerdade = isVerdade || (isRandom && Math.random() < 0.5);
+  const pickVerdade = isVerdade || (isRandom && randomFloat() < 0.5);
   const trigger     = pickVerdade ? 'verdade' : 'desafio';
   const tipo        = pickVerdade ? i18n.t('command.verdadeoudesia.label_verdade') : i18n.t('command.verdadeoudesia.label_desafio');
 

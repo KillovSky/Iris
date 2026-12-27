@@ -115,7 +115,7 @@ async function handler(ctx: CommandContext): Promise<void> {
   const intro = await getDialogue(sql, i18n, 'extras', 'wait', 'extras.wait');
 
   // Badges de itens de poder ativos (!shop poderes) - vip, protecao, sorte, seguro.
-  const effects  = await getActiveEffects(target, 'default', sql.general).catch(() => ({} as Partial<Record<typeof EFFECT_KINDS[number], number>>));
+  const effects  = await getActiveEffects(target, 'default', sql.general).catch((): Partial<Record<typeof EFFECT_KINDS[number], number>> => ({}));
   const badges   = EFFECT_KINDS
     .filter((k) => (effects[k] ?? 0) > 0)
     .map((k) => k === 'vip'
@@ -128,13 +128,13 @@ async function handler(ctx: CommandContext): Promise<void> {
   const defaultedStr = defaulted ? i18n.t('command.perfil.defaulted_badge') : '';
 
   // Título customizado (!shop titulo) e progresso de conquistas (!shop conquistas).
-  const customTitle = (await sql.users.getMeta(target, 'default').catch(() => ({} as Record<string, unknown>))).title as string | undefined ?? null;
+  const customTitle = (await sql.users.getMeta(target, 'default').catch((): Record<string, unknown> => ({}))).title as string | undefined ?? null;
   const titleStr    = customTitle != null ? i18n.t('command.perfil.title_line', { title: customTitle }) : '';
   const unlockedAch = await getUnlockedAchievements(target, 'default', sql.general).catch(() => []);
   const achStr      = i18n.t('command.perfil.achievements_line', { unlocked: unlockedAch.length, total: ACHIEVEMENTS.length });
 
   // Moldura de perfil (!shop moldura) - emoji(s) ao redor do nome.
-  const frame    = (await sql.users.getMeta(target, 'default').catch(() => ({} as Record<string, unknown>))).frame as string | undefined ?? '';
+  const frame    = (await sql.users.getMeta(target, 'default').catch((): Record<string, unknown> => ({}))).frame as string | undefined ?? '';
   const framedName = frame !== '' ? `${frame} ${name} ${frame}` : name;
 
   const mentions = isSelf ? [] : [target];

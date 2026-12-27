@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 // Registro de módulos com resolução de alias e auto-descoberta.
 
 import { readFile, writeFile, rename, readdir, access } from 'node:fs/promises';
@@ -371,8 +372,8 @@ export class ModuleRegistry {
     const newEntries = { ...this.#entries, [commandName]: entry };
 
     // Escrita atômica
-    const tempPath = `${this.#registryPath}.tmp`;
-    await writeFile(tempPath, JSON.stringify(newEntries, null, 2), 'utf-8');
+    const tempPath = `${this.#registryPath}.${randomUUID()}.tmp`;
+    await writeFile(tempPath, JSON.stringify(newEntries, null, 2), { encoding: 'utf-8', flag: 'wx' });
     await rename(tempPath, this.#registryPath);
 
     this.#entries = newEntries;
@@ -384,8 +385,8 @@ export class ModuleRegistry {
 
   async #persist(): Promise<void> {
     try {
-      const tempPath = `${this.#registryPath}.tmp`;
-      await writeFile(tempPath, JSON.stringify(this.#entries, null, 2), 'utf-8');
+      const tempPath = `${this.#registryPath}.${randomUUID()}.tmp`;
+      await writeFile(tempPath, JSON.stringify(this.#entries, null, 2), { encoding: 'utf-8', flag: 'wx' });
       await rename(tempPath, this.#registryPath);
     } catch { /* best-effort — falha silenciosa, runtime usa índice em memória */ }
   }

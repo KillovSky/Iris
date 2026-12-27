@@ -8,6 +8,7 @@
 import type { CommandContext } from '../contracts.js';
 import { shortJid }            from '../../../utils/jid.js';
 import { ACTIVE_GAME_HANDLERS } from '../../../plugins/game-listener/index.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 interface ChainGame {
   readonly chatId: string;
@@ -109,7 +110,7 @@ async function handler(ctx: CommandContext): Promise<void> {
       return;
     }
     const starterWords = ['casa', 'tempo', 'grupo', 'festa', 'viagem', 'comida'];
-    const first = starterWords[Math.floor(Math.random() * starterWords.length)] ?? 'casa';
+    const first = starterWords[Math.floor(randomFloat() * starterWords.length)] ?? 'casa';
 
     GAMES.set(chatId, {
       chatId, currentWord: first, used: new Set([first]),

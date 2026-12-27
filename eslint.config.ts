@@ -78,6 +78,8 @@ export default defineConfig([
       "@typescript-eslint/no-import-type-side-effects": "error",
 
       /** Promises */
+      // Handlers e adaptadores são `async` por contrato, mesmo sem `await`.
+      "@typescript-eslint/require-await": "off",
       "@typescript-eslint/no-floating-promises": [
         "error",
         { ignoreVoid: false },

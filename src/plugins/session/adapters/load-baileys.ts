@@ -3,7 +3,7 @@
 /** Specifiers tentados em ordem - o primeiro que resolver "vence" e fica em cache. */
 const BAILEYS_SPECIFIERS = ['baileys', '@whiskeysockets/baileys'] as const;
 
-let cachedModule: unknown | null = null;
+let cachedModule: unknown = null;
 let cachedSpecifier: string | null = null;
 
 /**

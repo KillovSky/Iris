@@ -18,6 +18,7 @@ import { getDialogue }         from '../../../utils/dialogue.js';
 import { MATERIAL_KEYS, MATERIAL_EMOJIS } from '../../../utils/modules/materials.js';
 import { initGuildTables, getStealBonus, getBetMultiplier } from '../../../utils/modules/guilds.js';
 import { getNetChanceBonus, applyShield, getVictimDefenseMalus } from '../../../utils/modules/effects.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 async function getPrisonTime(userId: string, ctx: CommandContext): Promise<number> {
   try {
@@ -63,7 +64,7 @@ const DUEL_TIMEOUT_MS = 2 * 60_000;
 function shortJid(jid: string): string { return jid.replace(/@.*/, ''); }
 
 function randomInt(min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+  return Math.floor(randomFloat() * (max - min + 1)) + min;
 }
 
 function clamp(n: number, min: number, max: number): number {
@@ -196,7 +197,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     await session.reactWork(message, '🎰');
     await new Promise((r) => setTimeout(r, 1_500));
 
-    const win     = Math.random() > 0.5;
+    const win     = randomFloat() > 0.5;
     const bet     = scaledBet(user.coins, level, 0.05);
     const gain    = Math.round(bet * betMult);
     const newCoin = Math.max(0, user.coins + (win ? gain : -bet));
@@ -224,9 +225,9 @@ async function handler(ctx: CommandContext): Promise<void> {
 
   // Cara ou Coroa
   if (['cara', 'coroa', 'flip'].includes(cmd)) {
-    const flip = Math.random() > 0.5 ? 'cara' : 'coroa';
+    const flip = randomFloat() > 0.5 ? 'cara' : 'coroa';
     // `!flip` não escolhe lado: só sorteia se ganhou (50/50).
-    const win     = cmd === 'flip' ? Math.random() > 0.5 : flip === cmd;
+    const win     = cmd === 'flip' ? randomFloat() > 0.5 : flip === cmd;
     const bet     = scaledBet(user.coins, level, 0.05);
     const gain    = Math.round(bet * betMult);
     const newCoin = Math.max(0, user.coins + (win ? gain : -bet));
@@ -369,7 +370,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     const defenseMalus = await getVictimDefenseMalus(target, 'default', ctx.sql.general);
     const baseChance  = Math.min(10 + level * 0.6 + randomInt(-3, 3), 65);
     const stealChance = Math.max(2, Math.min(baseChance + guildBonus + effectBonus + defenseMalus, 90));
-    const roll        = Math.random() * 100;
+    const roll        = randomFloat() * 100;
 
     const targetRow   = await ctx.sql.users.findById(target, 'default').catch(() => null);
     const targetCoins = targetRow?.coins ?? 0;
@@ -393,14 +394,14 @@ async function handler(ctx: CommandContext): Promise<void> {
       let icon: string;
 
       if (resource === 'coins') {
-        stolen = Math.random() <= 0.01 ? targetCoins : Math.max(1, randomInt(1, targetCoins));
+        stolen = randomFloat() <= 0.01 ? targetCoins : Math.max(1, randomInt(1, targetCoins));
         icon   = '💰';
         await ctx.sql.users.addCoins(target, 'default', -(stolen));
         await ctx.sql.users.upsert(userId, 'default');
         await ctx.sql.users.addCoins(userId, 'default', stolen);
       } else {
         const available = targetMats![resource];
-        stolen = Math.random() <= 0.01 ? available : Math.max(1, randomInt(1, available));
+        stolen = randomFloat() <= 0.01 ? available : Math.max(1, randomInt(1, available));
         icon   = MATERIAL_EMOJIS[resource];
         await ctx.sql.general.execute(
           `UPDATE leveling SET ${resource}=MAX(0,${resource}-?) WHERE user_id=? AND group_id='global' AND server='default'`,
@@ -450,7 +451,7 @@ async function handler(ctx: CommandContext): Promise<void> {
       let payIcon: string;
 
       if (payRes === 'coins') {
-        payQty  = Math.random() <= 0.01 ? thiefCoins : Math.max(1, randomInt(1, thiefCoins));
+        payQty  = randomFloat() <= 0.01 ? thiefCoins : Math.max(1, randomInt(1, thiefCoins));
         payQty  = Math.max(1, await applyShield(userId, 'default', payQty, ctx.sql.general));
         if (hadSecondChance) payQty = Math.max(1, Math.round(payQty / 2));
         payIcon = '💰';
@@ -459,7 +460,7 @@ async function handler(ctx: CommandContext): Promise<void> {
         await ctx.sql.users.addCoins(target, 'default', payQty);
       } else {
         const payAvail = thiefMats![payRes];
-        payQty  = Math.random() <= 0.01 ? payAvail : Math.max(1, randomInt(1, payAvail));
+        payQty  = randomFloat() <= 0.01 ? payAvail : Math.max(1, randomInt(1, payAvail));
         payQty  = Math.max(1, await applyShield(userId, 'default', payQty, ctx.sql.general));
         if (hadSecondChance) payQty = Math.max(1, Math.round(payQty / 2));
         payIcon = MATERIAL_EMOJIS[payRes];
@@ -527,7 +528,7 @@ async function handler(ctx: CommandContext): Promise<void> {
         getNetChanceBonus(userId, 'default', ctx.sql.general),
       ]);
       const challengerOdds = Math.min(0.85, Math.max(0.15, 0.5 + (challengerBonus - acceptorBonus) / 200));
-      const challengerWins = Math.random() < challengerOdds;
+      const challengerWins = randomFloat() < challengerOdds;
       const winner = challengerWins ? challenger : userId;
       const loser  = challengerWins ? userId : challenger;
 

@@ -5,6 +5,7 @@ import { extname, basename } from 'node:path';
 import { join } from 'node:path';
 import { LocaleNotFoundError } from '../../core/errors.js';
 import type { II18n, II18nProvider, LocaleCode, I18nVars } from '../../contracts/i18n.js';
+import { stringify } from '../../utils/stringify.js';
 
 /** Opções de criação do provider JSON. */
 export interface JsonI18nProviderOptions {
@@ -98,12 +99,12 @@ export class I18n implements II18n {
     // Passo 1: substitui {{variavel}} (formato canônico)
     const pass1 = template.replace(
       /\{\{(\w+)\}\}/g,
-      (_, name: string) => String(v[name] ?? `{{${name}}}`),
+      (_, name: string) => stringify(v[name] ?? `{{${name}}}`),
     );
     // Passo 2: substitui as variáveis restantes no formato {variavel}
     return pass1.replace(
       /\{(\w+)\}/g,
-      (_, name: string) => String(v[name] ?? `{${name}}`),
+      (_, name: string) => stringify(v[name] ?? `{${name}}`),
     );
   }
 

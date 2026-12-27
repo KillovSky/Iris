@@ -1,4 +1,4 @@
-# Íris Core - Arquitetura v2.0 (Coffee)
+# Íris - Arquitetura v2.0 (Coffee)
 
 ## Princípio Central: Gateway Universal via Indexer
 

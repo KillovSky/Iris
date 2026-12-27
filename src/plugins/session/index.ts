@@ -156,6 +156,7 @@ interface SessionConfig {
 
 // Reexportado de ./adapters/baileys.adapter.ts
 import { BaileysAdapter } from './adapters/baileys.adapter.js';
+import { background } from '../../utils/background.js';
 export { BaileysAdapter } from './adapters/baileys.adapter.js';
 export {
   createAuthState,
@@ -536,8 +537,8 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
     // IrisConfigService não é um plugin do Kernel (é criado no bootstrap),
     // então é montado direto de ctx.rawConfig.
     const cfgSvc = IrisConfigService.fromProvider(ctx.rawConfig);
-    const globalPrefixes = cfgSvc.get('prefixes') ?? ['!', '/'];
-    const globalBotCmds  = cfgSvc.get('botCommands') ?? false;
+    const globalPrefixes = (cfgSvc.get('prefixes') as string[] | undefined) ?? ['!', '/'];
+    const globalBotCmds  = (cfgSvc.get('botCommands') as boolean | undefined) ?? false;
 
     // Config global de reações automáticas (default: desligada).
     const globalReactOnWork = cfgSvc.get('reactOnWork') as { enable?: boolean } | undefined;
@@ -546,7 +547,7 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
     // Pairing code: lê do config global (chave 'pairingCode').
     // Se true e phoneNumber não definido no escopo local, deriva do primeiro owner JID.
     // Baileys precisa do número de telefone (apenas dígitos) para solicitar o código.
-    const globalPairingCode = cfgSvc.get('pairingCode') ?? false;
+    const globalPairingCode = (cfgSvc.get('pairingCode') as boolean | undefined) ?? false;
     let derivedPhoneNumber: string | undefined;
     if (globalPairingCode) {
       const owners = cfgSvc.get('owner') as readonly string[] | undefined;
@@ -573,7 +574,7 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
     await this.#adapter.connect({
       sessionDir:   cfg.sessionDir ?? './databases/sessions',
       // Bug #4: usa prefixes do config global se não definido localmente
-      prefixes:     (cfg.prefixes?.length ? cfg.prefixes : globalPrefixes).slice(),
+      prefixes:     ((cfg.prefixes?.length ?? 0) > 0 && cfg.prefixes != null ? cfg.prefixes : globalPrefixes).slice(),
       botCommands:  cfg.botCommands ?? globalBotCmds,
       ...(resolvedPhone !== undefined ? { phoneNumber: resolvedPhone } : {}),
       authDbPath: cfg.authDbPath ?? './databases/baileys_auth.db',
@@ -585,18 +586,18 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
 
       onQr: (qr) => {
         this.#setState('qr-pending');
-        void this.#eventBus?.emit<SessionQrEvent>({ type: 'session:qr', timestamp: Date.now(), qr });
+        background(this.#eventBus?.emit<SessionQrEvent>({ type: 'session:qr', timestamp: Date.now(), qr }));
       },
       onPairingCode: (code) => {
         this.#setState('pairing');
-        void this.#eventBus?.emit<SessionPairingCodeEvent>({ type: 'session:pairing-code', timestamp: Date.now(), code });
+        background(this.#eventBus?.emit<SessionPairingCodeEvent>({ type: 'session:pairing-code', timestamp: Date.now(), code }));
       },
       onConnected: (botId, displayName) => {
         this.#reconnectCount = 0;
         this.#setState('connected');
-        void this.#eventBus?.emit<SessionConnectedEvent>({
+        background(this.#eventBus?.emit<SessionConnectedEvent>({
           type: 'session:connected', timestamp: Date.now(), botId, displayName,
-        });
+        }));
         this.#logger?.info('Sessão conectada.', { botId, displayName });
       },
       onDisconnected: (reason, willReconnect) => {
@@ -606,32 +607,32 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
         } else {
           this.#logger?.error('Sessão desconectada permanentemente (logout).', { reason });
         }
-        void this.#eventBus?.emit<SessionDisconnectedEvent>({
+        background(this.#eventBus?.emit<SessionDisconnectedEvent>({
           type: 'session:disconnected', timestamp: Date.now(), reason, willReconnect,
-        });
+        }));
         // Reconexão gerenciada pelo adapter internamente (recrição limpa do WASocket).
         // scheduleReconnect() não é mais necessário - evita double-reconnect.
       },
-      onMessage: (message) => { void this.#handleMessage(message); },
+      onMessage: (message) => { background(this.#handleMessage(message)); },
       onCall: (call) => {
         // Passivo por enquanto: só recebe, valida (o adapter já normaliza
         // JIDs e tipa o status) e repassa pelo eventBus. Nenhuma automação
         // de ligação (auto-rejeitar, notificar, bloquear) é feita aqui.
-        void this.#eventBus?.emit<SessionCallEvent>({
+        background(this.#eventBus?.emit<SessionCallEvent>({
           type: 'session:call', timestamp: Date.now(), ...call,
-        });
+        }));
       },
       onParticipantsUpdate: (chatId, participants, action) => {
         for (const pid of participants) {
           if (action === 'add') {
-            void this.#eventBus?.emit<GroupParticipantJoinedEvent>({
+            background(this.#eventBus?.emit<GroupParticipantJoinedEvent>({
               type: 'group:participant-joined', timestamp: Date.now(), chatId, participantId: pid,
-            });
+            }));
           } else if (action === 'remove' || action === 'leave') {
-            void this.#eventBus?.emit<GroupParticipantLeftEvent>({
+            background(this.#eventBus?.emit<GroupParticipantLeftEvent>({
               type: 'group:participant-left', timestamp: Date.now(), chatId, participantId: pid,
               action: action,
-            });
+            }));
           }
         }
       },
@@ -655,9 +656,9 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
   #setState(next: ConnectionState): void {
     const from      = this.#connState;
     this.#connState = next;
-    void this.#eventBus?.emit<SessionStateChangedEvent>({
+    background(this.#eventBus?.emit<SessionStateChangedEvent>({
       type: 'session:state-changed', timestamp: Date.now(), from, to: next,
-    });
+    }));
   }
 
   #scheduleReconnect(cfg: SessionConfig): void {
@@ -676,9 +677,9 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
       atrasoMs:   delay,
     });
 
-    this.#reconnectTimer = setTimeout(async () => {
+    this.#reconnectTimer = setTimeout(() => { background((async () => {
       this.#reconnectTimer = null;
-      if (this.#adapter) {
+      if (this.#adapter != null) {
         try {
           // Reconecta reutilizando o mesmo adapter
           await this.#adapter.connect({
@@ -688,7 +689,7 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
             onPairingCode:       () => {},
             onConnected:         () => {},
             onDisconnected:      (_, will) => { if (will) this.#scheduleReconnect(cfg); },
-            onMessage:            (m) => { void this.#handleMessage(m); },
+            onMessage:            (m) => { background(this.#handleMessage(m)); },
             onParticipantsUpdate: () => {},
           });
         } catch (err) {
@@ -699,14 +700,14 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
           this.#scheduleReconnect(cfg);
         }
       }
-    }, delay);
+    })()); }, delay);
   }
 
   async #handleMessage(message: IncomingMessage): Promise<void> {
-    if (!this.#eventBus) return;
+    if (this.#eventBus == null) return;
     await this.markAsRead([message]).catch(() => undefined);
     await this.#eventBus.emit<MessageReceivedEvent>({ type: 'message:received', timestamp: Date.now(), message });
-    if (message.command) {
+    if (message.command != null && message.command !== '') {
       await this.#eventBus.emit<CommandReceivedEvent>({
         type: 'message:command', timestamp: Date.now(), message,
         command: message.command, args: message.args ?? [],
@@ -715,7 +716,7 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
   }
 
   #assertConnected(): void {
-    if (this.#connState !== 'connected' || !this.#adapter) {
+    if (this.#connState !== 'connected' || this.#adapter == null) {
       throw new Error('SessionPlugin: sessão não está conectada.');
     }
   }

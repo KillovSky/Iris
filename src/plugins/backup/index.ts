@@ -9,6 +9,7 @@ import { BasePlugin }                                   from '../base-plugin.js'
 import { parseConfig }                                  from '../../utils/config.js';
 import type { PluginContext }                            from '../../contracts/plugin.js';
 import type { BaseEvent }            from '../../contracts/event-bus.js';
+import { background } from '../../utils/background.js';
 
 export interface BackupEntry {
   readonly fileName:  string;
@@ -132,7 +133,7 @@ export class BackupPlugin extends BasePlugin implements IBackup {
   protected override async onStart(ctx: PluginContext): Promise<void> {
     if (this.#cfg.intervalHours > 0) {
       const intervalMs = this.#cfg.intervalHours * 3_600_000;
-      this.#timer      = setInterval(() => void this.run(), intervalMs);
+      this.#timer      = setInterval(() => { background(this.run()); }, intervalMs);
       ctx.logger.info(ctx.i18n.t('backup.scheduled', { hours: String(this.#cfg.intervalHours) }));
     }
   }

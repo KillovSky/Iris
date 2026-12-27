@@ -101,6 +101,6 @@ describe('emojimix', () => {
     failing = true;
     const broken = makeContext({ args: ['😀', '🥶'] });
     await handler(broken.ctx);
-    assert.match(broken.sent.at(-1)?.text ?? '', /gstatic\.com/);
+    assert.match(broken.sent.at(-1)?.text ?? '', /(?:^|\s)https:\/\/www\.gstatic\.com\//);
   });
 });

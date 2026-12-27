@@ -29,6 +29,7 @@ function resolveDisplay(): IDisplay {
 }
 import { MessageGuard }                   from '../message-guard/index.js';
 import { wrapSessionForReplyTranslation } from './reply-translator.js';
+import { background } from '../../utils/background.js';
 
 /** Distância de Levenshtein com espaço O(n) - duas linhas em vez de matriz O(m×n). */
 function editDistance(a: string, b: string): number {
@@ -63,7 +64,7 @@ function jidUserPart(jid: string): string {
 }
 
 /** Todas as "formas" (user-part) sob as quais um JID pode aparecer: `id`, `lid` e `phoneNumber`. */
-function jidForms(id: string, lid?: string | undefined, phoneNumber?: string | undefined): Set<string> {
+function jidForms(id: string, lid?: string  , phoneNumber?: string  ): Set<string> {
   const s = new Set<string>();
   if (id !== '') s.add(jidUserPart(id));
   if (lid != null && lid !== '') s.add(jidUserPart(lid));
@@ -315,7 +316,7 @@ export class MessagingDispatcher {
     }
 
     // Cria tabela de stats de mensagens na inicialização
-    void this.#ensureMessageStatsTable();
+    background(this.#ensureMessageStatsTable());
   }
 
   async trackStat(key: string): Promise<void> {
@@ -369,9 +370,9 @@ export class MessagingDispatcher {
 
     // Fase 1: verificações em paralelo.
 
-    void this.#stageUpsert(userId, chatId, message.sender.displayName, isGroup, message.sender.phoneNumber);
-    void this.trackStat('commands.total');
-    void this.#reactWait(message);
+    background(this.#stageUpsert(userId, chatId, message.sender.displayName, isGroup, message.sender.phoneNumber));
+    background(this.trackStat('commands.total'));
+    background(this.#reactWait(message));
 
     if (this.#cfg.sendPresenceOnWork) {
       void this.#deps.session.sendPresence(chatId, 'composing').catch(() => undefined);
@@ -401,17 +402,17 @@ export class MessagingDispatcher {
     if (ignored) return;
 
     if (!isAllowed) {
-      void ctx.eventBus.emit<CommandRejectedEvent>({
+      background(ctx.eventBus.emit<CommandRejectedEvent>({
         type: 'messaging:rejected', timestamp: Date.now(),
         command, userId, reason: 'banned',
-      });
+      }));
       return;
     }
 
     if (!loadResult.ok) {
       // Comandos definidos em databases/dynamic-commands.json
       if (await this.#runDynamicCommand(command, message, await hydrationP, ctx)) {
-        void this.#reactEnd(message, reactEndEmoji);
+        background(this.#reactEnd(message, reactEndEmoji));
         return;
       }
 
@@ -427,12 +428,12 @@ export class MessagingDispatcher {
           });
 
       await this.#deps.session.reply(message, replyText);
-      void ctx.eventBus.emit<CommandRejectedEvent>({
+      background(ctx.eventBus.emit<CommandRejectedEvent>({
         type: 'messaging:rejected', timestamp: Date.now(),
         command, userId, reason: 'not-found',
         ...(loadResult.detail != null ? { detail: loadResult.detail } : {}),
-      });
-      void this.#reactEnd(message, this.#cfg.reactOnWork.emojis.ERROR);
+      }));
+      background(this.#reactEnd(message, this.#cfg.reactOnWork.emojis.ERROR));
       return;
     }
 
@@ -444,7 +445,7 @@ export class MessagingDispatcher {
     // Fase 2: guards sobre os dados já carregados.
 
     if (!this.#checkPermission(userId, meta, isOwner, ctx, command, message, slot)) {
-      void this.#reactEnd(message, this.#cfg.reactOnWork.emojis.ERROR);
+      background(this.#reactEnd(message, this.#cfg.reactOnWork.emojis.ERROR));
       return;
     }
 
@@ -456,7 +457,7 @@ export class MessagingDispatcher {
 
     if (isGroup && !isOwner && !this.#cfg.ignoreSecurityChecks) {
       if (slot.warns >= this.#cfg.warnLimit) {
-        void this.#deps.sql.users.update(userId, 'default', { ban: 1 });
+        background(this.#deps.sql.users.update(userId, 'default', { ban: 1 }));
         this.#deps.perms.invalidate(userId);
         await this.#deps.session.reply(
           message,
@@ -474,8 +475,8 @@ export class MessagingDispatcher {
     // Fase 4: Execução e telemetria
 
     // Atraso humanizado antes de responder, se configurado.
-    const minDelay = this.#cfg.stealthMinDelayMs ?? 0;
-    const maxDelay = this.#cfg.stealthMaxDelayMs ?? 0;
+    const minDelay = (this.#cfg.stealthMinDelayMs as number | undefined) ?? 0;
+    const maxDelay = (this.#cfg.stealthMaxDelayMs as number | undefined) ?? 0;
     if (maxDelay > 0) {
       const delay = minDelay + Math.floor(Math.random() * (maxDelay - minDelay + 1));
       if (delay > 0) await new Promise<void>((r) => setTimeout(r, delay));
@@ -487,10 +488,10 @@ export class MessagingDispatcher {
       await handler(cmdCtx);
 
       const ms = performance.now() - t0;
-      void ctx.eventBus.emit<CommandExecutedEvent>({
+      background(ctx.eventBus.emit<CommandExecutedEvent>({
         type: 'messaging:executed', timestamp: Date.now(),
         command, userId, chatId, durationMs: ms,
-      });
+      }));
       resolveDisplay().logCommand({
         command, userId, chatId, durationMs: ms, success: true,
         pushname: message.sender.displayName,
@@ -518,10 +519,10 @@ export class MessagingDispatcher {
       ctx.logger.child({ command, userId }).error('Erro ao executar comando.', {
         error: error.message,
       });
-      void ctx.eventBus.emit<CommandRejectedEvent>({
+      background(ctx.eventBus.emit<CommandRejectedEvent>({
         type: 'messaging:rejected', timestamp: Date.now(),
         command, userId, reason: 'error', detail: error.message,
-      });
+      }));
       void this.#deps.session
         .reply(message, await this.#dialogue('errors', 'fail', 'messaging.error'))
         .catch(() => undefined);
@@ -537,7 +538,7 @@ export class MessagingDispatcher {
     }
 
     // Pós-execução fire-and-forget - não bloqueia a conclusão do dispatch
-    void this.#reactEnd(message, reactEndEmoji);
+    background(this.#reactEnd(message, reactEndEmoji));
     if (this.#cfg.sendPresenceOnWork) {
       void this.#deps.session.sendPresence(chatId, 'available').catch(() => undefined);
     }
@@ -586,7 +587,7 @@ export class MessagingDispatcher {
   /** Tenta atender `command` como comando dinâmico (JSON). */
   async #runDynamicCommand(command: string, message: IncomingMessage, slot: HydrationSlot, ctx: PluginContext): Promise<boolean> {
     const dynamic = this.#deps.indexer.serviceOrNull<IDynamicCommands>('iris/dynamic-commands');
-    if (dynamic == null || !dynamic.has(command)) return false;
+    if (dynamic?.has(command) !== true) return false;
 
     const { session, i18n } = this.#deps;
     const isGroup = message.chat.isGroup;
@@ -655,21 +656,21 @@ export class MessagingDispatcher {
       const violation  = this.#cd.recordViolation(userId, BLOCK_MS);
 
       if (violation === 'warn') {
-        void this.#dialogue('extras', 'wait', 'cooldown.warn').then((txt) =>
-          this.#deps.session.reply(msg, txt));
+        background(this.#dialogue('extras', 'wait', 'cooldown.warn').then((txt) =>
+          this.#deps.session.reply(msg, txt)));
       } else if (violation === 'block') {
         const secs = String(Math.ceil(BLOCK_MS / 1_000));
-        void this.#dialogue('console', 'safety', 'cooldown.blocked', { seconds: secs }).then((txt) =>
-          this.#deps.session.reply(msg, txt));
+        background(this.#dialogue('console', 'safety', 'cooldown.blocked', { seconds: secs }).then((txt) =>
+          this.#deps.session.reply(msg, txt)));
       }
       // 'silent' → não envia nada
 
       // #reactEnd respeita reactOnWork.enable.
-      void this.#reactEnd(msg, this.#cfg.reactOnWork.emojis.COOLDOWN);
-      void ctx.eventBus.emit<CommandRejectedEvent>({
+      background(this.#reactEnd(msg, this.#cfg.reactOnWork.emojis.COOLDOWN));
+      background(ctx.eventBus.emit<CommandRejectedEvent>({
         type: 'messaging:rejected', timestamp: Date.now(),
         command, userId, reason: 'cooldown', detail: `${isMedia ? 'media' : 'cmd'}:${String(s)}s`,
-      });
+      }));
       return true;
     }
 
@@ -736,7 +737,7 @@ export class MessagingDispatcher {
     // Extração segura - settled nunca lança, mas pode ter status 'rejected'
     const permLevel  = rPerm.status      === 'fulfilled' ? rPerm.value        : null;
     const groupMeta  = rGroupMeta.status === 'fulfilled' ? (rGroupMeta.value ?? null) : null;
-    const blocklist  = rBlocklist.status === 'fulfilled' ? (rBlocklist.value ?? [])   : [];
+    const blocklist  = rBlocklist.status === 'fulfilled' ? ((rBlocklist.value as typeof rBlocklist.value | undefined) ?? [])   : [];
     const dbPersonal = rPersonal.status  === 'fulfilled' ? (rPersonal.value  ?? null) : null;
     const dbBank     = rBank.status      === 'fulfilled' ? (rBank.value      ?? null) : null;
     const dbLeveling = rLeveling.status  === 'fulfilled' ? (rLeveling.value  ?? null) : null;
@@ -814,12 +815,12 @@ export class MessagingDispatcher {
     const reqPriority  = PRIORITY[meta.requiredLevel as string] ?? 0;
 
     if (userLevel === 'banned') {
-      void this.#dialogue('console', 'refuse', 'permissions.no_access').then((txt) =>
-        this.#deps.session.reply(msg, txt));
-      void ctx.eventBus.emit<CommandRejectedEvent>({
+      background(this.#dialogue('console', 'refuse', 'permissions.no_access').then((txt) =>
+        this.#deps.session.reply(msg, txt)));
+      background(ctx.eventBus.emit<CommandRejectedEvent>({
         type: 'messaging:rejected', timestamp: Date.now(),
         command, userId, reason: 'no-permission', detail: 'banned',
-      });
+      }));
       return false;
     }
 
@@ -835,13 +836,13 @@ export class MessagingDispatcher {
       return true;
     }
 
-    void this.#dialogue('console', 'refuse', 'permissions.no_access').then((txt) =>
-      this.#deps.session.reply(msg, txt));
-    void ctx.eventBus.emit<CommandRejectedEvent>({
+    background(this.#dialogue('console', 'refuse', 'permissions.no_access').then((txt) =>
+      this.#deps.session.reply(msg, txt)));
+    background(ctx.eventBus.emit<CommandRejectedEvent>({
       type: 'messaging:rejected', timestamp: Date.now(),
       command, userId, reason: 'no-permission',
       detail: `required:${meta.requiredLevel}`,
-    });
+    }));
     return false;
   }
 
@@ -852,13 +853,13 @@ export class MessagingDispatcher {
     args: readonly string[],
   ): boolean {
     if (meta?.groupOnly != null && !msg.chat.isGroup) {
-      void this.#dialogue('extras', 'onlygroups', 'permissions.group_only').then((txt) =>
-        this.#deps.session.reply(msg, txt));
+      background(this.#dialogue('extras', 'onlygroups', 'permissions.group_only').then((txt) =>
+        this.#deps.session.reply(msg, txt)));
       return true;
     }
     if (meta?.privateOnly != null && msg.chat.isGroup) {
-      void this.#dialogue('console', 'refuse', 'permissions.private_only').then((txt) =>
-        this.#deps.session.reply(msg, txt));
+      background(this.#dialogue('console', 'refuse', 'permissions.private_only').then((txt) =>
+        this.#deps.session.reply(msg, txt)));
       return true;
     }
     const botNum  = this.#cfg.botJid.replace(/@.*/, '');
@@ -945,7 +946,7 @@ export class MessagingDispatcher {
     if (quoted != null && slot.quotedMediaBuffer != null) {
       (quoted as { mediaBuffer?: Buffer }).mediaBuffer = slot.quotedMediaBuffer;
     }
-    const qRaw = (quoted?.raw && typeof quoted.raw === 'object') 
+    const qRaw = (quoted?.raw != null && typeof quoted.raw === 'object') 
     ? ((quoted.raw as Record<string, unknown>)['message'] as Record<string, unknown> | undefined) ?? {}
     : {};
     const qInner = (qRaw[Object.keys(qRaw)[0] ?? ''] as Record<string, unknown> | undefined) ?? {};
@@ -970,7 +971,7 @@ export class MessagingDispatcher {
     const processedAt    = Date.now();
     const pingMs         = Math.max(0, processedAt - msg.timestamp);
     const body           = msg.body ?? '';
-    const isInvite       = body.includes('chat.whatsapp.com') || anyMsgKey === 'groupInviteMessage';
+    const isInvite       = /(?:^|[^\w.-])chat\.whatsapp\.com(?![\w-]|\.\w)/i.test(body) || anyMsgKey === 'groupInviteMessage';
     const isReaction     = mt === 'reaction';
     const isLiveLocation = mt === 'location' && anyMsgKey === 'liveLocationMessage';
 
@@ -1152,7 +1153,7 @@ export class MessagingDispatcher {
     const m = mod as Record<string, unknown> | ((...a: unknown[]) => unknown);
     const mObj = m as Record<string, unknown>;
     if (typeof mObj['handler'] === 'function') return { handler: mObj['handler'] as CommandHandler, meta: mObj['meta'] as CommandMeta | undefined };
-    if (typeof (mObj['default'] as Record<string,unknown>)?.['handler'] === 'function') return { handler: (mObj['default'] as Record<string,unknown>)['handler'] as CommandHandler, meta: (mObj['default'] as Record<string,unknown>)['meta'] as CommandMeta | undefined };
+    if (typeof (mObj['default'] as Record<string,unknown> | undefined)?.['handler'] === 'function') return { handler: (mObj['default'] as Record<string,unknown>)['handler'] as CommandHandler, meta: (mObj['default'] as Record<string,unknown>)['meta'] as CommandMeta | undefined };
     if (typeof mObj['default'] === 'function') return { handler: mObj['default'] as CommandHandler, meta: undefined };
     if (typeof m                          === 'function') return { handler: m as CommandHandler,                                   meta: undefined       };
     return { handler: null, meta: undefined };

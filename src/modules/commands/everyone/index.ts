@@ -16,7 +16,7 @@ const GROUP_COOLDOWN  = new Map<string, number>();
 const DEFAULT_COOLDOWN_MS = 60_000;
 
 /** Cache de metadados por grupo - TTL de 30s para evitar getGroupMetadata repetido. */
-const META_CACHE = new Map<string, { meta: Awaited<ReturnType<import('../contracts.js').CommandContext['groups']['getGroupMetadata']>>; expiresAt: number }>();
+const META_CACHE = new Map<string, { meta: Awaited<ReturnType<CommandContext['groups']['getGroupMetadata']>>; expiresAt: number }>();
 
 function shortJid(jid: string): string {
   return jid.replace(/@.*/, '');
@@ -154,7 +154,7 @@ async function handler(ctx: CommandContext): Promise<void> {
 
   if (adminsOnly) {
     const adminIds = new Set(
-      metadata.participants.filter((p) => p.admin).map((p) => p.id),
+      metadata.participants.filter((p) => p.admin != null && (p.admin as unknown) !== false && (p.admin as unknown) !== '').map((p) => p.id),
     );
     members = members.filter((id) => adminIds.has(id));
   }
@@ -228,7 +228,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     const isFirst      = i === 0;
 
     const sendText = isFirst
-      ? `${msgText}\n\n${mentions}${skippedDnd > 0 && isFirst ? `\n\n_${skippedDnd} com DND omitidos_` : ''}`
+      ? `${msgText}\n\n${mentions}${skippedDnd > 0 ? `\n\n_${skippedDnd} com DND omitidos_` : ''}`
       : mentions;
 
     const msgId = await session.sendText(chatId, sendText, {

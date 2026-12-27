@@ -54,7 +54,7 @@ for (const file of SRC) {
 interface Entry { name: string; place: string; alias: string[] }
 const registry: Entry[] = [];
 for (const file of walk(join(ROOT, 'src/modules/commands/registry'), (p) => p.endsWith('.ts'))) {
-  for (const m of read(file).matchAll(/\n\s*(\w+):\s*\{\s*place:\s*'([^']+)',(?:\s*\/\/[^\n]*)*\s*alias:\s*\[([^\]]*)\]/gs)) {
+  for (const m of read(file).matchAll(/\n\s*(\w+):\s*\{\s*place:\s*'([^']+)',(?:\s*\/\/[^\n]*\n)*\s*alias:\s*\[([^\]]*)\]/gs)) {
     registry.push({ name: m[1] ?? '', place: m[2] ?? '', alias: [...(m[3] ?? '').matchAll(/'([^']+)'/g)].map((a) => (a[1] ?? '').toLowerCase()) });
   }
 }

@@ -1,7 +1,8 @@
+import { randomInt } from 'node:crypto';
 // Assistente de configuração de primeira execução da Íris.
 
 import { createInterface }             from 'node:readline';
-import { readFile, writeFile, access } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { resolve as pathResolve }      from 'node:path';
 
 const A = {
@@ -102,7 +103,7 @@ function cleanJid(input: string): string {
 
 function genSecretKey(): string {
   const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#$!';
-  return Array.from({ length: 20 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  return Array.from({ length: 20 }, () => chars[randomInt(chars.length)]).join('');
 }
 
 export async function runWizardIfNeeded(
@@ -280,7 +281,6 @@ export async function runWizardIfNeeded(
 /** Verifica se o arquivo de config existe e é legível. */
 export async function loadConfigSafe(configPath: string): Promise<Record<string, unknown>> {
   try {
-    await access(configPath);
     const raw = await readFile(configPath, 'utf-8');
     return JSON.parse(raw) as Record<string, unknown>;
   } catch {

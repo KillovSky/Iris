@@ -55,7 +55,7 @@ export class UpdateCheckerPlugin extends BasePlugin implements IUpdateChecker {
 
   protected override async onInit(ctx: PluginContext): Promise<void> {
     ctx.services.register('iris/update-checker', this);
-    this.#rootPath   = ctx.rootPath ?? process.cwd();
+    this.#rootPath   = (ctx as Partial<typeof ctx>).rootPath ?? process.cwd();
     // Config do plugin (`plugins["iris/update-checker"]`), com a chave antiga `updateChecker.*` como reserva.
     const own = pluginSettings(ctx, 'iris/update-checker') as { intervalMs?: unknown; enabled?: unknown; repoUrl?: unknown };
     const old = {

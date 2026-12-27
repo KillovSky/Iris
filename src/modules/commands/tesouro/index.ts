@@ -10,6 +10,8 @@ import { reportMissionProgress } from '../../../utils/modules/missions.js';
 import { getVipRewardMultiplier } from '../../../utils/modules/effects.js';
 import { reportSeasonScore } from '../../../utils/modules/season.js';
 import { applyGodparentBonus } from '../../../utils/modules/godparent.js';
+import { randomFloat } from '../../../utils/numbers.js';
+import { background } from '../../../utils/background.js';
 
 const TREASURE_WORDS: readonly string[] = [
   'ouro', 'prata', 'rubi', 'safira', 'esmeralda', 'diamante', 'topazio', 'ametista',
@@ -38,16 +40,16 @@ function normalize(s: string): string {
 }
 
 function pickWord(): string {
-  return TREASURE_WORDS[Math.floor(Math.random() * TREASURE_WORDS.length)]!;
+  return TREASURE_WORDS[Math.floor(randomFloat() * TREASURE_WORDS.length)]!;
 }
 
 function buildMask(word: string, revealed: Set<number>): string {
-  return [...word].map((ch, i) => (revealed.has(i) ? ch : '▢')).join(' ');
+  return Array.from(word).map((ch, i) => (revealed.has(i) ? ch : '▢')).join(' ');
 }
 
 function computeReward(word: string): number {
   const base = REWARD_BASE + word.length * REWARD_PER_LETTER;
-  const jitter = 0.8 + Math.random() * 0.4; // ±20%
+  const jitter = 0.8 + randomFloat() * 0.4; // ±20%
   return Math.round(base * jitter / 10) * 10;
 }
 
@@ -86,7 +88,7 @@ async function handleRawAnswer(
 }
 
 async function handleStart(ctx: CommandContext): Promise<void> {
-  const { message, session, sql, i18n } = ctx;
+  const { message, session, i18n } = ctx;
   const chatId = message.chat.id;
 
   if (HUNTS.has(chatId)) {
@@ -117,17 +119,16 @@ async function handleStart(ctx: CommandContext): Promise<void> {
   }));
 
   setTimeout(() => {
-    void (async () => {
+    background((async () => {
       const cur = HUNTS.get(chatId);
       if (cur?.startedAt !== state.startedAt) return; // já foi encontrado ou substituído
       HUNTS.delete(chatId);
       ACTIVE_GAME_HANDLERS.delete(chatId);
       COOLDOWNS.set(chatId, Date.now() + HUNT_COOLDOWN_MS);
       await session.sendText(chatId, i18n.t('command.tesouro.expired', { word: state.word })).catch(() => void 0);
-    })();
+    })());
   }, HUNT_TTL_MS);
 
-  void sql; // sql não é necessário aqui, mas mantido no destructure por simetria com o resto do módulo
 }
 
 async function handleHint(ctx: CommandContext): Promise<void> {
@@ -144,8 +145,8 @@ async function handleHint(ctx: CommandContext): Promise<void> {
     return;
   }
 
-  const hidden = [...state.word].map((_, i) => i).filter((i) => !state.revealed.has(i));
-  const next   = hidden[Math.floor(Math.random() * hidden.length)]!;
+  const hidden = Array.from(state.word).map((_, i) => i).filter((i) => !state.revealed.has(i));
+  const next   = hidden[Math.floor(randomFloat() * hidden.length)]!;
   state.revealed.add(next);
 
   await session.reply(message, i18n.t('command.tesouro.hint', { mask: buildMask(state.word, state.revealed) }));

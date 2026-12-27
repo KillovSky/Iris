@@ -67,7 +67,7 @@ Use as credenciais definidas no `config.json`:
 | `/stats` | Estatísticas e métricas do sistema | Sim |
 | `/config` | Editor de configurações do `config.json` | Sim |
 | `/command-generator` | Gerador visual de comandos dinâmicos | Sim |
-| `/legacy` | Homepage clássica com easter eggs | Não |
+| `/legacy` | Página clássica da Íris, não mais mantida | Não |
 | `/blocked` | Página de acesso bloqueado (rate limit) | Não |
 | `/hacked` | Página exibida após exceder tentativas | Não |
 
@@ -246,6 +246,42 @@ curl http://localhost:3000/api/ips \
 curl http://localhost:3000/api/iris-config \
   -H "Authorization: Bearer SEU_TOKEN"
 ```
+
+---
+
+## Eventos em tempo real pelo terminal
+
+O cookie de sessão se chama `terminal_sid`, e o nome precisa ir completo:
+
+```bash
+COOKIE=$(curl -s -i -X POST http://localhost:3000/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"SEU_USUARIO","password":"SUA_SENHA"}' \
+  | grep -oi 'terminal_sid=[^;]*' | head -n 1)
+```
+
+### Mensagens e comandos (`/messages`)
+
+WebSocket nativo, sem protocolo extra. Envia `connected` ao conectar e depois
+um JSON por mensagem ou comando. Não envia os logs do sistema.
+
+```bash
+websocat --header="Cookie: $COOKIE" "ws://localhost:3000/messages"
+```
+
+### Tudo, inclusive logs (`/socket.io`)
+
+O Socket.IO tem protocolo próprio. No `websocat`, depois de receber `0{...}`,
+digite `40` e tecle Enter. A cada `2` recebido, responda `3`.
+
+```bash
+websocat --header="Cookie: $COOKIE" "ws://localhost:3000/socket.io/?EIO=4&transport=websocket"
+```
+
+### Mensagens do próprio número
+
+Elas aparecem nos dois canais. Para que a Íris também **execute** comandos
+enviados pelo próprio número, defina `"botCommands": true` no `config.json`.
 
 ---
 

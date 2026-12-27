@@ -8,6 +8,7 @@
 //   !avisar --delay 3 Msg     → delay de 3s entre envios (padrão: 2s)
 import type { CommandModule, CommandContext } from '../contracts.js';
 import { extractText } from '../../../utils/smart-input.js';
+import { orElse } from '../../../utils/or-else.js';
 
 interface PendingBroadcast {
   readonly text:      string;
@@ -73,7 +74,7 @@ async function handler(ctx: CommandContext): Promise<void> {
   let delayMs = 2_000;
   const delayIdx = argl.indexOf('--delay');
   if (delayIdx >= 0 && argl[delayIdx + 1] != null) {
-    delayMs = Math.max(500, Math.min(10_000, parseInt(argl[delayIdx + 1]!, 10) * 1_000 || 2_000));
+    delayMs = Math.max(500, Math.min(10_000, orElse(parseInt(argl[delayIdx + 1]!, 10) * 1_000, 2_000)));
   }
 
   const filteredArgs = argl.filter((a, i) =>
@@ -119,10 +120,9 @@ async function executeBroadcast(ctx: CommandContext, pending: PendingBroadcast):
   const { message, session, logger, i18n } = ctx;
   const { text, delayMs, groupIds } = pending;
 
-  const confirmMsg = await session.reply(message, i18n.t('command.avisar.starting', {
+  await session.reply(message, i18n.t('command.avisar.starting', {
     count: groupIds.length, delay: delayMs / 1_000,
   }));
-  void confirmMsg;
 
   const notice = i18n.t('command.avisar.notice', { text, bot: ctx.session.botName ?? 'Íris' });
 

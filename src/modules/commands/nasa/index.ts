@@ -8,6 +8,7 @@
 
 import type { ApodResponse } from '@killovsky/nasa';
 import type { CommandModule, CommandContext } from '../contracts.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 /** O módulo aceita datas a partir de 1996. */
 const FIRST_APOD_DATE = '1996-01-01';
@@ -18,7 +19,7 @@ function textOf(value: string | false, fallback = ''): string { return value ===
 function isValidDate(s: string): boolean { return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)); }
 function randomApodDate(): string {
   const start = new Date(FIRST_APOD_DATE).getTime();
-  return new Date(start + Math.random() * (Date.now() - start)).toISOString().split('T')[0]!;
+  return new Date(start + randomFloat() * (Date.now() - start)).toISOString().split('T')[0]!;
 }
 
 async function handler(ctx: CommandContext): Promise<void> {

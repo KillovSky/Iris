@@ -24,6 +24,7 @@ import { isLegacyChatId, parseJsonBody, type LegacySendRequest } from '../legacy
 import type { IStaticFileProvider }     from '../infrastructure/static-files/contract.js';
 import type { ISqlPlugin }              from '../../sql/index.js';
 import type { IGroupManager }           from '../../session/contracts.js';
+import { background } from '../../../utils/background.js';
 
 interface Deps {
   readonly config:          Required<TerminalPluginConfig>;
@@ -62,10 +63,11 @@ export class TerminalHttpServer {
   }
 
   async start(): Promise<{ httpPort: number; httpsPort: number }> {
-    const handler = (req: IncomingMessage, res: ServerResponse): void => void this.#route(req, res);
+    const handler = (req: IncomingMessage, res: ServerResponse): void => { background(this.#route(req, res)); };
 
-    // Propagar trustProxy para o gateway de Socket.IO antes de qualquer attach.
+    // Propagar trustProxy para os gateways antes de qualquer attach.
     this.#deps.socketIo.setTrustProxy(this.#deps.config.trustProxy);
+    this.#deps.ws.setTrustProxy(this.#deps.config.trustProxy);
 
     // HTTP - primeiro attach cria a instância do Server Socket.IO.
     this.#http = createHttpServer(handler);
@@ -139,7 +141,12 @@ export class TerminalHttpServer {
         return this.#serveStatic(res, 'pages/home.html');
       }
       if (url.pathname === '/legacy' || url.pathname === '/classic') {
-        return this.#serveStatic(res, 'pages/legacy.html');
+        this.#redirect(res, '/legacy/');
+        return;
+      }
+      if (url.pathname.startsWith('/legacy/')) {
+        const file = url.pathname === '/legacy/' ? '/legacy/index.html' : url.pathname;
+        return this.#serveStatic(res, file.slice(1));
       }
       if (url.pathname === '/login') {
         const session = this.#getValidSession(req);
@@ -510,9 +517,7 @@ export class TerminalHttpServer {
 
       // Campos protegidos: nunca sobrescrever via API (requer edição manual)
       const { secretKey: _sk, _comment: _c, ...patch } = body;
-      void _sk; void _c;
-
-      const merged = { ...current, ...patch };
+      const merged: Record<string, unknown> = { ...current, ...patch };
 
       // Preservar _comment original se existia
       if ('_comment' in current) merged['_comment'] = current['_comment'];
@@ -563,6 +568,12 @@ export class TerminalHttpServer {
       "frame-ancestors 'none'",
     ].join('; '));
 
+    // A página clássica carrega scripts de terceiros: o sandbox a isola da sessão do painel.
+    if (filePath.startsWith('legacy/')) {
+      res.setHeader('Content-Security-Policy',
+        'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-modals allow-top-navigation-by-user-activation');
+    }
+
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -580,6 +591,12 @@ export class TerminalHttpServer {
     res.statusCode = code;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.end(JSON.stringify(payload));
+  }
+
+  /** Registra o erro no servidor e responde sem expor detalhes internos. */
+  #fail(res: ServerResponse, err: unknown): void {
+    this.#deps.logger.error('terminal.http.error', { err: String(err) });
+    this.#json(res, 500, { ok: false, error: 'Internal server error' });
   }
 
   #extractSessionId(req: IncomingMessage): string | undefined {
@@ -645,7 +662,7 @@ export class TerminalHttpServer {
       await this.#deps.sessionPlugin.react(msg, emoji);
       this.#json(res, 200, { ok: true });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: err instanceof Error ? err.message : String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -672,7 +689,7 @@ export class TerminalHttpServer {
       await this.#deps.sessionPlugin.deleteMessage(msg);
       this.#json(res, 200, { ok: true });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: err instanceof Error ? err.message : String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -699,7 +716,7 @@ export class TerminalHttpServer {
       await this.#deps.sessionPlugin.editMessage(msg, newText);
       this.#json(res, 200, { ok: true });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: err instanceof Error ? err.message : String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -727,7 +744,7 @@ export class TerminalHttpServer {
       await this.#deps.sessionPlugin.pinMessage(msg, duration);
       this.#json(res, 200, { ok: true });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: err instanceof Error ? err.message : String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -742,7 +759,7 @@ export class TerminalHttpServer {
       const meta = await gm.getGroupMetadata(chatId);
       this.#json(res, 200, { ok: true, participants: meta.participants, subject: meta.subject !== '' ? meta.subject : chatId });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: err instanceof Error ? err.message : String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -757,7 +774,7 @@ export class TerminalHttpServer {
   }
 
   #close(server: HttpServer | HttpsServer | null): Promise<void> {
-    if (server == null || !server.listening) return Promise.resolve();
+    if (server?.listening !== true) return Promise.resolve();
     return new Promise((resolve, reject) => {
       server.close((err) => {
         // O Socket.IO já fecha os servidores HTTP anexados; fechar de novo não é erro.
@@ -805,7 +822,7 @@ export class TerminalHttpServer {
         enriched.push(...batch);
       }
       this.#json(res, 200, { ok: true, groups: enriched });
-    } catch (err) { this.#json(res, 500, { ok: false, error: String(err) }); }
+    } catch (err) { this.#fail(res, err); }
   }
 
   /** GET /api/dashboard/groups/:chatId - detalhes + membros + admins. */
@@ -855,7 +872,7 @@ export class TerminalHttpServer {
         },
         lang: gr?.lang ?? 'pt-BR', prefix: gr?.prefix ?? '!',
       }});
-    } catch (err) { this.#json(res, 500, { ok: false, error: String(err) }); }
+    } catch (err) { this.#fail(res, err); }
   }
 
   /** PATCH /api/dashboard/groups/:chatId - toggle feature ou configuração. */
@@ -881,7 +898,7 @@ export class TerminalHttpServer {
         await sql.general.execute(`UPDATE groups SET prefix = ? WHERE id = ?`, [body.prefix, chatId]);
       else { this.#json(res, 400, { ok: false, error: 'Nenhum campo reconhecido' }); return; }
       this.#json(res, 200, { ok: true });
-    } catch (err) { this.#json(res, 500, { ok: false, error: String(err) }); }
+    } catch (err) { this.#fail(res, err); }
   }
 
   /** POST /api/dashboard/member/promote|demote|remove - gerencia membro. */
@@ -899,7 +916,7 @@ export class TerminalHttpServer {
       else if (action === 'demote') await gm.demoteParticipant(chatId, userId);
       else                          await gm.removeParticipant(chatId, userId);
       this.#json(res, 200, { ok: true, action, userId });
-    } catch (err) { this.#json(res, 500, { ok: false, error: String(err) }); }
+    } catch (err) { this.#fail(res, err); }
   }
 
   /** GET /api/dashboard/messages?chatId=xxx&limit=100 - mensagens do buffer em memória. */
@@ -1000,9 +1017,7 @@ export class TerminalHttpServer {
       const id = await this.#deps.sessionPlugin.sendText(chatId, text, { quotedMessage, mentions });
       this.#json(res, 200, { ok: true, id });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      this.#deps.logger.error(`dashboard.send.failed: ${msg}`);
-      this.#json(res, 500, { ok: false, error: msg });
+      this.#fail(res, err);
     }
   }
 
@@ -1056,9 +1071,7 @@ export class TerminalHttpServer {
       });
       this.#json(res, 200, { ok: true, id });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      this.#deps.logger.error(`dashboard.send-media.failed: ${msg}`);
-      this.#json(res, 500, { ok: false, error: msg });
+      this.#fail(res, err);
     }
   }
 
@@ -1125,7 +1138,7 @@ export class TerminalHttpServer {
         },
       });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -1148,9 +1161,7 @@ export class TerminalHttpServer {
       const id = await this.#deps.sessionPlugin.sendText(jid, text);
       this.#json(res, 200, { ok: true, id, jid });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      this.#deps.logger.error(`dashboard.send-to-any.failed: ${msg}`);
-      this.#json(res, 500, { ok: false, error: msg });
+      this.#fail(res, err);
     }
   }
 
@@ -1170,7 +1181,7 @@ export class TerminalHttpServer {
         `📨 *Mensagem encaminhada de ${fromChat}*`);
       this.#json(res, 200, { ok: true });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -1186,7 +1197,7 @@ export class TerminalHttpServer {
       await this.#deps.sessionPlugin.sendPresence(chatId, 'available');
       this.#json(res, 200, { ok: true });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -1205,7 +1216,7 @@ export class TerminalHttpServer {
       await this.#deps.sessionPlugin.sendPresence(chatId, presence as PresenceType);
       this.#json(res, 200, { ok: true });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -1222,7 +1233,7 @@ export class TerminalHttpServer {
       }
       this.#json(res, 200, { ok: true, blocked: block });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -1241,7 +1252,7 @@ export class TerminalHttpServer {
       await this.#deps.groups.toggleEphemeral(chatId, duration);
       this.#json(res, 200, { ok: true, duration });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -1255,7 +1266,7 @@ export class TerminalHttpServer {
       const code = await this.#deps.groups.getInviteCode(chatId);
       this.#json(res, 200, { ok: true, link: code !== "" ? `https://chat.whatsapp.com/${code}` : null });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -1270,7 +1281,7 @@ export class TerminalHttpServer {
       const code = await this.#deps.groups.revokeInviteCode(chatId);
       this.#json(res, 200, { ok: true, link: code !== "" ? `https://chat.whatsapp.com/${code}` : null });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -1292,7 +1303,7 @@ export class TerminalHttpServer {
       }
       this.#json(res, 200, { ok: true });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -1310,7 +1321,7 @@ export class TerminalHttpServer {
       await this.#deps.sessionPlugin.presenceSubscribe(chatId);
       this.#json(res, 200, { ok: true });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -1334,7 +1345,7 @@ export class TerminalHttpServer {
       );
       this.#json(res, 200, { ok: true, requestId });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -1361,7 +1372,7 @@ export class TerminalHttpServer {
       this.#json(res, 200, { ok: true });
     } catch (err) {
       // Labels são um recurso WhatsApp Business - falha silenciosa e clara em contas pessoais.
-      this.#json(res, 422, { ok: false, error: 'Labels requerem conta WhatsApp Business.', detail: String(err) });
+      this.#json(res, 422, { ok: false, error: 'Labels requerem conta WhatsApp Business.' });
     }
   }
 
@@ -1377,7 +1388,7 @@ export class TerminalHttpServer {
       await this.#deps.sessionPlugin.rejectCall(callId, callFrom);
       this.#json(res, 200, { ok: true });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -1393,7 +1404,7 @@ export class TerminalHttpServer {
       const channel = await this.#deps.sessionPlugin.createChannel(name, description);
       this.#json(res, 200, { ok: true, channel });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -1409,7 +1420,7 @@ export class TerminalHttpServer {
       await (unfollow ? this.#deps.sessionPlugin.unfollowChannel(jid) : this.#deps.sessionPlugin.followChannel(jid));
       this.#json(res, 200, { ok: true });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: String(err) });
+      this.#fail(res, err);
     }
   }
 
@@ -1425,7 +1436,7 @@ export class TerminalHttpServer {
       const community: GroupMetadata | null = await this.#deps.groups.createCommunity(subject, desc);
       this.#json(res, 200, { ok: true, community });
     } catch (err) {
-      this.#json(res, 500, { ok: false, error: String(err) });
+      this.#fail(res, err);
     }
   }
 }

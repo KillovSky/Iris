@@ -20,6 +20,7 @@ import {
   buildSticker, detectKind, extractOpus, readStickerMeta, setStickerMeta,
   type StickerShape,
 } from '../../../utils/sticker-engine.js';
+import { orElse } from '../../../utils/or-else.js';
 
 const VALUE_FLAGS = ['-text', '-custom', '-speed', '-emoji', '-saudio'];
 const ALIASES: Readonly<Record<string, string>> = {
@@ -78,7 +79,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     await reply('info', {
       pack:     meta.pack !== '' ? meta.pack : '-',
       author:   meta.author !== '' ? meta.author : '-',
-      emojis:   (meta.emojis ?? []).join(' ') || '-',
+      emojis:   orElse((meta.emojis ?? []).join(' '), '-'),
       animated: meta.animated ? i18n.t('command.sticker.yes') : i18n.t('command.sticker.no'),
     });
     return;
@@ -127,7 +128,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     }
 
     if (wantsSound && !isRename) {
-      const limit = Math.min(MAX_SOUND_SECONDS, Math.max(1, Math.round(Number(values.get('-saudio')) || MAX_SOUND_SECONDS)));
+      const limit = Math.min(MAX_SOUND_SECONDS, Math.max(1, Math.round(orElse(Number(values.get('-saudio')), MAX_SOUND_SECONDS))));
       const separate = visual.kind === 'video' ? null : await resolveAudioBuffer(ctx);
       const source   = separate?.buffer ?? (visual.kind === 'video' ? visual.buffer : null);
       const audio    = source != null ? await extractOpus(source, limit) : null;

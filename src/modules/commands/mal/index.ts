@@ -8,6 +8,7 @@
 import { createRequire } from 'module';
 import type { CommandModule, CommandContext } from '../contracts.js';
 import { waitReply }                          from '../../../utils/dialogue.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 const require = createRequire(import.meta.url);
 
@@ -63,10 +64,10 @@ async function handler(ctx: CommandContext): Promise<void> {
       if (args.length > 0) {
         const q = args.join(' ').toLowerCase();
         anime = result.MAL.find((a) =>
-          a.title?.toLowerCase().includes(q)
-        ) ?? result.MAL[Math.floor(Math.random() * result.MAL.length)];
+          a.title?.toLowerCase().includes(q) === true
+        ) ?? result.MAL[Math.floor(randomFloat() * result.MAL.length)];
       } else {
-        anime = result.MAL[Math.floor(Math.random() * result.MAL.length)];
+        anime = result.MAL[Math.floor(randomFloat() * result.MAL.length)];
       }
     } else {
       anime = result.MAL;

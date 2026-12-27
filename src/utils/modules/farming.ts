@@ -51,7 +51,7 @@ export function getPlotStatus(plot: PlotRecord, now: number): PlotStatus {
   const crop = getCrop(plot.crop);
   if (crop == null) return { state: 'empty' }; // cultura removida do catálogo (defensivo)
 
-  const effectiveGrowTime = plot.watered ? crop.growTimeSec * (1 - WATER_TIME_REDUCTION) : crop.growTimeSec;
+  const effectiveGrowTime = plot.watered !== 0 ? crop.growTimeSec * (1 - WATER_TIME_REDUCTION) : crop.growTimeSec;
   const readyAt = plot.planted_at + effectiveGrowTime;
 
   if (now >= readyAt) return { state: 'ready', crop };

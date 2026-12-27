@@ -21,6 +21,7 @@ import {
   getSpecies as getPetSpecies, applyDecay as applyPetDecay,
   computeBattlePower as computePetPower, type PetRecord,
 } from '../../../utils/modules/pets.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 const SERVER = 'default';
 
@@ -144,7 +145,7 @@ function computeStats(char: RpgCharacter): Record<StatKey, number> {
   const levelBonus = char.level - 1;
   const out = {} as Record<StatKey, number>;
   for (const k of STAT_KEYS) {
-    let v = BASE_STATS[k] + (classEff[k] ?? 0) + levelBonus * LEVELUP_PERSON.all;
+    let v = BASE_STATS[k] + ((classEff as Partial<typeof classEff>)[k] ?? 0) + levelBonus * LEVELUP_PERSON.all;
     if (k === 'vit') v += levelBonus * LEVELUP_PERSON.vit;
     out[k] = v;
   }
@@ -184,10 +185,10 @@ function simulateBattle(a: Combatant, b: Combatant, maxRounds = 20): BattleResul
     const defender = aTurn ? b : a;
     const dodgeChance = Math.min(35, defender.dex * 1.5);
 
-    if (Math.random() * 100 < dodgeChance) {
+    if (randomFloat() * 100 < dodgeChance) {
       log.push(`${defender.emoji} *${defender.name}* desviou do ataque de *${attacker.name}*!`);
     } else {
-      const variance = 0.75 + Math.random() * 0.5;
+      const variance = 0.75 + randomFloat() * 0.5;
       const dmg = Math.max(1, Math.round(attacker.str * variance));
       if (aTurn) hpB = Math.max(0, hpB - dmg); else hpA = Math.max(0, hpA - dmg);
       const hpLeft = aTurn ? hpB : hpA;
@@ -248,7 +249,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     await sql.general.execute(
       `INSERT INTO rpg_characters(user_id,server,race,class,gender,level,xp,wins,losses,weapon,owned_weapons,created_at)
        VALUES(?,?,?,?,?,1,0,0,0,NULL,'[]',?)`,
-      [userId as QueryParam, SERVER as QueryParam, race as QueryParam, clazz as QueryParam, gender as QueryParam, Date.now() as QueryParam],
+      [userId, SERVER, race, clazz, gender, Date.now()],
     );
 
     await session.reply(message, i18n.t('command.rpg.created', {
@@ -292,7 +293,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     const autoEquip = char.weapon == null;
     await sql.general.execute(
       `UPDATE rpg_characters SET owned_weapons=?, weapon=? WHERE user_id=? AND server=?`,
-      [JSON.stringify(owned) as QueryParam, (autoEquip ? weapon.id : char.weapon) as QueryParam, userId as QueryParam, SERVER as QueryParam],
+      [JSON.stringify(owned), (autoEquip ? weapon.id : char.weapon), userId, SERVER],
     );
 
     await session.reply(message, i18n.t('command.rpg.bought', {
@@ -317,7 +318,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     }
 
     await sql.general.execute(`UPDATE rpg_characters SET weapon=? WHERE user_id=? AND server=?`,
-      [weapon.id as QueryParam, userId as QueryParam, SERVER as QueryParam]);
+      [weapon.id, userId, SERVER]);
     await session.reply(message, i18n.t('command.rpg.equipped', { emoji: weapon.emoji, name: weapon.name }));
     return;
   }
@@ -352,7 +353,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     const enemyArg = args.slice(1).join(' ').toLowerCase().trim();
     const base = enemyArg !== ""
       ? ENEMIES.find((e) => e.name.toLowerCase().includes(enemyArg))
-      : ENEMIES[Math.floor(Math.random() * ENEMIES.length)];
+      : ENEMIES[Math.floor(randomFloat() * ENEMIES.length)];
     if (base == null) {
       await session.reply(message, i18n.t('command.rpg.enemy_not_found', { list: ENEMIES.map((e) => e.name).join(', ') }));
       return;
@@ -376,7 +377,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     const leveled = addXpAndLevel(char, xpGain);
     await sql.general.execute(
       `UPDATE rpg_characters SET level=?, xp=?, wins=wins+?, losses=losses+? WHERE user_id=? AND server=?`,
-      [leveled.level as QueryParam, leveled.xp as QueryParam, (won ? 1 : 0) as QueryParam, (won ? 0 : 1) as QueryParam, userId as QueryParam, SERVER as QueryParam],
+      [leveled.level, leveled.xp, (won ? 1 : 0), (won ? 0 : 1), userId, SERVER],
     );
 
     let coinsLine = '';
@@ -418,8 +419,8 @@ async function handler(ctx: CommandContext): Promise<void> {
     const winnerId = battle.winnerIsA ? userId : target;
     const loserId  = battle.winnerIsA ? target : userId;
 
-    await sql.general.execute(`UPDATE rpg_characters SET wins=wins+1 WHERE user_id=? AND server=?`, [winnerId as QueryParam, SERVER as QueryParam]);
-    await sql.general.execute(`UPDATE rpg_characters SET losses=losses+1 WHERE user_id=? AND server=?`, [loserId as QueryParam, SERVER as QueryParam]);
+    await sql.general.execute(`UPDATE rpg_characters SET wins=wins+1 WHERE user_id=? AND server=?`, [winnerId, SERVER]);
+    await sql.general.execute(`UPDATE rpg_characters SET losses=losses+1 WHERE user_id=? AND server=?`, [loserId, SERVER]);
 
     await session.replyWithMentions(message, i18n.t('command.rpg.pvp_result', {
       log: fmtBattleLog(battle.log), winner: formatMention(winnerId),
@@ -456,7 +457,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     const leveled = addXpAndLevel(char, won ? BATTLE_XP_WIN : BATTLE_XP_LOSS);
     await sql.general.execute(
       `UPDATE rpg_characters SET level=?, xp=?, wins=wins+?, losses=losses+? WHERE user_id=? AND server=?`,
-      [leveled.level as QueryParam, leveled.xp as QueryParam, (won ? 1 : 0) as QueryParam, (won ? 0 : 1) as QueryParam, userId as QueryParam, SERVER as QueryParam],
+      [leveled.level, leveled.xp, (won ? 1 : 0), (won ? 0 : 1), userId, SERVER],
     );
 
     await session.reply(message, i18n.t('command.rpg.pvpet_result', {
@@ -490,7 +491,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     const leveled = addXpAndLevel(char, xpGain);
     await sql.general.execute(
       `UPDATE rpg_characters SET level=?, xp=?, wins=wins+?, losses=losses+? WHERE user_id=? AND server=?`,
-      [leveled.level as QueryParam, leveled.xp as QueryParam, (won ? 1 : 0) as QueryParam, (won ? 0 : 1) as QueryParam, userId as QueryParam, SERVER as QueryParam],
+      [leveled.level, leveled.xp, (won ? 1 : 0), (won ? 0 : 1), userId, SERVER],
     );
 
     let coinsLine = '';

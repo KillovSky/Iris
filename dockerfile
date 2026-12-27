@@ -11,6 +11,7 @@ RUN apt-get update && \
 
 # Copiar manifesto primeiro - layer cache ao instalar deps
 COPY package*.json ./
+COPY scripts/ ./scripts/
 RUN npm ci --ignore-scripts
 
 # Copiar código-fonte e compilar
@@ -20,8 +21,12 @@ COPY locales/ ./locales/
 
 RUN npm run build:all
 
-# Reinstalar apenas dependências de produção
-RUN npm ci --omit=dev --ignore-scripts
+# Reinstalar apenas dependências de produção. Os scripts de instalação precisam rodar
+# (binários do better-sqlite3 e do canvas). O yt-dlp é baixado à parte, porque o
+# script do youtube-dl-exec usa a API do GitHub e esbarra no limite de requisições.
+RUN YOUTUBE_DL_SKIP_DOWNLOAD=1 npm ci --omit=dev
+ADD --chmod=755 https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp \
+    /build/node_modules/youtube-dl-exec/bin/yt-dlp
 
 # Estágio 2: Runtime - imagem final mínima
 FROM node:22-slim AS runtime

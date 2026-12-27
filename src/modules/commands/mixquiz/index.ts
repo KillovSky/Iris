@@ -12,6 +12,8 @@ import { formatMention }                      from '../../../utils/jid.js';
 import {
   extractEmojis, fetchMix, fromKey, randomPair, resolveKey, type KitchenPair,
 } from '../emojimix/kitchen.js';
+import { orElse } from '../../../utils/or-else.js';
+import { background } from '../../../utils/background.js';
 
 const ROUND_TIMEOUT_MS = 90_000;
 const REWARD           = 100;
@@ -58,7 +60,7 @@ async function scoreboard(env: Env, quiz: Quiz, headerKey: string): Promise<void
   const { session, i18n, chatId } = env;
   const ranking = [...quiz.scores.entries()].sort((a, b) => b[1] - a[1]);
   const lines   = ranking.map(([user, points], i) => `${['🥇', '🥈', '🥉'][i] ?? '▫️'} ${formatMention(user)}: ${String(points)}`);
-  const text = `${i18n.t(headerKey)}\n\n${lines.join('\n') || i18n.t('command.mixquiz.nobody')}`;
+  const text = `${i18n.t(headerKey)}\n\n${orElse(lines.join('\n'), i18n.t('command.mixquiz.nobody'))}`;
   await session.sendText(chatId, text, { mentions: ranking.map(([user]) => user) });
 
   const winner = ranking[0];
@@ -93,7 +95,7 @@ async function nextRound(env: Env, quiz: Quiz): Promise<void> {
   }
 
   clearTimer(quiz);
-  quiz.timer = setTimeout(() => { void timeout(env, quiz); }, ROUND_TIMEOUT_MS);
+  quiz.timer = setTimeout(() => { background(timeout(env, quiz)); }, ROUND_TIMEOUT_MS);
   quiz.timer.unref();
 }
 

@@ -6,6 +6,7 @@
 //   !simon desistir         → encerra a partida atual
 import type { CommandContext } from '../contracts.js';
 import { usageTip }            from '../../../utils/smart-input.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 const COLORS = ['🔴', '🔵', '🟢', '🟡', '🟣', '🟠'];
 const MAX_ROUND_BONUS = 20; // coins por rodada, crescente até esse teto
@@ -18,7 +19,7 @@ function key(chatId: string, userId: string): string {
 }
 
 function randomColor(): string {
-  return COLORS[Math.floor(Math.random() * COLORS.length)]!;
+  return COLORS[Math.floor(randomFloat() * COLORS.length)]!;
 }
 
 async function handler(ctx: CommandContext): Promise<void> {
@@ -57,7 +58,7 @@ async function handler(ctx: CommandContext): Promise<void> {
   }
 
   // Extrai só os emojis de cor válidos da resposta, na ordem em que aparecem.
-  const guess = [...arg].filter((ch) => COLORS.includes(ch));
+  const guess = Array.from(arg).filter((ch) => COLORS.includes(ch));
 
   if (guess.length === 0) {
     await session.reply(message, usageTip('!simon <sequência>', 'Ex: !simon 🔴🔵🟢 — repita a sequência mostrada, na ordem certa.'));

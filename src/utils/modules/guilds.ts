@@ -82,8 +82,8 @@ export async function investInGuild(guildId: number, coins: number, db: IDatabas
   await db.execute(
     `INSERT INTO guild_bonus (guild_id, invested, bonus_pct, updated_at) VALUES (?, ?, ?, ?)
      ON CONFLICT(guild_id) DO UPDATE SET invested = ?, bonus_pct = ?, updated_at = ?`,
-    [guildId as QueryParam, invested as QueryParam, bonusPct as QueryParam, now as QueryParam,
-     invested as QueryParam, bonusPct as QueryParam, now as QueryParam],
+    [guildId, invested, bonusPct, now,
+     invested, bonusPct, now],
   );
   return { guild_id: guildId, invested, bonus_pct: bonusPct, updated_at: now };
 }
@@ -116,7 +116,7 @@ export async function getUserGuild(userId: string, db: IDatabase): Promise<Guild
       `SELECT g.* FROM guilds g
        INNER JOIN guild_members m ON m.guild_id = g.id
        WHERE m.user_id = ?`,
-      [userId as QueryParam],
+      [userId],
     );
   } catch { return undefined; }
 }
@@ -124,7 +124,7 @@ export async function getUserGuild(userId: string, db: IDatabase): Promise<Guild
 export async function findGuildByName(name: string, db: IDatabase): Promise<GuildRecord | undefined> {
   try {
     return await db.queryOne<GuildRecord>(
-      `SELECT * FROM guilds WHERE name = ? COLLATE NOCASE`, [name as QueryParam],
+      `SELECT * FROM guilds WHERE name = ? COLLATE NOCASE`, [name],
     );
   } catch { return undefined; }
 }
@@ -132,7 +132,7 @@ export async function findGuildByName(name: string, db: IDatabase): Promise<Guil
 export async function countMembers(guildId: number, db: IDatabase): Promise<number> {
   try {
     const row = await db.queryOne<{ n: number }>(
-      `SELECT COUNT(*) AS n FROM guild_members WHERE guild_id = ?`, [guildId as QueryParam],
+      `SELECT COUNT(*) AS n FROM guild_members WHERE guild_id = ?`, [guildId],
     );
     return row?.n ?? 0;
   } catch { return 0; }

@@ -26,6 +26,7 @@ export const MIME_TYPES: Readonly<Record<string, string>> = {
   '.gif':  'image/gif',
   '.svg':  'image/svg+xml',
   '.ico':  'image/x-icon',
+  '.webmanifest': 'application/manifest+json',
   '.woff':  'font/woff',
   '.woff2': 'font/woff2',
   '.ttf':   'font/ttf',
@@ -35,4 +36,5 @@ export const MIME_TYPES: Readonly<Record<string, string>> = {
 export const ALLOWED_PREFIXES: readonly string[] = [
   'pages/',
   'assets/',
+  'legacy/',
 ];

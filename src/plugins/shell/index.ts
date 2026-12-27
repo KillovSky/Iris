@@ -6,6 +6,7 @@ import { BasePlugin }      from '../base-plugin.js';
 import { parseConfig }     from '../../utils/config.js';
 import type { PluginContext }  from '../../contracts/plugin.js';
 import type { BaseEvent }     from '../../contracts/event-bus.js';
+import { orElse } from '../../utils/or-else.js';
 
 /** Resultado da execução de um comando shell. */
 export interface ShellResult {
@@ -95,7 +96,7 @@ export class ShellPlugin extends BasePlugin implements IShell {
       ctx.logger.warn(ctx.i18n.t('shell.disabled'));
     } else {
       ctx.logger.info(ctx.i18n.t('shell.init', {
-        commands: this.#cfg.allowedCommands.join(', ') || '*',
+        commands: orElse(this.#cfg.allowedCommands.join(', '), '*'),
         timeout:  String(this.#cfg.timeoutMs),
       }));
     }

@@ -42,8 +42,8 @@ export async function createGodparentLink(padrinhoId: string, afilhadoId: string
   await db.execute(
     `INSERT INTO godparents (padrinho_id, afilhado_id, server, started_at, expires_at) VALUES (?, ?, ?, ?, ?)
      ON CONFLICT(afilhado_id, server) DO UPDATE SET padrinho_id = ?, started_at = ?, expires_at = ?`,
-    [padrinhoId as QueryParam, afilhadoId as QueryParam, server as QueryParam, now as QueryParam, now + DURATION_DAYS * 86_400 as QueryParam,
-     padrinhoId as QueryParam, now as QueryParam, now + DURATION_DAYS * 86_400 as QueryParam],
+    [padrinhoId, afilhadoId, server, now, now + DURATION_DAYS * 86_400,
+     padrinhoId, now, now + DURATION_DAYS * 86_400],
   );
 }
 

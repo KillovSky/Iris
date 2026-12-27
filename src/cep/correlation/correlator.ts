@@ -101,13 +101,11 @@ export class Correlator<A, B> implements ICorrelator<A, B> {
     let pruned   = 0;
 
     for (const [key, list] of this.#pendingA) {
-      const before = list.length;
       // Remove eventos expirados - a lista está em ordem cronológica
       let i = 0;
       while (i < list.length && list[i]!.ts < cutoff) i++;
       if (i > 0) { list.splice(0, i); pruned += i; }
       if (list.length === 0) this.#pendingA.delete(key);
-      void before; // suprime lint
     }
 
     return pruned;

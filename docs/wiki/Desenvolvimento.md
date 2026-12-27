@@ -1,6 +1,6 @@
 # Guia de Desenvolvimento
 
-> Aprenda a criar comandos e plugins para a Íris Core 2.0.0 *Coffee*.
+> Aprenda a criar comandos e plugins para a Íris 2.1.0 *Coffee*.
 
 ## Sumário
 

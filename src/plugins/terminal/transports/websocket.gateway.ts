@@ -8,6 +8,7 @@ import type { AuthService }                           from '../security/auth.ser
 import type { AuditService }                          from '../observability/audit.service.js';
 import type { CommandExecutionService }               from '../execution/command-execution.service.js';
 import type { TerminalCommandRequest }                from '../contracts.js';
+import { background } from '../../../utils/background.js';
 
 /** Marca interna para controlar o estado de heartbeat por socket. */
 type AliveSocket = WebSocket & { isAlive: boolean };
@@ -58,7 +59,7 @@ export class WebSocketGateway {
         && session.capabilities.includes('read_logs')
         && this.#auth.verifySession(session, verifyIp);
 
-      void this.#audit.record('ws.auth', authorized, session?.subject != null ? { subject: session.subject, ip } : { ip });
+      background(this.#audit.record('ws.auth', authorized, session?.subject != null ? { subject: session.subject, ip } : { ip }));
 
       if (!authorized) {
         socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
@@ -107,9 +108,9 @@ export class WebSocketGateway {
         const data = payload as { type?: string; request?: TerminalCommandRequest };
         if (data.type !== 'exec' || data.request?.command == null) return;
 
-        void this.#exec.execute(data.request, session).then((result) => {
+        background(this.#exec.execute(data.request, session).then((result) => {
           ws.send(JSON.stringify({ ok: result.ok, type: 'exec:result', result }));
-        });
+        }));
       });
     });
 

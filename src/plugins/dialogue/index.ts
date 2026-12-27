@@ -18,6 +18,7 @@ import {
   type DialogueSeed,
 } from './schema.js';
 import { GAME_SEEDS } from './game-seeds.js';
+import { background } from '../../utils/background.js';
 
 interface PersonalityRow extends PersonalitySeed {
   readonly lang:    string;
@@ -142,7 +143,7 @@ export class DialoguePlugin extends BasePlugin {
     this.#subs.push(
       ctx.eventBus.on<MessageReceivedEvent>(
         'message:received',
-        (e) => void this.#handleMessage(e, ctx),
+        (e) => { background(this.#handleMessage(e, ctx)); },
       ),
     );
     ctx.logger.info('Plugin de diálogo ativo.');
@@ -192,9 +193,7 @@ export class DialoguePlugin extends BasePlugin {
     let response = await this.findResponse(searchText, lang, persona);
 
     // Fallback: se o DB não tem resposta, tenta no arquivo de locales
-    if (response == null) {
-      response = this.#findLocalesFallback(searchText, ctx);
-    }
+    response ??= this.#findLocalesFallback(searchText, ctx);
 
     if (response == null) return;
 

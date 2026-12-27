@@ -2,6 +2,7 @@
 
 import blessed from 'blessed';
 import { cpuUsage, memoryUsage } from 'node:process';
+import { orElse } from '../utils/or-else.js';
 
 export type EventFilter = 'all' | 'msgs' | 'cmds';
 export type LogLevel    = 'info' | 'warn' | 'error' | 'debug' | 'fatal';
@@ -456,7 +457,7 @@ export class IrisDisplay {
   #forceDisabled = false;
   #useFallback  = false;
   readonly #startTime    = Date.now();
-  #version      = '2.0.0';
+  #version      = '2.1.0';
   #botStatus    = 'Inicializando\u2026';
   #filter: EventFilter = 'all';
   readonly #stats        = { msgs: 0, cmds: 0, errors: 0 };
@@ -1045,7 +1046,7 @@ export class ClassicLogger {
     return ClassicLogger.#instance;
   }
 
-  readonly #tty = process.stdout.isTTY === true;
+  readonly #tty = process.stdout.isTTY;
 
   readonly #A = {
     r: '\x1b[0m', b: '\x1b[1m',
@@ -1056,7 +1057,7 @@ export class ClassicLogger {
 
   #ts(): string {
     const d = new Date();
-    const p = (n: number, w = 2) => String(n).padStart(w, '0');
+    const p = (n: number, w = 2): string => String(n).padStart(w, '0');
     return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
   }
 
@@ -1106,7 +1107,7 @@ export class ClassicLogger {
     const mc   = entry.isCmd ? this.#A.mg : this.#A.cy;
     const tag  = entry.isCmd
       ? `${this.#A.b}▶ CMD ${this.#A.r}${mc}${(entry.command ?? '?').toUpperCase()}${this.#A.r}`
-      : `${mc}▶ MSG ${(entry.type || 'text').toUpperCase()}${this.#A.r}`;
+      : `${mc}▶ MSG ${(orElse(entry.type, 'text')).toUpperCase()}${this.#A.r}`;
     const who  = `${this.#A.wh}${trunc(entry.pushname, 22)}${this.#A.r}`;
     const chat = entry.isGroup
       ? `${this.#A.cy}[G]${this.#A.r} ${this.#A.gy}${trunc(entry.groupName ?? entry.chatId, 24)}${this.#A.r}`
@@ -1125,7 +1126,7 @@ export class ClassicLogger {
       : `${this.#tty ? this.#A.re : ''}✘${this.#tty ? this.#A.r : ''}`;
     const dur  = `${entry.durationMs.toFixed(1)}ms`;
     const user = trunc(entry.pushname ?? entry.userId.replace(/@.*/, ''), 22);
-    const chat = entry.isGroup
+    const chat = entry.isGroup === true
       ? trunc(entry.groupName ?? entry.chatId, 24)
       : 'PV';
     const reason = entry.reason != null ? ` | ${trunc(entry.reason, 40)}` : '';

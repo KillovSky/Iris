@@ -37,7 +37,7 @@ Há várias formas de contribuir:
 
 ### Requisitos
 
-- Node.js ≥ 22.5.0
+- Node.js ≥ 22.12.0
 - npm ≥ 10.0.0
 - Git
 

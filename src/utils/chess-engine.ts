@@ -1,3 +1,4 @@
+import { orElse } from './or-else.js';
 // Motor de xadrez: regras, geração de jogadas, notação e IA (alpha-beta).
 
 export type PieceType = 'K' | 'Q' | 'R' | 'B' | 'N' | 'P';
@@ -145,7 +146,7 @@ function generateMovesForPiece(state: ChessState, r: number, f: number): Move[] 
         const isPromo = r + dir === promo;
         const promos: PieceType[] = isPromo ? ['Q', 'R', 'B', 'N'] : [undefined!];
         for (const p of promos) {
-          moves.push({ from: [r, f], to: [r + dir, f], ...(p != null ? { promotion: p } : {}) });
+          moves.push({ from: [r, f], to: [r + dir, f], ...((p as typeof p | undefined) != null ? { promotion: p } : {}) });
         }
         // Duplo avanço inicial
         if (r === start && pieceAt(b, r + 2 * dir, f) == null) {
@@ -161,7 +162,7 @@ function generateMovesForPiece(state: ChessState, r: number, f: number): Move[] 
           const isPromo = nr === promo;
           const promos: PieceType[] = isPromo ? ['Q', 'R', 'B', 'N'] : [undefined!];
           for (const p of promos) {
-            moves.push({ from: [r, f], to: [nr, nf], ...(p != null ? { promotion: p } : {}) });
+            moves.push({ from: [r, f], to: [nr, nf], ...((p as typeof p | undefined) != null ? { promotion: p } : {}) });
           }
         }
         // En passant
@@ -437,7 +438,7 @@ function isCapture(state: ChessState, move: Move): boolean {
 }
 
 const sameMove = (a: Move | undefined, b: Move): boolean =>
-  a != null && a.from[0] === b.from[0] && a.from[1] === b.from[1] && a.to[0] === b.to[0] && a.to[1] === b.to[1] && a.promotion === b.promotion;
+  a?.from[0] !== undefined && a.from[0] === b.from[0] && a.from[1] === b.from[1] && a.to[0] === b.to[0] && a.to[1] === b.to[1] && a.promotion === b.promotion;
 
 /**
  * Capturas valiosas primeiro (valor da vítima menos o do atacante), depois promoções; `first` vai na
@@ -690,7 +691,7 @@ export function toFEN(state: ChessState): string {
     rows.push(empty > 0 ? row + String(empty) : row);
   }
   const c = state.castling;
-  const rights = `${c.wK ? 'K' : ''}${c.wQ ? 'Q' : ''}${c.bK ? 'k' : ''}${c.bQ ? 'q' : ''}` || '-';
+  const rights = orElse(`${c.wK ? 'K' : ''}${c.wQ ? 'Q' : ''}${c.bK ? 'k' : ''}${c.bQ ? 'q' : ''}`, '-');
   const ep = state.enPassant != null ? `${'abcdefgh'[state.enPassant[1]] ?? ''}${String(state.enPassant[0] + 1)}` : '-';
   return `${rows.join('/')} ${state.turn} ${rights} ${ep} ${String(state.halfmoves)} ${String(state.fullmoves)}`;
 }

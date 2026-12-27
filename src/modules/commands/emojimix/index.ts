@@ -17,6 +17,7 @@ import {
   extractEmojis, fetchMix, findPair, fromKey, mixUrl, partnersOf, randomPair, stats,
   type KitchenPair,
 } from './kitchen.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 const MAX_COMBINATIONS = 6;
 const MAX_LISTED       = 40;
@@ -29,7 +30,7 @@ const ALIASES: Readonly<Record<string, string>> = {
 };
 
 function pick<T>(items: readonly T[]): T | undefined {
-  return items[Math.floor(Math.random() * items.length)];
+  return items[Math.floor(randomFloat() * items.length)];
 }
 
 function combinations(emojis: readonly string[]): [string, string][] {

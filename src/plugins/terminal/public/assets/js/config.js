@@ -122,15 +122,19 @@ function getNestedValue(obj, dotKey) {
   return dotKey.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), obj);
 }
 
+const isUnsafeKey = (key) => key === '__proto__' || key === 'constructor' || key === 'prototype';
+
 function setNestedValue(obj, dotKey, value) {
   const keys = dotKey.split('.');
   let cur = obj;
   for (let i = 0; i < keys.length - 1; i++) {
     const k = keys[i];
+    if (isUnsafeKey(k)) return;
     if (typeof cur[k] !== 'object' || cur[k] === null) cur[k] = {};
     cur = cur[k];
   }
-  cur[keys[keys.length - 1]] = value;
+  const last = keys[keys.length - 1];
+  if (!isUnsafeKey(last)) cur[last] = value;
 }
 
 // Classe principal

@@ -52,7 +52,7 @@ async function tryCleverbot(text: string, uid: string): Promise<string | null> {
     const mod  = await import('cleverbot-free') as CleverbotMod;
     const cb   = mod.default ?? mod;
     const hist = getHist(uid);
-    const resp = String(await cb(text, hist)).trim();
+    const resp = (await cb(text, hist)).trim();
     setHist(uid, [...hist, text, resp]);
     return resp.length > 0 ? resp : null;
   } catch { return null; }

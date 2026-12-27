@@ -8,17 +8,23 @@ on:
 permissions:
   contents: write
 
+env:
+  # Os testes não usam o binário do yt-dlp, e baixá-lo na instalação esbarra no limite da API do GitHub.
+  YOUTUBE_DL_SKIP_DOWNLOAD: '1'
+
 jobs:
   release:
     name: Publicar Release
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -40,11 +46,11 @@ jobs:
         run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
       - name: Criar release no GitHub
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           name: "Íris v${{ steps.version.outputs.version }}"
           body: |
-            Íris Core v${{ steps.version.outputs.version }}
+            Íris v${{ steps.version.outputs.version }}
 
             As mudanças desta versão estão no [CHANGELOG](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md).
             Para instalar, siga o [guia da Wiki](https://github.com/${{ github.repository }}/wiki/Instalacao-Universal).

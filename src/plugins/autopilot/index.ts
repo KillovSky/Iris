@@ -21,6 +21,7 @@ import type { IScheduler, ScheduledActionFiredEvent } from '../scheduler/index.j
 import type { ISession }           from '../session/contracts.js';
 import type { AutopilotConfig }    from '../../config/schema.js';
 import { IrisConfigService }       from '../../config/service.js';
+import { background } from '../../utils/background.js';
 
 export type AutopilotFeature = 'autoTranslate' | 'autoTranscribe' | 'autoLottery' | 'alerts' | 'autoEvents';
 
@@ -81,21 +82,21 @@ export class AutopilotPlugin extends BasePlugin implements IAutopilot {
     // primeiro sorteio de um grupo recém-optado, sem precisar reiniciar a Íris.
     if (this.#cfg?.autoLottery.masterEnable === true) {
       await this.#bootstrapLotterySchedules(ctx);
-      this.#rescanTimer = setInterval(() => void this.#bootstrapLotterySchedules(ctx), 15 * 60_000);
+      this.#rescanTimer = setInterval(() => { background(this.#bootstrapLotterySchedules(ctx)); }, 15 * 60_000);
     }
 
     // Mesma lógica pra mensagens recorrentes - reaproveita o
     // opt-in `alerts` já existente em vez de criar mais um interruptor.
     if (this.#cfg?.alerts.masterEnable === true) {
       await this.#bootstrapRecurringMessages(ctx);
-      this.#recurringRescanTimer = setInterval(() => void this.#bootstrapRecurringMessages(ctx), 15 * 60_000);
+      this.#recurringRescanTimer = setInterval(() => { background(this.#bootstrapRecurringMessages(ctx)); }, 15 * 60_000);
     }
 
     // Mesma lógica pra sugestões de evento/jogo - feature 100% local (sem
     // chamada de API), então não tem o risco de flood de API do tradutor.
     if (this.#cfg?.autoEvents.masterEnable === true) {
       await this.#bootstrapEventSchedules(ctx);
-      this.#eventsRescanTimer = setInterval(() => void this.#bootstrapEventSchedules(ctx), 15 * 60_000);
+      this.#eventsRescanTimer = setInterval(() => { background(this.#bootstrapEventSchedules(ctx)); }, 15 * 60_000);
     }
   }
 

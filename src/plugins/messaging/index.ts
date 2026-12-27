@@ -23,6 +23,7 @@ import type { ICepPlugin }  from '../cep/index.js';
 import type { Subscription } from '../../cep/contracts.js';
 import { IrisConfigService } from '../../config/service.js';
 import { formatError } from '../../utils/error-format.js';
+import { background } from '../../utils/background.js';
 
 export { MessagingDispatcher } from './dispatcher.js';
 export type { MessagingConfig, DispatcherDeps, CommandExecutedEvent, CommandRejectedEvent, CooldownStore } from './dispatcher.js';
@@ -57,8 +58,8 @@ export class MessagingPlugin extends BasePlugin {
     const { config: localCfg } = parseConfig(ctx.config, { tagAdmins: true, botJid: '' });
 
     this.#cfg = {
-      commandsCooldown:     global.commandsCooldown ?? 5_000,
-      mediaCooldown:        global.mediaCooldown    ?? 120_000,
+      commandsCooldown:     (global as Partial<typeof global>).commandsCooldown ?? 5_000,
+      mediaCooldown:        (global as Partial<typeof global>).mediaCooldown ?? 120_000,
       ignoreSecurityChecks: global.ignoreSecurityChecks,
       botCommands:          global.botCommands,
       listenBroadcasts:     global.listenBroadcasts,
@@ -97,11 +98,11 @@ export class MessagingPlugin extends BasePlugin {
     this.#subs.push(
       ctx.eventBus.on<CommandReceivedEvent>(
         'message:command',
-        (e) => void this.#route(e, ctx),
+        (e) => { background(this.#route(e, ctx)); },
       ),
       ctx.eventBus.on<MessageReceivedEvent>(
         'message:received',
-        (e) => void this.#bridge(e, ctx),
+        (e) => { background(this.#bridge(e, ctx)); },
       ),
     );
 

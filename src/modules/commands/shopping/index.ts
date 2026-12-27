@@ -66,6 +66,9 @@ import {
 import { reportMissionProgress } from '../../../utils/modules/missions.js';
 import { getDailyFeatured, applyDiscount } from '../../../utils/modules/rotatingShop.js';
 import { getActiveGodparent, createGodparentLink, NOVICE_MAX_LEVEL, DURATION_DAYS as GODPARENT_DURATION_DAYS, SKIM_PCT as GODPARENT_SKIM_PCT } from '../../../utils/modules/godparent.js';
+import { randomFloat } from '../../../utils/numbers.js';
+import { orElse } from '../../../utils/or-else.js';
+import { background } from '../../../utils/background.js';
 
 function shortJid(jid: string): string { return jid.replace(/@.*/, ''); }
 
@@ -223,7 +226,7 @@ async function getInflationFactor(sql: CommandContext['sql']): Promise<number> {
 
 function pickWeighted<T extends { kind: string; weight: number }>(table: readonly T[]): T {
   const total = table.reduce((s, t) => s + t.weight, 0);
-  let roll = Math.random() * total;
+  let roll = randomFloat() * total;
   for (const entry of table) {
     roll -= entry.weight;
     if (roll <= 0) return entry;
@@ -813,7 +816,7 @@ async function handler(ctx: CommandContext): Promise<void> {
   if (['moldura', 'frame'].includes(sub)) {
     const emojiArg = (a[1] ?? '').trim();
     if (emojiArg === '') {
-      const currentFrame = (await sql.users.getMeta(userId, 'default')).frame || null;
+      const currentFrame = orElse((await sql.users.getMeta(userId, 'default')).frame, null);
       await session.reply(message, currentFrame != null
         ? i18n.t('command.shopping.frame_current', { frame: currentFrame, cost: FRAME_PRICE.toLocaleString('pt-BR') })
         : i18n.t('command.shopping.frame_usage', { cost: FRAME_PRICE.toLocaleString('pt-BR') }));
@@ -852,7 +855,7 @@ async function handler(ctx: CommandContext): Promise<void> {
   if (['skin-dado', 'skindado', 'skin'].includes(sub)) {
     const styleArg = (a[1] ?? '').toLowerCase();
     if (styleArg === '') {
-      const current = (await sql.users.getMeta(userId, 'default')).diceSkin || 'classico';
+      const current = orElse((await sql.users.getMeta(userId, 'default')).diceSkin, 'classico');
       await session.reply(message, i18n.t('command.shopping.skin_current', {
         current, list: DICE_SKINS.map((s) => s.id).join(', '), cost: DICE_SKIN_PRICE.toLocaleString('pt-BR'),
       }));
@@ -1239,7 +1242,7 @@ async function handler(ctx: CommandContext): Promise<void> {
       `SELECT id, from_id, to_id, amount, status FROM gifts WHERE id = ?`, [id],
     ).catch(() => undefined);
 
-    if (gift == null || gift.to_id !== userId || gift.status !== 'wrapped') {
+    if (gift?.to_id !== userId || gift.status !== 'wrapped') {
       await session.reply(message, i18n.t('command.shopping.gift_not_found'));
       return;
     }
@@ -1348,7 +1351,7 @@ async function handler(ctx: CommandContext): Promise<void> {
       `SELECT id, seller_id, item, qty FROM market_listings WHERE id = ? AND server = 'default'`, [id],
     ).catch(() => undefined);
 
-    if (listing == null || listing.seller_id !== userId) {
+    if (listing?.seller_id !== userId) {
       await session.reply(message, i18n.t('command.shopping.market_not_yours'));
       return;
     }
@@ -1395,7 +1398,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     await removeItem(userId, itemKey, qty, ctx);
 
     const endsAt = Date.now() + AUCTION_DURATION_MS;
-    const timer  = setTimeout(() => { void closeAuction(chatId, ctx); }, AUCTION_DURATION_MS);
+    const timer  = setTimeout(() => { background(closeAuction(chatId, ctx)); }, AUCTION_DURATION_MS);
     setAuction({ chatId, sellerId: userId, item: itemKey, qty, currentBid: startBid, currentBidder: null, endsAt, timer });
 
     await session.sendText(chatId, i18n.t('command.shopping.auction_started', {
@@ -1439,7 +1442,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     if (endsAt - now < AUCTION_ANTI_SNIPE_MS) {
       clearTimeout(state.timer);
       endsAt = now + AUCTION_ANTI_SNIPE_MS;
-      state.timer = setTimeout(() => { void closeAuction(chatId, ctx); }, AUCTION_ANTI_SNIPE_MS);
+      state.timer = setTimeout(() => { background(closeAuction(chatId, ctx)); }, AUCTION_ANTI_SNIPE_MS);
     }
 
     setAuction({ ...state, currentBid: bid, currentBidder: userId, endsAt });
@@ -1525,8 +1528,8 @@ async function handler(ctx: CommandContext): Promise<void> {
     switch (prize.kind) {
       case 'coins_small': case 'coins_big': {
         const amount = prize.kind === 'coins_big'
-          ? 3_000 + Math.floor(Math.random() * 4_000)
-          : 300 + Math.floor(Math.random() * 700);
+          ? 3_000 + Math.floor(randomFloat() * 4_000)
+          : 300 + Math.floor(randomFloat() * 700);
         await sql.users.upsert(userId);
         await sql.users.addCoins(userId, 'default', amount);
         resultText = i18n.t('command.shopping.lootbox_coins', { amount: amount.toLocaleString('pt-BR') });
@@ -1542,7 +1545,7 @@ async function handler(ctx: CommandContext): Promise<void> {
         break;
       default: {
         const mat = prize.kind as MaterialKey;
-        const amount = 10 + Math.floor(Math.random() * 30);
+        const amount = 10 + Math.floor(randomFloat() * 30);
         await ctx.sql.general.execute(
           `UPDATE leveling SET ${mat}=${mat}+? WHERE user_id=? AND group_id='global' AND server='default'`,
           [amount as QueryParam, userId as QueryParam],
@@ -1565,7 +1568,7 @@ async function handler(ctx: CommandContext): Promise<void> {
       return;
     }
 
-    const won   = Math.random() < 0.5;
+    const won   = randomFloat() < 0.5;
     const payout = won ? SORTE_DO_ZE_PRICE * 2 : Math.round(SORTE_DO_ZE_PRICE / 2);
     await sql.users.addCoins(userId, 'default', -(SORTE_DO_ZE_PRICE + payout));
 

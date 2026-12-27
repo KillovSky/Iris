@@ -3,6 +3,7 @@
 //   !trabalhar [categoria]  → trabalha na categoria escolhida (ou mostra menu)
 import type { CommandModule, CommandContext } from '../contracts.js';
 import { getCooldownReduction } from '../../../utils/modules/effects.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 const SERVER = 'default';
 const COOLDOWN_SEC = 60 * 60; // 1h
@@ -83,13 +84,13 @@ async function handler(ctx: CommandContext): Promise<void> {
     [userId, SERVER, now, now],
   );
 
-  const failed = Math.random() < job.failChance;
+  const failed = randomFloat() < job.failChance;
   if (failed) {
     await session.reply(message, i18n.t('command.trabalhar.failed', { emoji: job.emoji, name: job.name }));
     return;
   }
 
-  const reward = Math.round(job.minReward + Math.random() * (job.maxReward - job.minReward));
+  const reward = Math.round(job.minReward + randomFloat() * (job.maxReward - job.minReward));
   await sql.users.upsert(userId);
   await sql.users.addCoins(userId, SERVER, reward);
 

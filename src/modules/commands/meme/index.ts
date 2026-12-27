@@ -6,6 +6,8 @@ import { fetchBuffer, renderLibMeme, resolveLibMeme } from './lib-memes.js';
 import { resolveImageSources, isUrl }           from '../../../utils/media.js';
 import { getDialogue }                          from '../../../utils/dialogue.js';
 import { buildSticker }                         from '../../../utils/sticker-engine.js';
+import { randomFloat } from '../../../utils/numbers.js';
+import { orElse } from '../../../utils/or-else.js';
 
 interface CanvafyLib {
   Instagram: new () => {
@@ -131,7 +133,7 @@ async function handler(ctx: CommandContext): Promise<void> {
       const parts = bodyRest.replace(/--\w+/g, '').split('|').map((s) => s.trim());
       const img   = new lib.Instagram();
       img.setAvatar(await fetchBuffer(u(0)));
-      img.setPostImage(await fetchBuffer(u(1) || u(0)));
+      img.setPostImage(await fetchBuffer(orElse(u(1), u(0))));
       img.setStory(hasFlag('--story'));
       img.setUser({ username: message.sender.displayName ?? 'User' });
       img.setLike({ count: Number(parts[0] ?? 0), likeText: parts[1] ?? 'Likes' });
@@ -150,8 +152,8 @@ async function handler(ctx: CommandContext): Promise<void> {
     if (lib == null) { await libMissing('canvafy'); return; }
     try {
       const img = new lib.Ship();
-      img.setAvatars(await fetchBuffer(u(0)), await fetchBuffer(u(1) || u(0)));
-      img.setCustomNumber(Math.floor(Math.random() * 101));
+      img.setAvatars(await fetchBuffer(u(0)), await fetchBuffer(orElse(u(1), u(0))));
+      img.setCustomNumber(Math.floor(randomFloat() * 101));
       await send(await img.build());
     } catch (e) { await onError('shipimg', e); }
     return;

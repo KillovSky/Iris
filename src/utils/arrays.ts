@@ -1,13 +1,12 @@
 // Utilitários de array da Íris.
 
-import { randomBytes } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 
-/** Embaralha um array usando Fisher-Yates com `crypto.randomBytes`. */
+/** Embaralha um array usando Fisher-Yates com `crypto.randomInt`. */
 export function shuffle<T>(arr: readonly T[]): T[] {
   const result = [...arr];
-  const bytes  = randomBytes(result.length);
   for (let i = result.length - 1; i > 0; i--) {
-    const j = bytes[i]! % (i + 1);
+    const j = randomInt(i + 1);
     [result[i], result[j]] = [result[j]!, result[i]!];
   }
   return result;
@@ -16,9 +15,7 @@ export function shuffle<T>(arr: readonly T[]): T[] {
 /** Retorna um elemento aleatório de um array. */
 export function randomElement<T>(arr: readonly T[]): T | undefined {
   if (arr.length === 0) return undefined;
-  const bytes = randomBytes(4);
-  const idx   = ((bytes[0]! << 24) | (bytes[1]! << 16) | (bytes[2]! << 8) | bytes[3]!) >>> 0;
-  return arr[idx % arr.length];
+  return arr[randomInt(arr.length)];
 }
 
 /** Retorna `n` elementos aleatórios únicos de um array (amostragem sem reposição). */
@@ -76,7 +73,7 @@ export function groupBy<T, K extends string | number>(
   const result = {} as Record<K, T[]>;
   for (const item of arr) {
     const key = keyFn(item);
-    (result[key] ??= []).push(item);
+    ((result as Partial<typeof result>)[key] ??= []).push(item);
   }
   return result;
 }

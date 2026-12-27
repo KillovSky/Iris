@@ -5,6 +5,7 @@
 
 import type { CommandModule, CommandContext } from '../contracts.js';
 import type { QueryParam }                    from '../../../contracts/database.js';
+import { stringify } from '../../../utils/stringify.js';
 
 const RANK_EMOJIS = [
   '🪨', '🥉', '🥈', '🥇', '💎', '💠', '🔷', '🔵',
@@ -35,9 +36,9 @@ function resolveUserName(metaJson: string, jid: string): string {
   try {
     const meta = JSON.parse(metaJson) as Record<string, unknown>;
     const name = meta['name'] as Record<string, unknown> | undefined;
-    const text = String(name?.['text'] ?? '');
+    const text = stringify(name?.['text'] ?? '');
     if (text !== "" && text !== 'default') return text;
-    const num = String(name?.['number'] ?? '');
+    const num = stringify(name?.['number'] ?? '');
     if (num !== "") return num;
   } catch { /* ignore */ }
   return jid.replace(/@.*/, '');

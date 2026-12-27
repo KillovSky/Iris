@@ -18,7 +18,7 @@
 Antes de começar, verifique se você tem instalado:
 
 ```bash
-node -v   # deve exibir v22.5.0 ou superior
+node -v   # deve exibir v22.12.0 ou superior
 npm -v    # deve exibir v10.0.0 ou superior
 git --version
 ```

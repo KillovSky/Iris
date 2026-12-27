@@ -19,6 +19,7 @@ import {
   isGuildType, GUILD_TYPE_LABELS, GUILD_STEAL_BONUS_PCT, GUILD_BET_MULTIPLIER,
   type GuildType,
 } from '../../../utils/modules/guilds.js';
+import { orElse } from '../../../utils/or-else.js';
 
 const NAME_MAX = 24;
 const NAME_RE  = /^[\p{L}0-9 _-]{3,24}$/u;
@@ -51,7 +52,7 @@ async function handler(ctx: CommandContext): Promise<void> {
   // Criar
   if (sub === 'criar' || sub === 'create') {
     const existing = await getUserGuild(selfId, db);
-    if (existing) {
+    if (existing != null) {
       await session.reply(message, i18n.t('command.guild.already_in', { name: existing.name }));
       return;
     }
@@ -65,7 +66,7 @@ async function handler(ctx: CommandContext): Promise<void> {
       await session.reply(message, i18n.t('command.guild.invalid_name', { max: String(NAME_MAX) }));
       return;
     }
-    if (await findGuildByName(name, db)) {
+    if (await findGuildByName(name, db) != null) {
       await session.reply(message, i18n.t('command.guild.name_taken', { name }));
       return;
     }
@@ -76,7 +77,7 @@ async function handler(ctx: CommandContext): Promise<void> {
       [name, type, selfId, now],
     );
     const created = await findGuildByName(name, db);
-    if (created) {
+    if (created != null) {
       await db.execute(
         `INSERT OR REPLACE INTO guild_members (guild_id, user_id, joined_at) VALUES (?, ?, ?)`,
         [created.id, selfId, now],
@@ -92,12 +93,12 @@ async function handler(ctx: CommandContext): Promise<void> {
   // Entrar
   if (sub === 'entrar' || sub === 'join') {
     const name = args.slice(1).join(' ').trim();
-    if (!name) {
+    if (name === '') {
       await session.reply(message, i18n.t('command.guild.usage_join'));
       return;
     }
     const guild = await findGuildByName(name, db);
-    if (!guild) {
+    if (guild == null) {
       await session.reply(message, i18n.t('command.guild.not_found', { name }));
       return;
     }
@@ -121,7 +122,7 @@ async function handler(ctx: CommandContext): Promise<void> {
   // Sair
   if (sub === 'sair' || sub === 'leave') {
     const existing = await getUserGuild(selfId, db);
-    if (!existing) {
+    if (existing == null) {
       await session.reply(message, i18n.t('command.guild.not_in_any'));
       return;
     }
@@ -133,9 +134,9 @@ async function handler(ctx: CommandContext): Promise<void> {
   // Membros
   if (sub === 'membros' || sub === 'members') {
     const name  = args.slice(1).join(' ').trim();
-    const guild = name ? await findGuildByName(name, db) : await getUserGuild(selfId, db);
-    if (!guild) {
-      await session.reply(message, name
+    const guild = name !== '' ? await findGuildByName(name, db) : await getUserGuild(selfId, db);
+    if (guild == null) {
+      await session.reply(message, name !== ''
         ? i18n.t('command.guild.not_found', { name })
         : i18n.t('command.guild.not_in_any'));
       return;
@@ -149,7 +150,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     await session.sendText(chatId,
       i18n.t('command.guild.members', {
         name: guild.name, type: GUILD_TYPE_LABELS[guild.type],
-        list: list.join('\n') || i18n.t('command.guild.no_members'),
+        list: orElse(list.join('\n'), i18n.t('command.guild.no_members')),
       }),
       { mentions: rows.map((r) => r.user_id), quotedMessage: message },
     );
@@ -180,7 +181,7 @@ async function handler(ctx: CommandContext): Promise<void> {
   const guild  = await getUserGuild(target, db);
   const name   = tInfo.isSelf ? i18n.t('command.guild.you') : `@${shortJid(target)}`;
 
-  if (!guild) {
+  if (guild == null) {
     await session.reply(message, tInfo.isSelf
       ? i18n.t('command.guild.not_in_any')
       : i18n.t('command.guild.target_not_in_any', { target: `@${shortJid(target)}` }));

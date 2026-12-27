@@ -1,5 +1,6 @@
 // Loteria coletiva (`!shop bilhete`).
 
+import { randomInt } from 'node:crypto';
 import type { IDatabase, QueryParam } from '../../contracts/database.js';
 
 export const LOTTERY_TICKET_PRICE   = 200;
@@ -32,7 +33,7 @@ export async function initLotteryTable(db: IDatabase): Promise<void> {
 function rowToPool(row: LotteryRow | undefined, chatId: string): LotteryPool {
   if (row == null) return { chat_id: chatId, pot: 0, tickets: [], last_draw_at: 0 };
   let tickets: string[] = [];
-  try { tickets = JSON.parse(row.tickets_json); } catch { tickets = []; }
+  try { tickets = JSON.parse(row.tickets_json) as typeof tickets; } catch { tickets = []; }
   return { chat_id: chatId, pot: row.pot, tickets, last_draw_at: row.last_draw_at };
 }
 
@@ -49,8 +50,8 @@ async function savePool(pool: LotteryPool, db: IDatabase): Promise<void> {
   await db.execute(
     `INSERT INTO lottery_pool (chat_id, pot, tickets_json, last_draw_at) VALUES (?, ?, ?, ?)
      ON CONFLICT(chat_id) DO UPDATE SET pot = ?, tickets_json = ?, last_draw_at = ?`,
-    [pool.chat_id as QueryParam, pool.pot as QueryParam, JSON.stringify(pool.tickets) as QueryParam, pool.last_draw_at as QueryParam,
-     pool.pot as QueryParam, JSON.stringify(pool.tickets) as QueryParam, pool.last_draw_at as QueryParam],
+    [pool.chat_id, pool.pot, JSON.stringify(pool.tickets), pool.last_draw_at,
+     pool.pot, JSON.stringify(pool.tickets), pool.last_draw_at],
   );
 }
 
@@ -92,7 +93,7 @@ export async function drawWinner(chatId: string, db: IDatabase): Promise<{ winne
   const pool = await getPool(chatId, db);
   if (pool.tickets.length === 0) return null;
 
-  const winner = pool.tickets[Math.floor(Math.random() * pool.tickets.length)]!;
+  const winner = pool.tickets[randomInt(pool.tickets.length)]!;
   const amount = pool.pot;
 
   await savePool({ chat_id: chatId, pot: 0, tickets: [], last_draw_at: Math.floor(Date.now() / 1_000) }, db);

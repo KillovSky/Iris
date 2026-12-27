@@ -42,7 +42,7 @@ function safeParse(expr: string): number {
   for (const [name, fn] of Object.entries(fns)) {
     const re = new RegExp(`${name}\\(([^()]+)\\)`, 'g');
     while (re.test(e)) {
-      e = e.replace(re, (_, inner) => String(fn(safeParse(inner))));
+      e = e.replace(re, (_, inner: string) => String(fn(safeParse(inner))));
       re.lastIndex = 0;
     }
   }
@@ -52,7 +52,7 @@ function safeParse(expr: string): number {
   if (!/^[0-9+\-*/().e]+$/i.test(e)) throw new Error('Expressão inválida');
 
   // eslint-disable-next-line no-new-func, @typescript-eslint/no-implied-eval
-  const result = Function('"use strict"; return (' + e + ')')() as number;
+  const result = (Function('"use strict"; return (' + e + ')') as () => number)();
   if (typeof result !== 'number' || !isFinite(result)) throw new Error('Resultado indefinido');
   return result;
 }

@@ -33,7 +33,7 @@ function findCaption(raw: unknown): string {
   if (!Boolean(raw) || typeof raw !== 'object') return '';
   const obj = raw as Record<string, unknown>;
   for (const key of ['caption', 'text', 'description', 'fileName']) {
-    if (typeof obj[key] === 'string' && (obj[key]).trim()) {
+    if (typeof obj[key] === 'string' && (obj[key]).trim() !== '') {
       return (obj[key]).trim();
     }
   }

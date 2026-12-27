@@ -21,6 +21,9 @@ import type { QueryParam }                    from '../../../contracts/database.
 import { ACTIVE_GAME_HANDLERS }               from '../../../plugins/game-listener/index.js';
 import { formatMention }                      from '../../../utils/jid.js';
 import { resolveTarget }                      from '../../../utils/target.js';
+import { randomFloat } from '../../../utils/numbers.js';
+import { orElse } from '../../../utils/or-else.js';
+import { background } from '../../../utils/background.js';
 
 const WORD_BANK: Record<string, string[]> = {
   tecnologia: [
@@ -159,14 +162,14 @@ async function getUserStats(uid: string, groupId: string, ctx: CommandContext): 
 
 function pickWord(type?: string): string {
   const pool = type != null && WORD_BANK[type] != null ? WORD_BANK[type] : ALL_WORDS;
-  return pool[Math.floor(Math.random() * pool.length)]!;
+  return pool[Math.floor(randomFloat() * pool.length)]!;
 }
 
 function shuffleWord(word: string): string {
-  const c = [...word]; let r = word, t = 0;
+  const c = Array.from(word); let r = word, t = 0;
   while (r === word && t++ < 20) {
     for (let i = c.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(randomFloat() * (i + 1));
       [c[i], c[j]] = [c[j]!, c[i]!];
     }
     r = c.join('');
@@ -175,7 +178,7 @@ function shuffleWord(word: string): string {
 }
 
 function makeForca(word: string, guessed: Set<string>): string {
-  return [...word].map((l) => (guessed.has(l) ? l : '_')).join(' ');
+  return Array.from(word).map((l) => (guessed.has(l) ? l : '_')).join(' ');
 }
 
 function makeGuessHint(word: string): string {
@@ -188,7 +191,7 @@ function buildDisplay(word: string, mode: GameMode, guessed: Set<string>): strin
     case 'mix':     return shuffleWord(word);
     case 'forca':   return makeForca(word, guessed);
     case 'guess':   return makeGuessHint(word);
-    case 'inverse': return [...word].reverse().join('');
+    case 'inverse': return Array.from(word).reverse().join('');
   }
 }
 
@@ -211,7 +214,7 @@ function applyHint(game: GameState): string {
   if (game.mode === 'forca') {
     const unrevealedVowels = [...new Set(game.original)]
       .filter((c) => 'aeiou'.includes(c) && !game.guessedLetters.has(c));
-    const pick = unrevealedVowels[Math.floor(Math.random() * unrevealedVowels.length)];
+    const pick = unrevealedVowels[Math.floor(randomFloat() * unrevealedVowels.length)];
     if (pick != null) {
       game.guessedLetters.add(pick);
       game.revealed = makeForca(game.original, game.guessedLetters);
@@ -329,7 +332,7 @@ async function handleRawAnswer(
           face: hangparts[lives] ?? '😐',
           lives,
           revealed: game.revealed,
-          wrong: [...game.guessedLetters].filter((l) => !game.original.includes(l)).join(' ') || '-',
+          wrong: orElse([...game.guessedLetters].filter((l) => !game.original.includes(l)).join(' '), '-'),
         }),
       );
       if (lives === 0) {
@@ -410,7 +413,7 @@ async function startGame(ctx: CommandContext, forceMode?: GameMode): Promise<voi
   const cmdMode = forceMode
     ?? modeAlias[args.filter((a) => a !== '--force')[0]?.toLowerCase() ?? '']
     ?? 'mix';
-  const typeArg = args.find((a) => WORD_BANK[a]);
+  const typeArg = args.find((a) => WORD_BANK[a] != null);
 
   const word    = pickWord(typeArg);
   const guessed = new Set<string>();
@@ -443,14 +446,14 @@ async function startGame(ctx: CommandContext, forceMode?: GameMode): Promise<voi
   }));
 
   // Auto-expirar
-  setTimeout(async () => {
+  setTimeout(() => { background((async () => {
     const cur = GAMES.get(chatId);
     if (cur?.startedAt === state.startedAt) {
       GAMES.delete(chatId);
       ACTIVE_GAME_HANDLERS.delete(chatId);
       await session.sendText(chatId, i18n.t('command.mix.timeout', { answer: word })).catch(() => null);
     }
-  }, GAME_TTL);
+  })()); }, GAME_TTL);
 
   logger.debug('Mix: jogo iniciado.', { chatId, mode: cmdMode, word });
 }

@@ -8,6 +8,7 @@
 //   !bingo bingo           → declara vitória (só funciona se realmente completou)
 import type { CommandContext } from '../contracts.js';
 import { shortJid }            from '../../../utils/jid.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 const CARD_SIZE = 9;
 const NUMBER_RANGE = 50;
@@ -26,7 +27,7 @@ function generateCard(): number[] {
   const pool = Array.from({ length: NUMBER_RANGE }, (_, i) => i + 1);
   const card: number[] = [];
   for (let i = 0; i < CARD_SIZE; i++) {
-    const idx = Math.floor(Math.random() * pool.length);
+    const idx = Math.floor(randomFloat() * pool.length);
     card.push(pool.splice(idx, 1)[0]!);
   }
   return card.sort((a, b) => a - b);
@@ -107,7 +108,7 @@ async function handler(ctx: CommandContext): Promise<void> {
       await session.reply(message, i18n.t('command.bingo.deck_exhausted'));
       return;
     }
-    const drawn = remaining[Math.floor(Math.random() * remaining.length)]!;
+    const drawn = remaining[Math.floor(randomFloat() * remaining.length)]!;
     game.drawn.push(drawn);
 
     await session.reply(message, i18n.t('command.bingo.drawn', { number: String(drawn), count: String(game.drawn.length) }));

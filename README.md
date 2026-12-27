@@ -28,7 +28,13 @@ conduzir-te a um ciclo inatingível?" -->
   <a href="https://linktr.ee/killovsky">Banner por KillovSky</a>
 </p>
 
-<h1 align="center">Projeto Íris - Core v2.0.0 <em>Coffee</em></h1>
+<h1 align="center">Projeto Íris - Core v2.1.0 <em>Coffee</em></h1>
+
+<p align="center">
+
+**Português** · [English](docs/i18n/README.en.md) · [Español](docs/i18n/README.es.md) · [हिन्दी](docs/i18n/README.hi.md) · [Bahasa Indonesia](docs/i18n/README.id.md) · [العربية](docs/i18n/README.ar.md) · [বাংলা](docs/i18n/README.bn.md) · [اردو](docs/i18n/README.ur.md) · [Русский](docs/i18n/README.ru.md) · [Deutsch](docs/i18n/README.de.md) · [Français](docs/i18n/README.fr.md) · [Italiano](docs/i18n/README.it.md) · [Türkçe](docs/i18n/README.tr.md)
+
+</p>
 
 <p align="center">
   <a href="https://github.com/KillovSky/Iris/blob/main/LICENSE"><img alt="Licença MIT" src="https://img.shields.io/github/license/KillovSky/Iris?color=blue&label=Licença&style=flat-square"></a>
@@ -89,7 +95,7 @@ está no [CHANGELOG](CHANGELOG.md) e a documentação completa fica na
 
 ## Requisitos
 
-- Node.js 22.5 ou superior
+- Node.js 22.12 ou superior
 - npm 10 ou superior
 - Python 3.10 ou superior (opcional, só para os scripts de idioma)
 

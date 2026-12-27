@@ -1,6 +1,23 @@
-## Íris Core 2.0.0 Coffee
+## Íris 2.1.0 Coffee
 
 **[[Página Inicial|Home]]**
+
+---
+
+### Outros idiomas
+
+- [[English|Guide-en]]
+- [[Español|Guide-es]]
+- [[हिन्दी|Guide-hi]]
+- [[Bahasa Indonesia|Guide-id]]
+- [[العربية|Guide-ar]]
+- [[বাংলা|Guide-bn]]
+- [[اردو|Guide-ur]]
+- [[Русский|Guide-ru]]
+- [[Deutsch|Guide-de]]
+- [[Français|Guide-fr]]
+- [[Italiano|Guide-it]]
+- [[Türkçe|Guide-tr]]
 
 ---
 

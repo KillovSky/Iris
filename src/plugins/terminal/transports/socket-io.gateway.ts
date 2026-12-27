@@ -9,6 +9,7 @@ import type { SessionGrantService }    from '../security/session-grant.service.j
 import type { AuthService }            from '../security/auth.service.js';
 import type { AuditService }           from '../observability/audit.service.js';
 import { MediaStore }                  from './media-store.js';
+import { background } from '../../../utils/background.js';
 
 /** Mensagem WhatsApp estruturada para o dashboard em tempo real. */
 export interface WhatsappMessage {
@@ -118,13 +119,13 @@ export class SocketIoGateway {
       const verifyIp = session?.boundIp === 'unbound' ? 'unbound' : ip;
 
       if (session == null || !this.#auth.verifySession(session, verifyIp)) {
-        void this.#audit.record('socket.connect', false, { ip, detail: 'invalid session or ip mismatch' });
+        background(this.#audit.record('socket.connect', false, { ip, detail: 'invalid session or ip mismatch' }));
         socket.emit('error', { ok: false, error: 'Unauthorized' });
         socket.disconnect(true);
         return;
       }
 
-      void this.#audit.record('socket.connect', true, { subject: session.subject, ip });
+      background(this.#audit.record('socket.connect', true, { subject: session.subject, ip }));
 
       // Enviar histórico ao reconectar para não perder contexto
       socket.emit('history', this.getRecentLogs());
@@ -195,7 +196,7 @@ export class SocketIoGateway {
       });
 
       socket.on('disconnect', () => {
-        void this.#audit.record('socket.disconnect', true, { subject: session.subject });
+        background(this.#audit.record('socket.disconnect', true, { subject: session.subject }));
       });
     });
   }

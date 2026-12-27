@@ -8,6 +8,7 @@
 //   !jokenpo pedra → joga pedra
 import type { CommandModule, CommandContext } from '../contracts.js';
 import { getAllDialogues, pickRandom }         from '../../../utils/dialogue.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 type Move = 'pedra' | 'papel' | 'tesoura';
 const MOVES: Move[] = ['pedra', 'papel', 'tesoura'];
@@ -28,7 +29,7 @@ function beats(a: Move, b: Move): boolean {
          (a === 'tesoura' && b === 'papel');
 }
 
-function pick<T>(arr: T[]): T { return arr[Math.floor(Math.random() * arr.length)]!; }
+function pick<T>(arr: T[]): T { return arr[Math.floor(randomFloat() * arr.length)]!; }
 
 async function handler(ctx: CommandContext): Promise<void> {
   const { message, session, sql, i18n } = ctx;
@@ -57,7 +58,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     result = 'draw';
   } else if (beats(playerMove, botMove)) {
     result = 'win';
-    coinsDelta = +5;
+    coinsDelta = 5;
     suffix = ' *+5 coins* 💰';
   } else {
     result = 'lose';

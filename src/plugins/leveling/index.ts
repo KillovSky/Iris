@@ -14,6 +14,7 @@ import type { ICepPlugin }     from '../cep/index.js';
 import type { Subscription, IEventStream } from '../../cep/contracts.js';
 import { MessageGuard } from '../message-guard/index.js';
 import type { ISession }       from '../session/contracts.js';
+import { background } from '../../utils/background.js';
 
 export interface LevelUpEvent extends BaseEvent {
   readonly type:      'leveling:level-up';
@@ -44,7 +45,7 @@ export function xpForLevel(level: number, xpPerLevel: number): number {
 export function levelForXpFull(totalXp: number, base: number, multiplier: number): number {
   let level = 1;
   let accumulated = 0;
-  while (true) {
+  for (;;) {
     const req = xpRequired(level, base, multiplier);
     if (accumulated + req > totalXp) break;
     accumulated += req;
@@ -57,7 +58,7 @@ export function levelForXp(totalXp: number, xpPerLevel: number): number {
   if (totalXp <= 0) return 0;
   let level = 0;
   let accumulated = 0;
-  while (true) {
+  for (;;) {
     const nextLevel = level + 1;
     const req = xpForLevel(nextLevel, xpPerLevel);
     if (accumulated + req > totalXp) break;
@@ -245,13 +246,13 @@ export class LevelingPlugin extends BasePlugin {
     });
 
     const sub = batchWindow.onWindow(
-      (result) => void this.#processBatch(result.events, ctx),
+      (result) => { background(this.#processBatch(result.events, ctx)); },
     );
     this.#cepSubs.push(sub);
 
     // Inscreve no stream de mensagens e enfileira XP grants
     const msgSub = engine.getStream<MessageReceivedEvent>(SYSTEM_STREAMS.MESSAGES).subscribe(
-      (event) => void this.#enqueue(event, xpStream, ctx),
+      (event) => { background(this.#enqueue(event, xpStream, ctx)); },
     );
     this.#cepSubs.push(msgSub);
 
@@ -278,7 +279,7 @@ export class LevelingPlugin extends BasePlugin {
   async #enqueue(
     event:     MessageReceivedEvent,
     xpStream:  IEventStream<XpGrant>,
-    ctx:       PluginContext,
+    _ctx:      PluginContext,
   ): Promise<void> {
     if (this.#sql == null || this.#cooldown == null) return;
 
@@ -303,7 +304,6 @@ export class LevelingPlugin extends BasePlugin {
     const xp = this.#events != null ? this.#events.applyMultiplier('xp', baseXp) : baseXp;
 
     await xpStream.emit({ userId, chatId, xp, isGroup });
-    void ctx;
   }
 
   // Flush de lote (bulk write)

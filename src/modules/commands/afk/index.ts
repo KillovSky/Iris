@@ -9,6 +9,7 @@
 import type { CommandModule, CommandContext } from '../contracts.js';
 import type { QueryParam }                    from '../../../contracts/database.js';
 import { formatMention }                      from '../../../utils/jid.js';
+import { orElse } from '../../../utils/or-else.js';
 
 interface AfkEntry {
   readonly uid:      string;
@@ -100,7 +101,7 @@ async function activateAfk(ctx: CommandContext): Promise<void> {
   const reasonArgs  = quickReason != null ? args.slice(1) : args.slice(1);
   const reason = quickReason != null
     ? ([quickReason, ...reasonArgs].join(' ').trim())
-    : (args.slice(1).join(' ').trim() || i18n.t('command.afk.default_reason'));
+    : (orElse(args.slice(1).join(' ').trim(), i18n.t('command.afk.default_reason')));
 
   await setAfk(userId, chatId, reason, ctx);
   await session.reply(message, i18n.t('command.afk.activated', { reason }));

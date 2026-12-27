@@ -13,15 +13,22 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # Os testes não usam o binário do yt-dlp, e baixá-lo na instalação esbarra no limite da API do GitHub.
+  YOUTUBE_DL_SKIP_DOWNLOAD: '1'
+
 jobs:
   typecheck:
     name: TypeScript - Verificação de Tipos
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -35,13 +42,14 @@ jobs:
   lint:
     name: ESLint - Análise Estática
     runs-on: ubuntu-latest
-    # Informativo: ainda há pendências das regras strictTypeChecked a corrigir.
-    continue-on-error: true
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -55,15 +63,18 @@ jobs:
   test:
     name: Testes - Node.js ${{ matrix.node }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        node: ['22', '24']  # node:sqlite exige Node >= 22.5
+        node: ['22', '24']  # exige Node >= 22.12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Configurar Node.js ${{ matrix.node }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: 'npm'
@@ -77,11 +88,14 @@ jobs:
   i18n:
     name: Idiomas - Scripts e catálogos
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Configurar Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -96,12 +110,15 @@ jobs:
   build:
     name: Build - Compilação TypeScript
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: [typecheck, test, i18n]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -119,3 +136,20 @@ jobs:
         run: |
           test -f dist/index.js || (echo "dist/index.js não encontrado" && exit 1)
           echo "Build concluído com sucesso."
+
+  docker:
+    name: Docker - Construção da imagem
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Construir imagem
+        run: docker build -t iris:ci .
+
+      - name: Conferir binários nativos
+        run: |
+          docker run --rm iris:ci node -e "require('better-sqlite3'); require('canvas')"
+          docker run --rm iris:ci node_modules/youtube-dl-exec/bin/yt-dlp --version

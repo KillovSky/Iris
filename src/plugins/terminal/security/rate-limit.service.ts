@@ -104,7 +104,7 @@ export class RateLimitService {
   }
 
   /** Desbloqueia um IP específico ou todos os IPs. */
-  unblock(key: 'all' | string): void {
+  unblock(key: string): void {
     if (key === 'all') {
       this.#entries.clear();
     } else {

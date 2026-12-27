@@ -15,6 +15,8 @@ import { EFFECTS, resolveEffect }             from '../../../utils/image-effects
 import { parseColor }                         from '../../../utils/image-text.js';
 import { resolveMediaBuffer }                 from '../../../utils/media-buffer.js';
 import { buildSticker, detectKind, firstFrame } from '../../../utils/sticker-engine.js';
+import { randomFloat } from '../../../utils/numbers.js';
+import { orElse } from '../../../utils/or-else.js';
 
 const ALIASES: Readonly<Record<string, string>> = {
   '-sticker': '-s', '-fig': '-s', '-color': '-cor', '-side': '-lado', '-nivel': '-n', '-nível': '-n', '-level': '-n',
@@ -37,14 +39,14 @@ async function handler(ctx: CommandContext): Promise<void> {
 
   const names = Object.keys(EFFECTS);
   const name  = requested === '' || requested === 'aleatorio' || requested === 'random'
-    ? names[Math.floor(Math.random() * names.length)]
+    ? names[Math.floor(randomFloat() * names.length)]
     : resolveEffect(requested);
   if (name == null) { await reply('unknown', { name: requested }); return; }
 
   const media = await resolveMediaBuffer(ctx, 'any', true);
   if (media == null || media.kind === 'audio') { await reply('no_media'); return; }
 
-  const intensity = Math.min(10, Math.max(1, Math.round(Number(values.get('-n')) || 5)));
+  const intensity = Math.min(10, Math.max(1, Math.round(orElse(Number(values.get('-n')), 5))));
   const color = values.has('-cor') ? parseColor(values.get('-cor'), '') : '';
 
   await session.reactWork(message, '⏳');

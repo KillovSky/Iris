@@ -232,17 +232,15 @@ async function endPoll(ctx: CommandContext, poll: Poll, winner?: PollOption): Pr
   const { session, groups, i18n } = ctx;
   const chatId = poll.chatId;
 
-  if (winner == null) {
-    winner = poll.options.reduce((a, b) => a.votes >= b.votes ? a : b, poll.options[0] ?? { label: 'N/A', votes: 0 });
-  }
+  winner ??= poll.options.reduce((a, b) => a.votes >= b.votes ? a : b, poll.options[0] ?? { label: 'N/A', votes: 0 });
 
   POLLS.delete(chatId);
   if (poll.timer != null) clearTimeout(poll.timer);
-  await saveHistory(poll, winner.label ?? null, ctx);
+  await saveHistory(poll, winner.label, ctx);
 
   const board = buildBoard(poll);
   await session.sendWithMentions(chatId,
-    i18n.t('command.poll.ended', { board: board.text, winner: winner?.label }),
+    i18n.t('command.poll.ended', { board: board.text, winner: winner.label }),
     board.mentions,
   ).catch(() => void 0);
 

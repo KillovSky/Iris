@@ -12,6 +12,7 @@ import { escapeXml, parseColor }              from '../../../utils/image-text.js
 import { resolveMediaBuffer }                 from '../../../utils/media-buffer.js';
 import { HARMONIES, dominantColors, harmony, hexToRgb, type Harmony, type PaletteColor } from '../../../utils/palette.js';
 import { detectKind, firstFrame }             from '../../../utils/sticker-engine.js';
+import { orElse } from '../../../utils/or-else.js';
 
 const HARMONY_ALIASES: Readonly<Record<string, Harmony>> = {
   complementar: 'complementar', complementary: 'complementar', analoga: 'analoga', análoga: 'analoga', analogous: 'analoga',
@@ -63,7 +64,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     } else {
       const media = await resolveMediaBuffer(ctx, 'any', true);
       if (media == null || media.kind === 'audio') { await reply('no_input'); return; }
-      const k = Math.min(10, Math.max(3, Math.round(Number(values.get('-n')) || 6)));
+      const k = Math.min(10, Math.max(3, Math.round(orElse(Number(values.get('-n')), 6))));
       const source = detectKind(media.buffer) === 'video' ? await firstFrame(media.buffer) : media.buffer;
       const { data, info } = await sharp(source, { failOn: 'none' }).rotate().resize(96, 96, { fit: 'inside' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
       colors = dominantColors(data, info.channels, k);

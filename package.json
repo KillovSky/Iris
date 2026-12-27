@@ -1,6 +1,6 @@
 {
   "name": "iris",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Íris - bot de WhatsApp em TypeScript com sistema de plugins, terminal web e comandos de economia, jogos e utilidades.",
   "keywords": [
     "whatsapp",
@@ -38,7 +38,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.5.0",
+    "node": ">=22.12.0",
     "npm": ">=10.0.0"
   },
   "exports": {
@@ -86,7 +86,8 @@
     "locales",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "scripts/patch-canvacord.mjs"
   ],
   "scripts": {
     "start": "node --import tsx/esm src/iris.ts",
@@ -110,7 +111,8 @@
     "cli": "bash scripts/Toolbox.sh",
     "doctor": "node --import tsx/esm scripts/diagnostics/registry-doctor.ts",
     "migrate:legacy-sql": "node --import tsx/esm scripts/migrate-legacy-sql.ts",
-    "prepublishOnly": "npm run typecheck && npm run build:all"
+    "prepublishOnly": "npm run typecheck && npm run build:all",
+    "postinstall": "node scripts/patch-canvacord.mjs"
   },
   "dependencies": {
     "@ffmpeg-installer/ffmpeg": "^1.1.0",
@@ -136,8 +138,7 @@
     "sharp": "^0.35.6",
     "socket.io": "^4.8.4",
     "ws": "^8.23.1",
-    "youtube-dl-exec": "^3.1.20",
-    "yt-search": "^2.13.1"
+    "youtube-dl-exec": "^3.1.20"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
@@ -146,7 +147,6 @@
     "@types/blessed": "^0.1.27",
     "@types/node": "^22.20.7",
     "@types/ws": "^8.18.2",
-    "@types/yt-search": "^2.10.3",
     "eslint": "^10.16.0",
     "eslint-plugin-prettier": "^5.5.7",
     "globals": "^17.15.0",
@@ -167,5 +167,14 @@
   "cpu": [
     "x64",
     "arm64"
-  ]
+  ],
+  "overrides": {
+    "canvacord": {
+      "file-type": "^21.3.4",
+      "satori": {
+        ".": "^0.33.5",
+        "fflate": "^0.7.5"
+      }
+    }
+  }
 }

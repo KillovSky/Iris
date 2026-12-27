@@ -82,8 +82,8 @@ function runFfmpeg(args: readonly string[]): Promise<string> {
     const bin = ffmpegPath();
     if (bin == null) { reject(new Error('ffmpeg indisponível')); return; }
     execFile(bin, ['-hide_banner', '-nostdin', ...args], { timeout: FFMPEG_TIMEOUT_MS, maxBuffer: 16 * 1024 * 1024 }, (err, _stdout, stderr) => {
-      if (err != null) reject(new Error(`ffmpeg: ${String(stderr).trim().split('\n').slice(-2).join(' ')}`));
-      else resolve(String(stderr));
+      if (err != null) reject(new Error(`ffmpeg: ${stderr.trim().split('\n').slice(-2).join(' ')}`));
+      else resolve(stderr);
     });
   });
 }
@@ -402,7 +402,7 @@ export async function stickerToMedia(webp: Buffer): Promise<{ buffer: Buffer; mi
   // O ffmpeg empacotado não decodifica WebP animado; o sharp lê os quadros.
   const meta = await sharp(webp, { animated: true }).metadata();
   const frames = meta.pages ?? 1;
-  const pageHeight = meta.pageHeight ?? meta.height ?? SIZE;
+  const pageHeight = meta.pageHeight ?? (meta as Partial<typeof meta>).height ?? SIZE;
   const delays = meta.delay ?? [];
   const dir = await mkdtemp(join(tmpdir(), 'iris-unsticker-'));
   try {
@@ -434,7 +434,7 @@ export async function videoSize(video: Buffer): Promise<{ width: number; height:
     const log = await new Promise<string>((resolve) => {
       const bin = ffmpegPath();
       if (bin == null) { resolve(''); return; }
-      execFile(bin, ['-hide_banner', '-nostdin', '-i', source], { timeout: 20_000 }, (_err, _out, stderr) => { resolve(String(stderr)); });
+      execFile(bin, ['-hide_banner', '-nostdin', '-i', source], { timeout: 20_000 }, (_err, _out, stderr) => { resolve(stderr); });
     });
     const match = /Video:.*?, (\d{2,5})x(\d{2,5})/.exec(log);
     return match != null ? { width: Number(match[1]), height: Number(match[2]) } : null;

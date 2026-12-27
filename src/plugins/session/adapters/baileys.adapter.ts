@@ -20,6 +20,8 @@ import type { SoundStickerModule, SoundStickerParams, SoundStickerSocket } from 
 import { TtlCache } from './ttl-cache.js';
 import type { ILogger } from '../../../contracts/logger.js';
 import { formatError } from '../../../utils/error-format.js';
+import { background } from '../../../utils/background.js';
+import { orElse } from '../../../utils/or-else.js';
 
 /** Shape mínimo do módulo Baileys usado por este adapter (carregado por `import()` dinâmico). */
 interface BaileysModuleShape {
@@ -328,12 +330,14 @@ export class BaileysAdapter implements ISessionAdapter {
       throw new Error('Baileys não encontrado. Instale: npm install baileys');
     }
 
+    // Funções de módulo do Baileys: não usam `this`.
+    // eslint-disable-next-line @typescript-eslint/unbound-method
     const { makeWASocket, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = B;
     const version = await this.#lookupWaVersion(fetchLatestBaileysVersion);
 
     const { state: rawAuthState, saveCreds, mode: authMode } = await createAuthState({
       ...(opts.authDbPath !== undefined ? { dbPath:        opts.authDbPath } : {}),
-      ...(opts.sessionDir !== undefined ? { sessionDir:    opts.sessionDir } : {}),
+      ...((opts.sessionDir as string | undefined) !== undefined ? { sessionDir:    opts.sessionDir } : {}),
       ...(opts.authMode   !== undefined ? { preferredMode: opts.authMode   } : {}),
       sessionId: opts.sessionId ?? 'default',
     });
@@ -371,7 +375,7 @@ export class BaileysAdapter implements ISessionAdapter {
 
     // Events
 
-    this.#sock().ev.on('creds.update', saveCreds);
+    this.#sock().ev.on('creds.update', () => { background(Promise.resolve(saveCreds())); });
 
     // Pareamento por código: o Baileys só aceita `requestPairingCode` depois do
     // handshake, que ele sinaliza emitindo o primeiro `qr`. Se o pedido
@@ -382,7 +386,7 @@ export class BaileysAdapter implements ISessionAdapter {
     let pairingRequested = false;
 
     this.#sock().ev.on('connection.update', (update: WAConnectionUpdate) => {
-      void (async () => {
+      background((async () => {
       const { connection, lastDisconnect, qr } = update;
 
       if (qr != null) {
@@ -409,8 +413,8 @@ export class BaileysAdapter implements ISessionAdapter {
         this.#state = 'connected';
         const me = this.#sock().user as { id?: string; lid?: string; name?: string } | undefined;
         // LID tem prioridade sobre PN, como no senderId.
-        this.#botId   = normalizeJid(me?.lid ?? me?.id ?? null) || null;
-        this.#botName = (me?.name ?? '').trim() || null;
+        this.#botId   = orElse(normalizeJid(me?.lid ?? me?.id ?? null), null);
+        this.#botName = orElse((me?.name ?? '').trim(), null);
         opts.onConnected(this.#botId ?? '', me?.name ?? '');
       }
 
@@ -439,7 +443,7 @@ export class BaileysAdapter implements ISessionAdapter {
           }
         }
       }
-      })();
+      })());
     });
 
     // Aceita 'notify' (novas) e 'append' (histórico recente pós-reconexão).
@@ -451,7 +455,7 @@ export class BaileysAdapter implements ISessionAdapter {
           if (w.key?.id != null && w.message != null) this.#messageStore.set(messageStoreKey(w.key), w.message);
         }
         if (type !== 'notify' && type !== 'append') return;
-        void this.#processMessages(messages, opts);
+        background(this.#processMessages(messages, opts));
       },
     );
 
@@ -465,7 +469,7 @@ export class BaileysAdapter implements ISessionAdapter {
       },
     );
 
-    this.#sock().ev.on('groups.update', async (events: unknown[]) => {
+    this.#sock().ev.on('groups.update', (events: unknown[]) => { background((async () => {
       for (const ev of events) {
         const e  = ev as Record<string, unknown>;
         const id = e['id'] as string | undefined;
@@ -485,7 +489,7 @@ export class BaileysAdapter implements ISessionAdapter {
           }
         }
       }
-    });
+    })()); });
 
     // Ligações: apenas normaliza e emite o evento.
     if (opts.onCall != null) {
@@ -519,7 +523,7 @@ export class BaileysAdapter implements ISessionAdapter {
       ...(opts?.backgroundColor != null ? { backgroundColor: opts.backgroundColor } : {}),
       ...(opts?.font !== undefined  ? { font: opts.font } : {}),
     }, opts?.quotedMessage != null ? { quoted: opts.quotedMessage.raw as WAMessage } : undefined);
-    return (result?.key?.id as string | undefined) ?? '';
+    return ((result as { key?: { id?: string } } | undefined)?.key?.id) ?? '';
   }
 
   async sendSoundSticker(chatId: string, params: SoundStickerInput, quoted?: IncomingMessage): Promise<string> {
@@ -584,7 +588,7 @@ export class BaileysAdapter implements ISessionAdapter {
       chatId, content as WAAnyRegularMessageContent,
       opts?.quotedMessage != null ? { quoted: opts.quotedMessage.raw as WAMessage } : undefined,
     );
-    return (result?.key?.id as string | undefined) ?? '';
+    return ((result as { key?: { id?: string } } | undefined)?.key?.id) ?? '';
   }
 
   async reply(message: IncomingMessage, text: string): Promise<string> {
@@ -618,6 +622,8 @@ export class BaileysAdapter implements ISessionAdapter {
   async pinMessage(message: IncomingMessage, durationSeconds = 86400): Promise<void> {
     await this.#sock().sendMessage(message.chat.id, {
       pin:  this.#toBaileysKey(message.key),
+      // 1 = fixar, 0 = desafixar (PinInChat.Type); o Baileys é carregado em tempo de execução.
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment
       type: durationSeconds > 0 ? 1 : 0,
       time: (durationSeconds > 0 ? durationSeconds : 86400) as 86400 | 604800 | 2592000,
     });
@@ -637,7 +643,7 @@ export class BaileysAdapter implements ISessionAdapter {
     try {
       return (await this.#sock().profilePictureUrl(
         jid, resolution === 'high' ? 'image' : undefined,
-      )) as string | undefined;
+      ));
     } catch (err) {
       // Comportamento normal e frequente: privacidade do usuário oculta a
       // foto, ou o usuário nunca definiu uma. Não é um erro de sistema, mas
@@ -749,7 +755,7 @@ export class BaileysAdapter implements ISessionAdapter {
     return result.map((r) => {
       const st = r['status'] as { status?: string | null; setAt?: Date } | undefined;
       return {
-        jid: String(r['id'] ?? ''),
+        jid: (r as Partial<typeof r>)['id'] ?? '',
         ...(st?.status != null ? { status: st.status } : {}),
         ...(st?.setAt  != null ? { setAt:  st.setAt  } : {}),
       };
@@ -808,15 +814,15 @@ export class BaileysAdapter implements ISessionAdapter {
   }
 
   async getInviteCode(chatId: string): Promise<string> {
-    return ((await this.#sock().groupInviteCode(chatId)) as string | undefined) ?? '';
+    return ((await this.#sock().groupInviteCode(chatId))) ?? '';
   }
 
   async revokeInviteCode(chatId: string): Promise<string> {
-    return ((await this.#sock().groupRevokeInvite(chatId)) as string | undefined) ?? '';
+    return ((await this.#sock().groupRevokeInvite(chatId))) ?? '';
   }
 
   async joinGroupByCode(code: string): Promise<string> {
-    return ((await this.#sock().groupAcceptInvite(code)) as string | undefined) ?? '';
+    return ((await this.#sock().groupAcceptInvite(code))) ?? '';
   }
 
   async leaveGroup(chatId: string): Promise<void> {
@@ -835,7 +841,7 @@ export class BaileysAdapter implements ISessionAdapter {
     const result = await this.#sock().groupRequestParticipantsList(chatId);
     return result.map((r) => ({
       id:      (r['jid'] ?? r['id']) as string,
-      addedBy: r['addedBy'] as string | undefined,
+      addedBy: r['addedBy'],
     }));
   }
 
@@ -844,9 +850,9 @@ export class BaileysAdapter implements ISessionAdapter {
   }
 
   async getAllGroups(): Promise<Record<string, GroupMetadata>> {
-    const raw = (await this.#sock().groupFetchAllParticipating()) as Record<string, any>;
+    const raw = (await this.#sock().groupFetchAllParticipating()) as Record<string, unknown>;
     return Object.fromEntries(
-      Object.entries(raw).map(([k, v]) => [k, this.#normalizeGroupMetadata(v)]),
+      Object.entries(raw).map(([k, v]) => [k, this.#normalizeGroupMetadata(v as Record<string, unknown>)]),
     );
   }
 
@@ -888,7 +894,7 @@ export class BaileysAdapter implements ISessionAdapter {
   }
 
   async revokeParticipantInvite(chatId: string, participantJid: string): Promise<boolean> {
-    return (await this.#sock().groupRevokeInviteV4(chatId, participantJid)) as boolean;
+    return (await this.#sock().groupRevokeInviteV4(chatId, participantJid));
   }
 
   async getGroupByInviteCode(code: string): Promise<GroupMetadata> {
@@ -897,9 +903,9 @@ export class BaileysAdapter implements ISessionAdapter {
   }
 
   async getAllCommunities(): Promise<Record<string, GroupMetadata>> {
-    const raw = (await this.#sock().communityFetchAllParticipating()) as Record<string, any>;
+    const raw = (await this.#sock().communityFetchAllParticipating()) as Record<string, unknown>;
     return Object.fromEntries(
-      Object.entries(raw).map(([k, v]) => [k, this.#normalizeGroupMetadata(v)]),
+      Object.entries(raw).map(([k, v]) => [k, this.#normalizeGroupMetadata(v as Record<string, unknown>)]),
     );
   }
 
@@ -952,7 +958,7 @@ export class BaileysAdapter implements ISessionAdapter {
       description:     (r['description'] as string | undefined) ?? undefined,
       subscriberCount: (r['subscribersCount'] ?? r['subscriberCount']) as number | undefined,
       inviteCode:      (r['inviteCode'] as string | undefined) ?? undefined,
-      verified:        (r['verification'] === 'VERIFIED') || (r['verified'] as boolean | undefined) || undefined,
+      verified:        orElse(orElse((r['verification'] === 'VERIFIED'), (r['verified'] as boolean | undefined)), undefined),
       muteState:       (r['muteState'] as string | undefined) ?? undefined,
       creationTime:    (r['creationTime'] as number | undefined) ?? undefined,
     };
@@ -990,7 +996,7 @@ export class BaileysAdapter implements ISessionAdapter {
   async acceptGroupInviteV4(inviteMessageKey: MessageKey, groupJid: string, inviteCode: string, inviteExpiration?: number): Promise<string> {
     // O 1º arg é a WAMessageKey da mensagem original de convite (permite ao
     // WhatsApp confirmar a origem do convite), não uma string solta.
-    return this.#sock().groupAcceptInviteV4(this.#toBaileysKey(inviteMessageKey) as never, {
+    return (this.#sock().groupAcceptInviteV4 as (...a: unknown[]) => Promise<string>).call(this.#sock(), this.#toBaileysKey(inviteMessageKey), {
       groupJid, inviteCode, ...(inviteExpiration != null ? { inviteExpiration } : {}),
     });
   }
@@ -1194,7 +1200,7 @@ export class BaileysAdapter implements ISessionAdapter {
       id:                 raw['id']      as string,
       subject:            raw['subject'] as string,
       description:        (raw['desc'] ?? raw['description']) as string | undefined,
-      owner:              normalizeJid((raw['owner'] ?? raw['ownerPn']) as string | undefined) || undefined,
+      owner:              orElse(normalizeJid((raw['owner'] ?? raw['ownerPn']) as string | undefined), undefined),
       notify:             raw['notify']  as string | undefined,
       addressingMode:     (raw['addressingMode'] as 'pn' | 'lid' | undefined) ?? undefined,
       creation:           (raw['creation'] as number | undefined) ?? 0,
@@ -1251,7 +1257,7 @@ export class BaileysAdapter implements ISessionAdapter {
 
       const msgId  = (key['id']       as string  | undefined) ?? '';
       const fromMe = Boolean(key['fromMe']);
-      const chatId = normalizeJid((key['remoteJid'] as string | undefined) ?? '') || '';
+      const chatId = orElse(normalizeJid((key['remoteJid'] as string | undefined) ?? ''), '');
 
       if (chatId === "" || chatId === 'status@broadcast') return null;
 
@@ -1288,7 +1294,7 @@ export class BaileysAdapter implements ISessionAdapter {
       let mediaType: IncomingMessage['mediaType'] = 'unknown';
       for (const k of msgKeys) {
         // gif especial: videoMessage com gifPlayback=true
-        if (k === 'videoMessage' && (message[k] as Record<string,unknown>)['gifPlayback']) {
+        if (k === 'videoMessage' && (message[k] as Record<string,unknown>)['gifPlayback'] === true) {
           mediaType = 'gif'; break;
         }
         const mapped = MEDIA_TYPE_MAP[k];

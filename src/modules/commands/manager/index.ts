@@ -477,8 +477,7 @@ async function handler(ctx: CommandContext): Promise<void> {
         return;
       }
 
-      const addResults = await groups.updateParticipants(chatId, toAdd, 'add').catch(() => null);
-      void addResults;
+      await groups.updateParticipants(chatId, toAdd, 'add').catch(() => null);
       await session.sendText(chatId, i18n.t('command.manager.add_ok', {
         names: toAdd.map((j) => `@${j.replace(/@.*/, '')}`).join(', '),
         total: String(toAdd.length),

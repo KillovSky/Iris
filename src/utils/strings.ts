@@ -1,6 +1,6 @@
 // Utilitários de string da Íris.
 
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
 
 /** Resultado da validação e decodificação de uma string Base64. */
 export interface Base64Result {
@@ -11,7 +11,7 @@ export interface Base64Result {
   /** Conteúdo decodificado como string UTF-8. */
   readonly string:      string | null;
   /** Conteúdo decodificado parseado como JSON, ou `null`. */
-  readonly json:        unknown | null;
+  readonly json:        unknown;
   /** MIME type extraído do prefixo data URI, ou `null`. */
   readonly mimeType:    string | null;
   /** Tamanho da string Base64 em bytes. */
@@ -79,10 +79,9 @@ const ALPHA_NUM = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012345678
 
 /** Gera uma string aleatória criptograficamente segura. */
 export function randomString(length = 16, charset: string = ALPHA_NUM): string {
-  const bytes  = randomBytes(length);
   const result = new Array<string>(length);
   for (let i = 0; i < length; i++) {
-    result[i] = charset[bytes[i]! % charset.length]!;
+    result[i] = charset[randomInt(charset.length)]!;
   }
   return result.join('');
 }
@@ -143,9 +142,8 @@ export function findPosition(text: string, pattern: string | RegExp): { line: nu
 /** Embaralha os caracteres de uma string usando Fisher-Yates. */
 export function shuffleChars(text: string): string {
   const arr    = Array.from(text);
-  const bytes  = randomBytes(arr.length);
   for (let i = arr.length - 1; i > 0; i--) {
-    const j = bytes[i]! % (i + 1);
+    const j = randomInt(i + 1);
     [arr[i], arr[j]] = [arr[j]!, arr[i]!];
   }
   return arr.join('');
