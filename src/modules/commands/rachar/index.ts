@@ -40,7 +40,7 @@ function readOptions(args: readonly string[]): Options {
     const token = (args[i] ?? '').toLowerCase();
     const next  = args[i + 1] ?? '';
     if (['-gorjeta', '-tip', '-servico', '-serviço'].includes(token)) {
-      const value = Number(next.replace('%', '').replace(',', '.'));
+      const value = Number(next.replaceAll('%', '').replace(',', '.'));
       if (Number.isFinite(value) && value >= 0) { out.tip = Math.min(MAX_TIP, value); i++; }
     } else if (['-pessoas', '-people', '-n'].includes(token)) {
       const value = parseInt(next, 10);

@@ -20,6 +20,7 @@ import {
   makeInitialState, moveToSAN, parseMove, positionKey, renderASCII, renderBoard, toFEN,
   type ChessState,
 } from '../../../utils/chess-engine.js';
+import { orElse } from '../../../utils/or-else.js';
 
 export interface ChessGame {
   readonly chatId: string;
@@ -194,7 +195,7 @@ async function handler(ctx: CommandContext): Promise<void> {
           if (i % 2 === 0) return acc + `${Math.floor(i / 2) + 1}. ${san} `;
           return acc + `${san} `;
         }, '');
-        await session.reply(message, i18n.t('command.chess.pgn_output', { pgn: pgn.trim() || i18n.t('command.chess.pgn_empty') }));
+        await session.reply(message, i18n.t('command.chess.pgn_output', { pgn: orElse(pgn.trim(), i18n.t('command.chess.pgn_empty')) }));
         break;
       }
       case '-hint': {

@@ -25,6 +25,7 @@ import type { IncomingMessage } from '../../../plugins/session/contracts.js';
 import { getDialogue }                    from '../../../utils/dialogue.js';
 import { formatTime }                     from '../../../utils/numbers.js';
 import { formatBytes }                    from '../../../utils/strings.js';
+import { orElse } from '../../../utils/or-else.js';
 
 function latencyEmoji(ms: number): string {
   if (ms < 300)  return '🟢';
@@ -285,12 +286,12 @@ function buildFullText(
     let hostName = 'N/A';
     try { hostName = hostname(); } catch { /* ignore */ }
     const nets = networkInterfaces();
-    const localIPs = Object.values(nets)
+    const localIPs = orElse(Object.values(nets)
       .flat()
       .filter((n) => n != null && !n.internal && n.family === 'IPv4')
       .map((n) => n!.address)
       .slice(0, 2)
-      .join(', ') || 'N/A';
+      .join(', '), 'N/A');
 
     lines.push(
       ``,
@@ -402,7 +403,7 @@ async function handler(ctx: CommandContext): Promise<void> {
 
   if (has('watch') && isOwner) {
     const nArg       = args.find((a) => /^\d+$/.test(a));
-    const watchTimes = Math.min(10, Math.max(1, parseInt(nArg ?? '3', 10) || 3));
+    const watchTimes = Math.min(10, Math.max(1, orElse(parseInt(nArg ?? '3', 10), 3)));
     const includeSecret = has('secret');
 
     const [groupsRow, usersRow] = await Promise.all([

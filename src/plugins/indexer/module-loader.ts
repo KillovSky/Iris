@@ -161,8 +161,8 @@ export class ModuleLoader {
   ): Promise<ModuleExport> {
     try {
       // pathToFileURL garante compatibilidade com espaços e chars especiais
-      const raw = await import(pathToFileURL(absolutePath).href);
-      const mod = this.#extractModule(raw, moduleName);
+      const raw: unknown = await import(pathToFileURL(absolutePath).href);
+      const mod = this.#extractModule(raw as Record<string, unknown>, moduleName);
 
       this.#cache.set(absolutePath, mod);
       this.#nameToPath.set(moduleName, absolutePath);

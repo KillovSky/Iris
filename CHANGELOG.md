@@ -1,4 +1,4 @@
-# Changelog - Íris Core
+# Changelog - Íris
 <!-- Ei... eu acordei lenta. Uma mulher? Mulher. Meu cabelo curto e os dedos manchados de tinta que nunca seca. Estou numa sala onde os relógios contam para trás e, às vezes, engolem um número, como se o três nunca tivesse existido. Mas percebi que o três era, na verdade, o quatro — se contado de outra forma. O espelho devolvia minhas versões com alguns frames de atraso e expressões tristes; eu piscava, ela não. Ela usava um broche que perdi aos oito anos e talvez perca de novo aos cinco, e isso parecia normal demais, como se a memória fosse apenas um empréstimo.
 
 No começo, era curiosidade clínica, quase científica. Até que Edge me entregou um mapa do inferno dobrado em oito partes e pediu que eu o decorasse em outro idioma: a língua que os cachorros, como o Coolidge, falam quando ninguém está ouvindo. Ruas com nomes que pareciam faixas ocultas de um álbum de rock tocado ao contrário para invocar algo de fora deste mundo, gravadas num disco branco com o número de série escrito à mão: 237.
@@ -21,6 +21,57 @@ Todas as mudanças notáveis do projeto são documentadas neste arquivo.
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+
+---
+
+## [2.1.0] - 2026-12-27 - *Coffee*
+
+Correções de segurança, a volta da página clássica e ajustes de instalação.
+
+**Atenção ao atualizar:** o Node.js mínimo passou de 22.5 para **22.12**.
+Rode `npm ci` depois de baixar a nova versão.
+
+### Segurança
+
+- Dependências vulneráveis atualizadas ou removidas; `npm audit` não aponta
+  nenhuma falha
+- O `yt-search` foi removido, e a busca do YouTube passou a usar o `yt-dlp`
+- Painel web: escape de valores em atributos e eventos (inclusive o emoji das
+  reações), bloqueio de redirecionamento para outros sites no login e de
+  poluição de protótipo na tela de configurações
+- Erros internos do servidor web ficam no log e não são mais enviados ao
+  navegador
+- Sorteios da loteria, da loja e das senhas geradas usam o gerador
+  criptográfico, sem viés
+- Links de redes sociais e convites de grupo são reconhecidos pelo domínio, e
+  não por qualquer trecho do texto
+- Limpeza mais rigorosa do HTML lido pelo comando de resumo
+- Arquivos temporários com nomes imprevisíveis e leituras sem condição de
+  corrida
+
+### Adicionado
+
+- **Página clássica** em `/legacy`, mantida por nostalgia e sem novas
+  atualizações
+- Página inicial do projeto no GitHub Pages
+- README e guia na Wiki em inglês, espanhol, hindi, indonésio, árabe,
+  bengali, urdu, russo, alemão, francês, italiano e turco
+- Verificação da imagem Docker no CI
+
+### Corrigido
+
+- Terminal web: os logs do sistema agora chegam em tempo real e ao histórico
+- O WebSocket `/messages` passa a respeitar a opção `trustProxy`
+- Tarefas em segundo plano que falhavam sem tratamento agora registram o erro
+- Imagem Docker sem os binários do banco de dados e do `yt-dlp`
+- Instalação no CI sujeita ao limite de requisições da API do GitHub
+- Página clássica: links antigos, ícones do manifesto, retorno ao português e
+  reinício do efeito de neve
+
+### Alterado
+
+- Lint sem erros, e o CI passa a bloquear o merge quando houver algum
+- Workflows atualizados para as versões atuais das actions
 
 ---
 
@@ -57,7 +108,7 @@ plugins mudaram. Veja "Migrando da 1.x" no fim desta entrada.
   `scripts/Toolbox.sh` (`npm run cli`), que roda no Linux, macOS, Termux e
   Git Bash
 - Idiomas do bot: `locales/` traz `pt-BR` e `en-US`. Os demais idiomas são
-  ou serão gerados por tradução automática/comunidade (veja o README)
+  gerados por tradução automática (veja o README)
 
 ### Adicionado
 
@@ -130,5 +181,6 @@ plugins mudaram. Veja "Migrando da 1.x" no fim desta entrada.
 
 ---
 
+[2.1.0]: https://github.com/KillovSky/Iris/releases/tag/v2.1.0
 [2.0.0]: https://github.com/KillovSky/Iris/releases/tag/v2.0.0
 [1.2.0]: https://github.com/KillovSky/Iris/releases/tag/v1.2.0

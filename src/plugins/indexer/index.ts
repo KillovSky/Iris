@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unnecessary-type-parameters -- API de localização de serviços: o chamador informa o tipo. */
 // Plugin Indexer Universal - gateway central de módulos e serviços da Íris.
 
 import { resolve as pathResolve }                      from 'node:path';
@@ -197,13 +198,13 @@ export class IndexerPlugin extends BasePlugin implements IUniversalIndexer {
 
   async evictAll(): Promise<void> { this.#assertReady(); await this.#loader!.evictAll(); }
   async drain(): Promise<void>    { await this.#loader?.drain(); }
-  cacheStats()                    { return this.#cache?.stats() ?? { size: 0, hits: 0, misses: 0, hitRate: 0 }; }
+  cacheStats(): { size: number; hits: number; misses: number; hitRate: number } { return this.#cache?.stats() ?? { size: 0, hits: 0, misses: 0, hitRate: 0 }; }
 
   /**
    * Retorna o módulo já em cache, ou `null`. Não carrega nem lança erro.
    * @typescript-eslint/no-unnecessary-type-parameters const cards = indexer.tryLoad<{ render(): Buffer }>('cards'); if (cards) { await session.sendMedia(chatId, cards.render()); }
    */
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
+   
   tryLoad<T = unknown>(name: string): T | null {
     const { sanitized } = sanitizeModuleName(name);
     return (this.#loadedSync.get(sanitized) ?? null) as T | null;

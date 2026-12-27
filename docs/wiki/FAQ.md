@@ -16,7 +16,7 @@
 
 ** Qual versão do Node.js devo usar?**
 
-- **Todos os sistemas:** Node.js 22.5 ou superior (LTS mais recente)
+- **Todos os sistemas:** Node.js 22.12 ou superior (LTS mais recente)
 
 ---
 

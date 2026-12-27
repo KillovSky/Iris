@@ -12,6 +12,7 @@ import http                                   from 'node:http';
 import type { CommandModule, CommandContext } from '../contracts.js';
 import { getDialogue, waitReply }             from '../../../utils/dialogue.js';
 import type { IMedia }                        from '../../../plugins/media/index.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 const require = createRequire(import.meta.url);
 
@@ -79,7 +80,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     const res     = await gimages.get({ query, safe: useSafe, showerror: false });
 
     // A biblioteca reutiliza o mesmo objeto de resposta entre chamadas, por isso a cópia.
-    const failed = res.error === true || res.search?.error === true;
+    const failed = res.error || res.search?.error === true;
     images       = failed ? [] : [...res.images];
 
     if (failed) {
@@ -97,7 +98,7 @@ async function handler(ctx: CommandContext): Promise<void> {
   }
 
   const limit = isAll ? Math.min(5, images.length) : 1;
-  const pick  = isTop ? 0 : Math.floor(Math.random() * Math.min(15, images.length));
+  const pick  = isTop ? 0 : Math.floor(randomFloat() * Math.min(15, images.length));
   const media = asSticker ? indexer.serviceOrNull<IMedia>('iris/media') : null;
   let sent    = 0;
 

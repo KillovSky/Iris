@@ -50,7 +50,7 @@ export async function markPvpUsed(caster: string, target: string, kind: PvpAttac
   await db.execute(
     `INSERT INTO pvp_cooldowns (pair_kind, last_at) VALUES (?, ?)
      ON CONFLICT(pair_kind) DO UPDATE SET last_at = ?`,
-    [key as QueryParam, now as QueryParam, now as QueryParam],
+    [key, now, now],
   );
 }
 

@@ -8,10 +8,11 @@
 import type { CommandModule, CommandContext } from '../contracts.js';
 import { resolveTargets } from '../../../utils/target.js';
 import { shortJid }       from '../../../utils/jid.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 function shipScore(a: string, b: string): number {
   // Score determinístico baseado nos JIDs - mesma dupla sempre tem o mesmo resultado
-  const seed = [...`${a}${b}`].reduce((acc, c) => acc + c.charCodeAt(0), 0);
+  const seed = Array.from(`${a}${b}`).reduce((acc, c) => acc + c.charCodeAt(0), 0);
   return ((seed * 1_013_904_223 + 1_664_525) >>> 0) % 101; // 0-100
 }
 
@@ -51,7 +52,7 @@ async function handler(ctx: CommandContext): Promise<void> {
 
   if (t2.origin === 'self' && t1.origin === 'self' && ctx.chat.members.length > 1) {
     const members  = ctx.chat.members.filter((m) => m !== selfId);
-    const random   = members[Math.floor(Math.random() * members.length)]!;
+    const random   = members[Math.floor(randomFloat() * members.length)]!;
     jid2 = random;
   }
 

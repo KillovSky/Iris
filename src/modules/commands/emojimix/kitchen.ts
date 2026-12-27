@@ -1,6 +1,7 @@
 // Dados do Emoji Kitchen (Google): quais pares de emojis têm uma mistura e onde fica a imagem.
 
 import { readFileSync } from 'node:fs';
+import { randomFloat } from '../../../utils/numbers.js';
 
 export interface KitchenPair {
   readonly left:  string;
@@ -51,7 +52,7 @@ function load(): Index {
 
 /** Emoji → código em hexadecimal, com os pontos de código ligados por `-`. */
 export function toKey(emoji: string): string {
-  return [...emoji].map((c) => (c.codePointAt(0) ?? 0).toString(16)).join('-');
+  return Array.from(emoji).map((c) => (c.codePointAt(0) ?? 0).toString(16)).join('-');
 }
 
 /** Código em hexadecimal → emoji. */
@@ -101,7 +102,7 @@ export function partnersOf(emoji: string): string[] {
   return [...(load().partners.get(key) ?? [])].map(fromKey);
 }
 
-export function randomPair(random: () => number = Math.random): KitchenPair {
+export function randomPair(random: () => number = randomFloat): KitchenPair {
   const { list } = load();
   return list[Math.floor(random() * list.length)] ?? list[0]!;
 }

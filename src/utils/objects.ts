@@ -138,7 +138,7 @@ export function replaceTemplate(template: string, data: Record<string, unknown>)
       value = (value as Record<string, unknown>)[key];
     }
     // eslint-disable-next-line @typescript-eslint/no-base-to-string
-    return value != null ? String(value.toString()) : '?';
+    return value != null ? value.toString() : '?';
   });
 }
 

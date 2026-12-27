@@ -6,6 +6,7 @@
 //   !validar 11144477735
 //   !validar 11.222.333/0001-81
 import type { CommandModule, CommandContext } from '../contracts.js';
+import { orElse } from '../../../utils/or-else.js';
 
 function onlyDigits(s: string): string {
   return s.replace(/\D/g, '');
@@ -57,7 +58,7 @@ function formatCnpj(cnpj: string): string {
 async function handler(ctx: CommandContext): Promise<void> {
   const { message, session, argl, i18n } = ctx;
 
-  const raw = (argl.join('') || message.quotedMessage?.body || '').trim();
+  const raw = orElse(argl.join(''), message.quotedMessage?.body ?? '').trim();
   const digits = onlyDigits(raw);
 
   if (digits === '') {

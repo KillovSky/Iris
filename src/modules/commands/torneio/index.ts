@@ -7,6 +7,7 @@
 import type { CommandModule, CommandContext } from '../contracts.js';
 import { shortJid } from '../../../utils/jid.js';
 import { getSpecies, computeBattlePower, type PetRecord } from '../../../utils/modules/pets.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 const ENTRY_FEE = 200;
 const MAX_PLAYERS = 8;
@@ -29,7 +30,7 @@ async function getPet(ctx: CommandContext, userId: string): Promise<PetRecord | 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(randomFloat() * (i + 1));
     [a[i], a[j]] = [a[j]!, a[i]!];
   }
   return a;
@@ -89,7 +90,7 @@ async function handleCancel(ctx: CommandContext, userId: string): Promise<void> 
   const chatId = message.chat.id;
   const t = TOURNAMENTS.get(chatId);
 
-  if (t == null || t.openedBy !== userId) { await session.reply(message, i18n.t('command.torneio.cannot_cancel')); return; }
+  if (t?.openedBy !== userId) { await session.reply(message, i18n.t('command.torneio.cannot_cancel')); return; }
 
   for (const p of t.participants) {
     await sql.users.upsert(p);

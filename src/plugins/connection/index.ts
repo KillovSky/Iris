@@ -10,6 +10,7 @@ import type {
   SessionQrEvent, SessionPairingCodeEvent,
   SessionConnectedEvent, SessionDisconnectedEvent,
 } from '../session/contracts.js';
+import { background } from '../../utils/background.js';
 
 export interface ConnectionReadyEvent extends BaseEvent {
   readonly type:  'connection:ready';
@@ -134,7 +135,7 @@ export class ConnectionPlugin extends BasePlugin {
           // tomar conta do stdout (evita artefatos visuais)
           await new Promise<void>((r) => setTimeout(r, 300));
 
-          irisDisplay.init({ version: '2.0.0' });
+          irisDisplay.init({ version: '2.1.0' });
           ctx.logger.info('IrisDisplay iniciado (pós-QR).', { displayMode });
         }
 
@@ -220,7 +221,7 @@ export class ConnectionPlugin extends BasePlugin {
       }
     };
 
-    process.once('SIGTERM', () => { void shutdown('SIGTERM'); });
-    process.once('SIGINT',  () => { void shutdown('SIGINT'); });
+    process.once('SIGTERM', () => { background(shutdown('SIGTERM')); });
+    process.once('SIGINT',  () => { background(shutdown('SIGINT')); });
   }
 }

@@ -1,6 +1,6 @@
 # Estrutura do Projeto
 
-> Mapa completo de arquivos e pastas do repositório Íris Core v2.0.0.
+> Mapa completo de arquivos e pastas do repositório Íris v2.1.0.
 
 ## Raiz do Repositório
 

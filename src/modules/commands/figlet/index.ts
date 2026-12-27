@@ -56,7 +56,7 @@ function renderAscii(text: string): string {
   for (const ch of upper) {
     const glyph = CHARS[ch] ?? CHARS[' ']!;
     for (let i = 0; i < 5; i++) {
-      lines[i] += (glyph[i] ?? '   ') + ' ';
+      lines[i] = `${lines[i] ?? ''}${glyph[i] ?? '   '} `;
     }
   }
 

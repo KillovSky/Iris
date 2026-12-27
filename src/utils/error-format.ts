@@ -1,3 +1,5 @@
+import { orElse } from './or-else.js';
+import { stringify } from './stringify.js';
 // Normalização segura de erros para logging estruturado.
 
 /** Tamanho máximo (em caracteres) para a mensagem de erro e para o stack. */
@@ -26,7 +28,7 @@ function safeTrunc(text: string, max: number): string {
 
 /** Extrai uma mensagem legível de um valor `unknown` lançado. */
 function extractMessage(err: unknown): string {
-  if (err instanceof Error) return err.message || err.name || 'Erro sem mensagem';
+  if (err instanceof Error) return orElse(orElse(err.message, err.name), 'Erro sem mensagem');
   if (typeof err === 'string') return err;
   if (err == null) return 'Erro desconhecido (valor nulo/undefined lançado)';
 
@@ -45,7 +47,7 @@ function extractMessage(err: unknown): string {
 
   // number, boolean, symbol, function, bigint
   try {
-    return String(err);
+    return stringify(err);
   } catch {
     return '[valor não conversível para string lançado como erro]';
   }

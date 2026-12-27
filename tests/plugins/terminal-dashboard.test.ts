@@ -94,6 +94,17 @@ describe('terminal web - dashboard', () => {
     assert.equal(res.status, 503);
   });
 
+  it('serve a página clássica isolada da sessão do painel', async () => {
+    const redirect = await fetch(`${base}/legacy`, { redirect: 'manual' });
+    assert.equal(redirect.headers.get('location'), '/legacy/');
+    for (const file of ['', 'homepage.css', 'homepage.min.js', 'sandbox.js', 'london.jpg', 'Cheats/CJ.png']) {
+      assert.equal((await fetch(`${base}/legacy/${file}`)).status, 200, file);
+    }
+    const csp = (await fetch(`${base}/legacy/`)).headers.get('content-security-policy') ?? '';
+    assert.match(csp, /^sandbox /);
+    assert.doesNotMatch(csp, /allow-same-origin/);
+  });
+
   const session = {
     downloadMedia: async (m: { id: string }) => ({ buffer: Buffer.from('0123456789'), mimetype: m.id === 'doc' ? 'text/html' : 'video/mp4' }),
   } as never;

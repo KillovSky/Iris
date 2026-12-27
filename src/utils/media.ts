@@ -109,7 +109,7 @@ async function fetchProfilePicture(
       profilePictureUrl?(jid: string, type: string): Promise<string | null | undefined>;
     };
     const url: string | null | undefined = await (
-      session.getProfilePictureUrl?.(jid, 'low') ??
+      (session as Partial<typeof session>).getProfilePictureUrl?.(jid, 'low') ??
       legacy.getProfilePicture?.(jid) ??
       legacy.profilePictureUrl?.(jid, 'image') ??
       null

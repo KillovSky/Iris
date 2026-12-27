@@ -81,14 +81,14 @@ export async function getOrAssignMissions(userId: string, server: string, db: ID
   ).catch(() => undefined);
 
   if (row != null) {
-    try { return JSON.parse(row.missions_json); } catch { /* fall through e resorteia */ }
+    try { return JSON.parse(row.missions_json) as never; } catch { /* fall through e resorteia */ }
   }
 
   const missions = rollMissions();
   await db.execute(
     `INSERT INTO daily_missions (user_id, server, date, missions_json, claimed_json) VALUES (?, ?, ?, ?, '[]')
      ON CONFLICT(user_id, server, date) DO NOTHING`,
-    [userId as QueryParam, server as QueryParam, date as QueryParam, JSON.stringify(missions) as QueryParam],
+    [userId, server, date, JSON.stringify(missions)],
   );
   return missions;
 }
@@ -101,7 +101,7 @@ export async function getClaimed(userId: string, server: string, db: IDatabase):
     [userId as QueryParam, server as QueryParam, date as QueryParam],
   ).catch(() => undefined);
   if (row == null) return [];
-  try { return JSON.parse(row.claimed_json); } catch { return []; }
+  try { return JSON.parse(row.claimed_json) as never; } catch { return []; }
 }
 
 export async function markClaimed(userId: string, server: string, type: MissionType, db: IDatabase): Promise<void> {
@@ -109,7 +109,7 @@ export async function markClaimed(userId: string, server: string, type: MissionT
   claimed.add(type);
   await db.execute(
     `UPDATE daily_missions SET claimed_json = ? WHERE user_id = ? AND server = ? AND date = ?`,
-    [JSON.stringify([...claimed]) as QueryParam, userId as QueryParam, server as QueryParam, todayKey() as QueryParam],
+    [JSON.stringify([...claimed]), userId, server, todayKey()],
   );
 }
 

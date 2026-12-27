@@ -93,13 +93,13 @@ const ascii: Effect = {
     const sharp = await loadSharp();
     const cols  = 50 + intensity * 8;
     const meta  = await sharp(input, { failOn: 'none' }).rotate().metadata();
-    const rows  = Math.max(8, Math.round(cols * ((meta.height ?? 1) / (meta.width ?? 1)) * 0.5));
+    const rows  = Math.max(8, Math.round(cols * (((meta.height as number | undefined) ?? 1) / ((meta.width as number | undefined) ?? 1)) * 0.5));
     const { data, info } = await sharp(input, { failOn: 'none' }).rotate().greyscale().normalise()
       .resize(cols, rows, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
     const lines: string[] = [];
     for (let y = 0; y < info.height; y++) {
       let line = '';
-      for (let x = 0; x < info.width; x++) line += RAMP[Math.min(RAMP.length - 1, Math.floor(((data[y * info.width + x] ?? 0) / 256) * RAMP.length))];
+      for (let x = 0; x < info.width; x++) line += RAMP.charAt(Math.min(RAMP.length - 1, Math.floor(((data[y * info.width + x] ?? 0) / 256) * RAMP.length)));
       lines.push(line);
     }
     const cell = 8; const lineH = 14;
@@ -238,9 +238,9 @@ const polaroid: Effect = {
     const frame = await sharp({ create: { width: 700, height: 780, channels: 4, background: '#fbfaf5' } }).composite([{ input: photo, left: 30, top: 30 }]).png().toBuffer();
     const tilted = await sharp(frame).rotate(-4, { background: '#00000000' }).toBuffer();
     const meta = await sharp(tilted).metadata();
-    const shadow = Buffer.from(`<svg width="${String(meta.width ?? 0)}" height="${String(meta.height ?? 0)}"><rect x="14" y="18" width="${String((meta.width ?? 0) - 28)}" height="${String((meta.height ?? 0) - 28)}" fill="#000" opacity="0.35"/></svg>`);
+    const shadow = Buffer.from(`<svg width="${String((meta.width as number | undefined) ?? 0)}" height="${String((meta.height as number | undefined) ?? 0)}"><rect x="14" y="18" width="${String(((meta.width as number | undefined) ?? 0) - 28)}" height="${String(((meta.height as number | undefined) ?? 0) - 28)}" fill="#000" opacity="0.35"/></svg>`);
     const blurredShadow = await sharp(shadow).blur(14).png().toBuffer();
-    return sharp({ create: { width: (meta.width ?? 0) + 60, height: (meta.height ?? 0) + 60, channels: 4, background: '#e4e0d6' } })
+    return sharp({ create: { width: ((meta.width as number | undefined) ?? 0) + 60, height: ((meta.height as number | undefined) ?? 0) + 60, channels: 4, background: '#e4e0d6' } })
       .composite([{ input: blurredShadow, left: 30, top: 34 }, { input: tilted, left: 30, top: 30 }]).png().toBuffer();
   },
 };
@@ -251,7 +251,7 @@ const vinheta: Effect = {
     const sharp = await loadSharp();
     const base = await sharp(input, { failOn: 'none' }).rotate().resize(MAX_SIDE, MAX_SIDE, { fit: 'inside', withoutEnlargement: true }).modulate({ saturation: 1.15 }).tint('#ffe9d2').toBuffer();
     const meta = await sharp(base).metadata();
-    const w = meta.width ?? 512; const h = meta.height ?? 512;
+    const w = (meta.width as number | undefined) ?? 512; const h = (meta.height as number | undefined) ?? 512;
     const svg = Buffer.from(`<svg width="${String(w)}" height="${String(h)}"><defs><radialGradient id="v" cx="50%" cy="50%" r="75%"><stop offset="45%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="${String(0.35 + intensity * 0.06)}"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#v)"/></svg>`);
     return sharp(base).composite([{ input: svg }]).png().toBuffer();
   },

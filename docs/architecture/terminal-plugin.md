@@ -171,6 +171,13 @@ socket.on('log', (line) => { /* ... */ });
 socket.on('history', (lines) => { /* ... */ });
 ```
 
+### Clientes sem a biblioteca Socket.IO
+
+Ferramentas como o `websocat` precisam enviar `40` para entrar no namespace e
+responder `3` a cada `2` (ping) recebido. Sem isso, o servidor envia apenas o
+pacote de abertura `0{...}`. Para somente acompanhar mensagens e comandos, use o
+WebSocket nativo em `/messages`, descrito em [Terminal Web](../wiki/Terminal-Web.md).
+
 ## Segurança
 
 | Recurso | Descrição |
@@ -198,7 +205,7 @@ src/plugins/terminal/
 │   └── command-execution.service.ts  ← CommandExecutionService
 ├── observability/
 │   ├── audit.service.ts              ← AuditService (via EventBus)
-│   └── log-interceptor.ts            ← intercepta console.* → Socket.IO
+│   └── log-interceptor.ts            ← console.* e logger → Socket.IO
 ├── transports/
 │   ├── http-server.ts                ← TerminalHttpServer
 │   ├── socket-io.gateway.ts          ← SocketIoGateway
@@ -221,7 +228,8 @@ src/plugins/terminal/
     │   ├── config.html
     │   ├── blocked.html              ← página de bloqueio (stage blocked)
     │   ├── hacked.html               ← animação "hacker" (stage hacked)
-    │   └── legacy.html
+    │   └── ...
+    ├── legacy/                       ← página clássica, servida em sandbox
     └── assets/
         ├── css/
         │   ├── login.css

@@ -9,6 +9,7 @@
 //   !forca status      → mostra o estado atual
 import type { CommandModule, CommandContext } from '../contracts.js';
 import { getAllDialogues, getCategoryTriggers, pickRandom } from '../../../utils/dialogue.js';
+import { orElse } from '../../../utils/or-else.js';
 
 const STAGES = [
   '```\n  +---+\n  |   |\n      |\n      |\n      |\n      |\n=========```',
@@ -67,7 +68,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     }
     await session.reply(message, i18n.t('command.forca.status', {
       stage: STAGES[g.errors] ?? '', hidden: g.hidden.join(''), errors: g.errors, max: MAX_ERRORS,
-      tried: [...g.guessed].join(', ') || i18n.t('command.forca.none'),
+      tried: orElse([...g.guessed].join(', '), i18n.t('command.forca.none')),
     }));
     return;
   }

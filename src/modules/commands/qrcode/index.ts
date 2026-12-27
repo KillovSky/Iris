@@ -19,6 +19,7 @@ import {
   mailPayload, pixPayload, qrPng, QR_MAX_CHARS, telPayload, vcardPayload, whatsappPayload, wifiPayload,
   type WifiSecurity,
 } from '../../../utils/qr.js';
+import { orElse } from '../../../utils/or-else.js';
 
 type Mode = 'wifi' | 'contact' | 'pix' | 'whatsapp' | 'mail' | 'phone';
 
@@ -110,7 +111,7 @@ function build(mode: Mode, text: string, ctx: CommandContext): Built | null {
 
 async function sendQr(ctx: CommandContext, payload: string, caption: string, size: number, extra?: string): Promise<void> {
   const { message, session, i18n, logger } = ctx;
-  if ([...payload].length > QR_MAX_CHARS) {
+  if (Array.from(payload).length > QR_MAX_CHARS) {
     await session.reply(message, i18n.t('command.qrcode.too_long', { max: String(QR_MAX_CHARS) }));
     return;
   }
@@ -145,7 +146,7 @@ async function handler(ctx: CommandContext): Promise<void> {
 
   const { options, rest } = parseFlags(ctx.args, ['s', 'size', 'tamanho']);
   const sizeArg = options.get('s') ?? options.get('size') ?? options.get('tamanho');
-  const size    = Math.min(1000, Math.max(100, parseInt(sizeArg ?? '400', 10) || 400));
+  const size    = Math.min(1000, Math.max(100, orElse(parseInt(sizeArg ?? '400', 10), 400)));
 
   // Se há menção, usa o número do usuário como conteúdo
   const targetInfo = resolveTarget(ctx);

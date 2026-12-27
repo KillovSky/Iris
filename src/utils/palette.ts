@@ -50,7 +50,7 @@ export function dominantColors(data: Uint8Array, channels: number, k: number, it
 
   for (let step = 0; step < iterations; step++) {
     const sums = centers.map(() => [0, 0, 0, 0]);
-    assignment = points.map((p, idx) => {
+    assignment = points.map((p) => {
       let best = 0; let bestDistance = Infinity;
       centers.forEach((c, ci) => {
         const d = (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2;
@@ -58,7 +58,6 @@ export function dominantColors(data: Uint8Array, channels: number, k: number, it
       });
       const s = sums[best]!;
       s[0]! += p[0]; s[1]! += p[1]; s[2]! += p[2]; s[3]!++;
-      void idx;
       return best;
     });
     centers = centers.map((c, ci) => {

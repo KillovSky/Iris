@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "_info": "Íris v2.0.0 — Configuração completa com todos os campos disponíveis.",
+    "_info": "Íris v2.1.0 — Configuração completa com todos os campos disponíveis.",
     "_uso": "Copie este arquivo para config.json, remova os campos que não quer alterar e ajuste os demais.",
     "_secret": "NUNCA versione config.json com dados reais. config.json deve estar no .gitignore."
   },

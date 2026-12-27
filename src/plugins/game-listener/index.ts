@@ -5,6 +5,7 @@ import type { PluginContext } from '../../contracts/plugin.js';
 import type { EventSubscription } from '../../contracts/event-bus.js';
 import type { MessageReceivedEvent, ISession } from '../session/contracts.js';
 import type { ISqlPlugin }   from '../sql/index.js';
+import { background } from '../../utils/background.js';
 
 export type GameAnswerHandler = (
   chatId:  string,
@@ -39,7 +40,7 @@ export class GameListenerPlugin extends BasePlugin {
     this.#subs.push(
       ctx.eventBus.on<MessageReceivedEvent>(
         'message:received',
-        (e) => void this.#handle(e, ctx),
+        (e) => { background(this.#handle(e, ctx)); },
       ),
     );
     ctx.logger.info('GameListener ativo — escutando respostas de jogos.');

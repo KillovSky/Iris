@@ -7,6 +7,7 @@
 //   !senha pin        → gera um PIN numérico de 6 dígitos
 import { randomInt } from 'node:crypto';
 import type { CommandModule, CommandContext } from '../contracts.js';
+import { orElse } from '../../../utils/or-else.js';
 
 const LOWER   = 'abcdefghijklmnopqrstuvwxyz';
 const UPPER   = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -51,7 +52,7 @@ async function handler(ctx: CommandContext): Promise<void> {
   }
 
   if (argl[0]?.toLowerCase() === 'pin') {
-    const digits = Math.min(10, Math.max(4, Number.parseInt(argl[1] ?? '6', 10) || 6));
+    const digits = Math.min(10, Math.max(4, orElse(Number.parseInt(argl[1] ?? '6', 10), 6)));
     const pin = generatePin(digits);
     await session.reply(message, i18n.t('command.senha.pin', { pin }));
     return;

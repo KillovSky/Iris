@@ -83,7 +83,7 @@ export async function bootstrap(opts: BootstrapOptions = {}): Promise<Kernel> {
   const boot = new BootLogger();
 
   // Banner de inicialização
-  boot.banner('2.0.0');
+  boot.banner('2.1.0');
 
   // Antes de `init()` (modo post-qr), o display mantém os logs em buffer.
   const bootSink: BootLogSink = (level, line) => {
@@ -119,10 +119,10 @@ export async function bootstrap(opts: BootstrapOptions = {}): Promise<Kernel> {
       // Modo classic: ClassicLogger puro - sem blessed, sem interceptação de stdout.
       // Ideal para Docker, PM2, systemd, CI/CD, debug e quem prefere logs lineares.
       activeDisplay = ClassicLogger.getInstance();
-      activeDisplay.init({ version: '2.0.0' });
+      activeDisplay.init({ version: '2.1.0' });
     } else if (displayMode === 'immediate') {
       // Comportamento imediato - inicia o blessed com QR (pode ficar ilegível)
-      irisDisplay.init({ version: '2.0.0' });
+      irisDisplay.init({ version: '2.1.0' });
     }
     // Se displayMode === 'post-qr' (padrão), a ConnectionPlugin chama
     // irisDisplay.init() somente após session:connected, deixando o QR livre.

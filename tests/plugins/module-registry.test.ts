@@ -1,3 +1,5 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 /** Resolução de alias no ModuleRegistry. */
 import { describe, it, before } from 'node:test';
 import assert                   from 'node:assert/strict';
@@ -5,7 +7,7 @@ import { join }                 from 'node:path';
 import { writeFile, rm, mkdir } from 'node:fs/promises';
 import { ModuleRegistry }       from '../../src/plugins/indexer/module-registry.js';
 
-const TMP = '/tmp/iris-registry-test';
+const TMP = mkdtempSync(join(tmpdir(), 'iris-registry-test-'));
 const REG = join(TMP, 'symlinks.json');
 
 const SAMPLE_JSON = {

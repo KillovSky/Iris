@@ -12,13 +12,15 @@ let startTime = Date.now();
 const contactNames = {};
 
 /* Utilitários ──────────────────────────────────── */
-const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+// Argumento de string JS dentro de on*="...": escapa para JS e depois para HTML.
+const jsq = s => esc(String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n'));
 const isGrp  = id => String(id).includes('@g.us');
 const shortId  = j => j.replace(/@.*/, '');
 const waLink   = j => { const n = shortId(j); return n.match(/^\d+$/) ? `wa.me/${n}` : n; };
 const fmtJid   = (j, name) => name || (j.includes('@g.us') ? `Grupo#${shortId(j).slice(0,6)}` : `wa.me/${shortId(j)}`);
 const fmtBytes = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
-const attr = s => esc(s).replace(/"/g, '&quot;');
+const attr = esc;
 const isPrivate = id => /@(s\.whatsapp\.net|lid)$/.test(id);
 const av = n => (String(n ?? '?').trim()[0] ?? '?').toUpperCase();
 const $ = id => document.getElementById(id);
@@ -209,15 +211,15 @@ function openMsgCtx(e, msgId) {
   const m = msgs.find(x => x.id === msgId); if (!m) return;
   const ctx = $('msg-ctx');
   ctx.innerHTML = `
-    <div class="cxi" onclick="startReply('${esc(msgId)}');closeCtx()"><span class="ci">↩</span>Responder</div>
-    <div class="cxi" onclick="copyTxt('${esc(msgId)}');closeCtx()"><span class="ci">📋</span>Copiar texto</div>
-    ${m.fromMe ? `<div class="cxi" onclick="startEdit('${esc(msgId)}');closeCtx()"><span class="ci">✏</span>Editar</div>` : ''}
-    <div class="cxi" onclick="pinMsg('${esc(msgId)}');closeCtx()"><span class="ci">📌</span>Fixar mensagem</div>
-    <div class="cxi" onclick="starMsg('${esc(msgId)}');closeCtx()"><span class="ci">⭐</span>Favoritar</div>
-    <div class="cxi" onclick="inspectMsg('${esc(msgId)}');closeCtx()"><span class="ci">🔍</span>Inspecionar JSON</div>
+    <div class="cxi" onclick="startReply('${jsq(msgId)}');closeCtx()"><span class="ci">↩</span>Responder</div>
+    <div class="cxi" onclick="copyTxt('${jsq(msgId)}');closeCtx()"><span class="ci">📋</span>Copiar texto</div>
+    ${m.fromMe ? `<div class="cxi" onclick="startEdit('${jsq(msgId)}');closeCtx()"><span class="ci">✏</span>Editar</div>` : ''}
+    <div class="cxi" onclick="pinMsg('${jsq(msgId)}');closeCtx()"><span class="ci">📌</span>Fixar mensagem</div>
+    <div class="cxi" onclick="starMsg('${jsq(msgId)}');closeCtx()"><span class="ci">⭐</span>Favoritar</div>
+    <div class="cxi" onclick="inspectMsg('${jsq(msgId)}');closeCtx()"><span class="ci">🔍</span>Inspecionar JSON</div>
     <div class="cx-sep"></div>
-    ${m.fromMe ? `<div class="cxi red" onclick="deleteMsg('${esc(msgId)}');closeCtx()"><span class="ci">🗑</span>Apagar para todos</div>` : ''}
-    <div class="cxi red" onclick="removeUI('${esc(msgId)}');closeCtx()"><span class="ci">✕</span>Remover da UI</div>`;
+    ${m.fromMe ? `<div class="cxi red" onclick="deleteMsg('${jsq(msgId)}');closeCtx()"><span class="ci">🗑</span>Apagar para todos</div>` : ''}
+    <div class="cxi red" onclick="removeUI('${jsq(msgId)}');closeCtx()"><span class="ci">✕</span>Remover da UI</div>`;
   const x = Math.min(e.clientX, window.innerWidth - 185);
   const y = Math.min(e.clientY, window.innerHeight - ctx.scrollHeight - 8);
   ctx.style.left = x + 'px'; ctx.style.top = y + 'px'; ctx.classList.add('show');
@@ -228,12 +230,12 @@ function openSbCtx(e, chatId) {
   const g = chatList().find(x => x.id === chatId); if (!g) return;
   const ctx = $('sb-ctx');
   ctx.innerHTML = `
-    <div class="cxi" onclick="selectGroup('${esc(chatId)}');closeSbCtx()"><span class="ci">💬</span>Abrir</div>
+    <div class="cxi" onclick="selectGroup('${jsq(chatId)}');closeSbCtx()"><span class="ci">💬</span>Abrir</div>
     <div class="cx-sep"></div>
-    <div class="cxi" onclick="markRead('${esc(chatId)}');closeSbCtx()"><span class="ci">✓</span>Marcar como lido</div>
+    <div class="cxi" onclick="markRead('${jsq(chatId)}');closeSbCtx()"><span class="ci">✓</span>Marcar como lido</div>
     ${isPrivate(chatId) ? '' : `
     <div class="cx-sep"></div>
-    <div class="cxi red" onclick="quickIgnore('${esc(chatId)}');closeSbCtx()">
+    <div class="cxi red" onclick="quickIgnore('${jsq(chatId)}');closeSbCtx()">
       <span class="ci">${g.ignore_group ? '✅' : '🚫'}</span>${g.ignore_group ? 'Ativar grupo' : 'Ignorar grupo'}
     </div>`}`;
   const x = Math.min(e.clientX, window.innerWidth - 180);
@@ -527,7 +529,7 @@ function buildQuoted(q) {
   } else {
     body = `<div class="q-body">${esc((q.body || '').slice(0, 100))}</div>`;
   }
-  return `<div class="quoted" onclick="scrollToMsg('${esc(q.id || '')}')"><div class="q-snd">${esc(sender)}</div>${body}</div>`;
+  return `<div class="quoted" onclick="scrollToMsg('${jsq(q.id || '')}')"><div class="q-snd">${esc(sender)}</div>${body}</div>`;
 }
 
 function scrollToMsg(msgId) {
@@ -600,7 +602,7 @@ const QR_LIST = ['Olá! 👋', 'Ok!', 'Aguarda um momento…', 'Entendido! ✓',
 function showQR() {
   if (!cur) return;
   const el = $('qreplies');
-  el.innerHTML = QR_LIST.map(r => `<button class="qr-btn" onclick="insertQR('${esc(r)}')">${esc(r)}</button>`).join('');
+  el.innerHTML = QR_LIST.map(r => `<button class="qr-btn" onclick="insertQR('${jsq(r)}')">${esc(r)}</button>`).join('');
   el.classList.add('show');
 }
 function insertQR(t) {
@@ -632,7 +634,7 @@ function updateAC(val) {
   if (!val.startsWith('/') || val.includes(' ')) { ac.classList.remove('show'); acOpen = false; return; }
   const matches = CMDS.filter(c => c.n.startsWith(val.toLowerCase())).slice(0, 6);
   if (!matches.length) { ac.classList.remove('show'); acOpen = false; return; }
-  ac.innerHTML = matches.map((c, i) => `<div class="caci${i === acIdx ? ' sel' : ''}" onclick="selAC('${esc(c.n)}')"><span class="caci-name">${esc(c.n)}</span><span class="caci-desc">${esc(c.d)}</span><span class="caci-cat">${esc(c.c)}</span></div>`).join('');
+  ac.innerHTML = matches.map((c, i) => `<div class="caci${i === acIdx ? ' sel' : ''}" onclick="selAC('${jsq(c.n)}')"><span class="caci-name">${esc(c.n)}</span><span class="caci-desc">${esc(c.d)}</span><span class="caci-cat">${esc(c.c)}</span></div>`).join('');
   ac.classList.add('show'); acOpen = true;
 }
 function selAC(name) {
@@ -893,7 +895,7 @@ function renderList() {
       (g.welcome   || g.features?.welcome)  ? '<span class="bdg on">👋</span>' : '',
     ].join('');
 
-    return `<div class="gitem${active ? ' active' : ''}" onclick="selectGroup('${esc(g.id)}')" oncontextmenu="openSbCtx(event,'${esc(g.id)}')">
+    return `<div class="gitem${active ? ' active' : ''}" onclick="selectGroup('${jsq(g.id)}')" oncontextmenu="openSbCtx(event,'${jsq(g.id)}')">
       <div class="gav">
         <div class="gav-in" style="background:${gg}">${av(g.name)}</div>
         <div class="online-ring"></div>
@@ -1000,7 +1002,7 @@ function renderFeed() {
 
     const reacts = localReacts[m.id] || {};
     const reactsHtml = Object.entries(reacts).length
-      ? `<div class="reacts">${Object.entries(reacts).map(([e, c]) => `<div class="rpill" onclick="doReact('${esc(m.id || i)}','${e}',this.closest('.reacts'))">${e}<span class="rc">${c}</span></div>`).join('')}</div>` : '';
+      ? `<div class="reacts">${Object.entries(reacts).map(([e, c]) => `<div class="rpill" onclick="doReact('${jsq(m.id || i)}','${jsq(e)}',this.closest('.reacts'))">${esc(e)}<span class="rc">${c}</span></div>`).join('')}</div>` : '';
 
     let rCls = 'mr' + (out ? ' out' : ' in') + (isCmd ? ' cmd' : (isResp ? ' resp' : ''));
     if (!samePrev) rCls += ' first';
@@ -1031,7 +1033,7 @@ function renderFeed() {
     }
 
     const quickReacts = ['👍','❤️','😂','😮','😢','🙏','🔥','💯']
-      .map(e => `<button class="rpe" onclick="doReact('${esc(m.id || i)}','${e}',this.closest('.rpicker'));event.stopPropagation()">${e}</button>`).join('');
+      .map(e => `<button class="rpe" onclick="doReact('${jsq(m.id || i)}','${e}',this.closest('.rpicker'));event.stopPropagation()">${e}</button>`).join('');
 
     // Selo discreto no canto do balão para diferenciar comando / resposta da Íris
     const flagHtml = isCmd
@@ -1041,17 +1043,17 @@ function renderFeed() {
     html += `<div class="${rCls}" id="msg-${esc(m.id || i)}">
       <div class="mgutter">
         ${!out ? `<div class="av-wrap"><div class="av-sm" style="background:${gg}" title="${esc(m.senderName || shortId(sid))}">${av(m.senderName || shortId(sid))}</div></div>` : ''}
-        <div class="bubble" oncontextmenu="openMsgCtx(event,'${esc(m.id || i)}')" data-ts="${m.timestamp}">
+        <div class="bubble" oncontextmenu="openMsgCtx(event,'${jsq(m.id || i)}')" data-ts="${m.timestamp}">
           ${flagHtml}
           <button class="mac-toggle" onclick="toggleMsgMenu(event,this)" title="Mais opções">⌃</button>
           <div class="mfloat-menu">
             <span class="mac-react">
-              <button class="mac" onclick="openReactPicker('${esc(m.id || i)}',this)" title="Reagir">😊</button>
+              <button class="mac" onclick="openReactPicker('${jsq(m.id || i)}',this)" title="Reagir">😊</button>
               <div class="rpicker">${quickReacts}<div class="rp-sep"></div><button class="rpe" title="Mais">➕</button></div>
             </span>
-            <button class="mac" onclick="startReply('${esc(m.id || i)}');closeAllMsgMenus()" title="Responder">↩</button>
-            <button class="mac" onclick="copyTxt('${esc(m.id || i)}');closeAllMsgMenus()" title="Copiar">📋</button>
-            <button class="mac" onclick="openMsgCtx(event,'${esc(m.id || i)}')" title="Mais">⋯</button>
+            <button class="mac" onclick="startReply('${jsq(m.id || i)}');closeAllMsgMenus()" title="Responder">↩</button>
+            <button class="mac" onclick="copyTxt('${jsq(m.id || i)}');closeAllMsgMenus()" title="Copiar">📋</button>
+            <button class="mac" onclick="openMsgCtx(event,'${jsq(m.id || i)}')" title="Mais">⋯</button>
           </div>
           ${!out && !samePrev && m.senderName ? `<div class="msender" style="color:${gradC(sid)}">${esc(m.senderName)}</div>` : ''}
           ${bodyHtml}
@@ -1121,10 +1123,10 @@ function buildActions() {
   return `
     <div style="padding:12px;display:flex;flex-direction:column;gap:8px">
       <div style="font-size:11px;color:var(--fg2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">💬 Mensagens</div>
-      <button class="bxs" style="width:100%;justify-content:flex-start;gap:8px" onclick="doMarkRead('${esc(cur.id)}')">
+      <button class="bxs" style="width:100%;justify-content:flex-start;gap:8px" onclick="doMarkRead('${jsq(cur.id)}')">
         ✓ <span>Marcar tudo como lido</span>
       </button>
-      <button class="bxs" style="width:100%;justify-content:flex-start;gap:8px" onclick="doSetPresence('${esc(cur.id)}','composing')">
+      <button class="bxs" style="width:100%;justify-content:flex-start;gap:8px" onclick="doSetPresence('${jsq(cur.id)}','composing')">
         ✍️ <span>Mostrar "digitando..."</span>
       </button>
       <button class="bxs" style="width:100%;justify-content:flex-start;gap:8px" onclick="doLoadOlder()">
@@ -1247,11 +1249,11 @@ function buildMembers() {
       ? `<span class="apill spill">superadmin</span>`
       : m.admin === 'admin' ? `<span class="apill">admin</span>` : '';
     const acts = `<div class="macts">
-      ${!m.admin ? `<button class="bxs bpro" onclick="event.stopPropagation();mAct('promote','${esc(m.id)}')">▲</button>` : ''}
-      ${m.admin === 'admin' ? `<button class="bxs bdem" onclick="event.stopPropagation();mAct('demote','${esc(m.id)}')">▼</button>` : ''}
-      ${m.admin !== 'superadmin' ? `<button class="bxs brem" onclick="event.stopPropagation();mAct('remove','${esc(m.id)}')">✕</button>` : ''}
+      ${!m.admin ? `<button class="bxs bpro" onclick="event.stopPropagation();mAct('promote','${jsq(m.id)}')">▲</button>` : ''}
+      ${m.admin === 'admin' ? `<button class="bxs bdem" onclick="event.stopPropagation();mAct('demote','${jsq(m.id)}')">▼</button>` : ''}
+      ${m.admin !== 'superadmin' ? `<button class="bxs brem" onclick="event.stopPropagation();mAct('remove','${jsq(m.id)}')">✕</button>` : ''}
     </div>`;
-    return `<div class="mrow" onclick="openPro('${esc(m.id)}','${esc(name)}')">
+    return `<div class="mrow" onclick="openPro('${jsq(m.id)}','${jsq(name)}')">
       <div class="mav-d"><div class="mav-d-in" style="background:${mg}">${av(name)}</div></div>
       <div class="minfo"><div class="mname">${esc(name)}</div><div class="mid">${esc(sid)}</div></div>
       ${pill}${acts}
@@ -1363,7 +1365,7 @@ async function loadPro(userId, displayName) {
     </div></div>` : ''}
     <div class="p-send">
       <textarea class="p-ta" id="ps-ta" placeholder="Mensagem direta para ${esc(name)}…"></textarea>
-      <button class="p-send-btn" onclick="sendDirect('${esc(userId)}')">▶ Enviar mensagem direta</button>
+      <button class="p-send-btn" onclick="sendDirect('${jsq(userId)}')">▶ Enviar mensagem direta</button>
     </div>`;
 }
 async function sendDirect(userId) {
@@ -1405,7 +1407,7 @@ function updatePalette() {
     const gs = allGroups.filter(g => (g.name || g.id).toLowerCase().includes(q)).slice(0, 5);
     if (gs.length) {
       html += `<div class="cp-sec">Conversas</div>`;
-      gs.forEach(g => { html += `<div class="cpitem" onclick="closePalette();selectGroup('${esc(g.id)}')"><span class="cpi-ic">${isGrp(g.id) ? '👥' : '👤'}</span><div class="cpi-info"><div class="cpi-name">${esc(g.name || g.id)}</div><div class="cpi-desc">${esc(shortId(g.id))}</div></div></div>`; });
+      gs.forEach(g => { html += `<div class="cpitem" onclick="closePalette();selectGroup('${jsq(g.id)}')"><span class="cpi-ic">${isGrp(g.id) ? '👥' : '👤'}</span><div class="cpi-info"><div class="cpi-name">${esc(g.name || g.id)}</div><div class="cpi-desc">${esc(shortId(g.id))}</div></div></div>`; });
     }
   }
   if (!html) html = `<div style="padding:1.6rem;text-align:center;color:var(--tx3);font-size:.76rem;font-family:'JetBrains Mono',monospace">Nenhum resultado</div>`;

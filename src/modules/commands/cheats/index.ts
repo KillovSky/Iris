@@ -215,7 +215,7 @@ async function handler(ctx: CommandContext): Promise<void> {
           [t as QueryParam],
         ).catch(() => null) ?? {} as Record<MaterialKey, number>;
 
-        const prev = row[itemKey] ?? 0;
+        const prev = (row[itemKey] as number | undefined) ?? 0;
         const next = Math.max(0, prev + delta);
 
         await sql.general.execute(

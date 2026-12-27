@@ -112,7 +112,7 @@ async function handler(ctx: CommandContext): Promise<void> {
   const fromUnit = findUnit(rawFrom);
   const toUnit   = findUnit(rawTo);
 
-  if (fromUnit == null || toUnit == null || fromUnit.group !== toUnit.group) {
+  if (fromUnit == null || fromUnit.group !== toUnit?.group) {
     await session.reply(message, i18n.t('command.converter.incompatible', {
       from: rawFrom, to: rawTo,
     }));

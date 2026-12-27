@@ -1,6 +1,6 @@
 // Utilitários numéricos da Íris.
 
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt as cryptoRandomInt } from 'node:crypto';
 
 /** Resultado da formatação de tempo. */
 export interface FormattedTime {
@@ -59,10 +59,7 @@ export function getWaitTime(cooldownMs: number, startedAt: number): string {
 /** Gera um inteiro aleatório criptograficamente seguro em `[min, max]` (inclusivo). */
 export function randomInt(min: number, max: number): number {
   if (min > max) throw new RangeError(`randomInt: min (${min}) > max (${max})`);
-  const range  = max - min + 1;
-  const bytes  = randomBytes(4);
-  const raw    = (bytes[0]! << 24) | (bytes[1]! << 16) | (bytes[2]! << 8) | bytes[3]!;
-  return min + (Math.abs(raw) % range);
+  return cryptoRandomInt(min, max + 1);
 }
 
 /** Gera um float aleatório criptograficamente seguro em `[0, 1)`. */

@@ -60,7 +60,8 @@ export async function buildManualMeme(
     return null;
   }
 
-  const { createCanvas, loadImage } = napi;
+  const createCanvas = napi.createCanvas.bind(napi);
+  const loadImage = napi.loadImage.bind(napi);
 
   try {
     const first  = await loadImage(avatars[0] ?? '').catch(() => null);
@@ -207,7 +208,7 @@ export async function buildManualMeme(
         return null;
     }
 
-    return canv.toBuffer('image/png');
+    return await canv.toBuffer('image/png');
   } catch {
     return null;
   }

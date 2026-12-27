@@ -60,9 +60,10 @@ async function handler(ctx: CommandContext): Promise<void> {
     } else {
       const base   = sharp(media.buffer, { failOn: 'none' }).rotate();
       const meta   = await base.metadata();
-      const scale  = Math.min(1, MAX_SIDE / Math.max(meta.width ?? MAX_SIDE, meta.height ?? MAX_SIDE));
-      const width  = Math.max(16, Math.round((meta.width ?? 512) * scale));
-      const height = Math.max(16, Math.round((meta.height ?? 512) * scale));
+      const dim: { width?: number | undefined; height?: number | undefined } = meta;
+      const scale  = Math.min(1, MAX_SIDE / Math.max(dim.width ?? MAX_SIDE, dim.height ?? MAX_SIDE));
+      const width  = Math.max(16, Math.round((dim.width ?? 512) * scale));
+      const height = Math.max(16, Math.round((dim.height ?? 512) * scale));
       const out = await base.resize(width, height).composite([{ input: memeCaptionSvg(width, height, { ...caption, ...style }) }]).png().toBuffer();
       if (flags.has('-s')) {
         const sticker = await buildSticker(out, { pack: 'Íris', author: sender.name !== '' ? sender.name : 'Íris', shape: 'default' });

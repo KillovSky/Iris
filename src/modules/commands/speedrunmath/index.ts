@@ -8,6 +8,7 @@ import type { CommandContext } from '../contracts.js';
 import { usageTip }            from '../../../utils/smart-input.js';
 import { ACTIVE_GAME_HANDLERS } from '../../../plugins/game-listener/index.js';
 import { formatMention }       from '../../../utils/jid.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 type Difficulty = 'facil' | 'medio' | 'dificil';
 
@@ -17,7 +18,7 @@ const ROUNDS = new Map<string, Round>();
 const ROUND_TIMEOUT_MS = 60_000;
 
 function randInt(min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+  return Math.floor(randomFloat() * (max - min + 1)) + min;
 }
 
 /**
@@ -51,7 +52,7 @@ async function handleRawAnswer(
 function generate(difficulty: Difficulty): { expression: string; answer: number; reward: number } {
   if (difficulty === 'facil') {
     const a = randInt(1, 20), b = randInt(1, 20);
-    const op = Math.random() < 0.5 ? '+' : '-';
+    const op = randomFloat() < 0.5 ? '+' : '-';
     return { expression: `${a} ${op} ${b}`, answer: op === '+' ? a + b : a - b, reward: 50 };
   }
   if (difficulty === 'dificil') {
@@ -59,7 +60,7 @@ function generate(difficulty: Difficulty): { expression: string; answer: number;
     return { expression: `${a} * ${b} + ${c}`, answer: a * b + c, reward: 200 };
   }
   const a = randInt(2, 15), b = randInt(2, 15);
-  const op = Math.random() < 0.5 ? '*' : '+';
+  const op = randomFloat() < 0.5 ? '*' : '+';
   return { expression: `${a} ${op} ${b}`, answer: op === '*' ? a * b : a + b, reward: 100 };
 }
 

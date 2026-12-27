@@ -40,7 +40,7 @@ async function handler(ctx: CommandContext): Promise<void> {
   }
 
   const group   = await sql.groups.findById(chatId, 'default');
-  const status  = group?.nsfw ? '🔞 Ativo' : '✅ Inativo';
+  const status  = (group?.nsfw ?? 0) !== 0 ? '🔞 Ativo' : '✅ Inativo';
   await session.reply(message, i18n.t('command.nsfw.status', { status }));
 }
 

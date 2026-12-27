@@ -12,6 +12,8 @@
 import type { CommandContext } from '../contracts.js';
 import type { QueryParam }     from '../../../contracts/database.js';
 import { formatMention }       from '../../../utils/jid.js';
+import { randomFloat } from '../../../utils/numbers.js';
+import { orElse } from '../../../utils/or-else.js';
 
 interface GiveawayRow {
   id:           number;
@@ -42,7 +44,7 @@ function winChancePct(myTickets: number, total: number): string {
 function pickWinner(participants: ParticipantRow[]): string | null {
   const total = participants.reduce((acc, p) => acc + p.tickets, 0);
   if (total === 0 || participants.length === 0) return null;
-  let roll = Math.random() * total;
+  let roll = randomFloat() * total;
   for (const p of participants) {
     roll -= p.tickets;
     if (roll <= 0) return p.uid;
@@ -246,7 +248,7 @@ async function handler(ctx: CommandContext): Promise<void> {
       return;
     }
 
-    const qtd = Math.max(1, Math.min(giveaway.max_tickets, parseInt(args[1] ?? '1', 10) || 1));
+    const qtd = Math.max(1, Math.min(giveaway.max_tickets, orElse(parseInt(args[1] ?? '1', 10), 1)));
     const cost = qtd * giveaway.ticket_price;
 
     // Tickets atuais do usuário
@@ -410,7 +412,7 @@ async function handler(ctx: CommandContext): Promise<void> {
         pos:    String(i + 1),
         prize:  r.prize,
         winner: r.winner_uid != null
-          ? (() => { winnerJids.push(r.winner_uid!); return formatMention(r.winner_uid!); })()
+          ? (() => { winnerJids.push(r.winner_uid); return formatMention(r.winner_uid); })()
           : i18n.t('command.giveaway.history_no_winner'),
       }),
     ).join('\n\n');

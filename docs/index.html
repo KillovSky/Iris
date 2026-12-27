@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Íris, bot de WhatsApp de código aberto</title>
+  <meta name="description" content="Bot de WhatsApp de código aberto, escrita em TypeScript. Jogos, figurinhas, moderação e painel web, rodando no seu computador, servidor ou Termux.">
+  <link rel="canonical" href="https://killovsky.github.io/Iris/">
+  <meta property="og:title" content="Projeto Íris">
+  <meta property="og:description" content="Uma bot de WhatsApp de código aberto para os seus grupos.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://killovsky.github.io/Iris/">
+  <meta property="og:image" content="https://killovsky.github.io/Iris/assets/banner.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <style>
+    :root {
+      --fundo: #1b110d;
+      --painel: #261913;
+      --linha: #46301f;
+      --texto: #f3e6d4;
+      --suave: #bfa78f;
+      --ambar: #e9a95c;
+      --titulo: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--fundo);
+      color: var(--texto);
+      font: 1.0625rem/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    a { color: var(--ambar); text-underline-offset: 3px; }
+    a:focus-visible { outline: 2px solid var(--ambar); outline-offset: 3px; }
+    .pagina { max-width: 60rem; margin: 0 auto; padding: 1.25rem; }
+    .banner {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      border: 1px solid var(--linha);
+    }
+    h1, h2 { font-family: var(--titulo); font-weight: 600; line-height: 1.2; }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); margin: 2.25rem 0 0.75rem; }
+    h2 { font-size: 1.5rem; margin: 0 0 1rem; }
+    .abertura { max-width: 40rem; color: var(--suave); margin: 0 0 1.75rem; }
+    .acoes { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .botao {
+      padding: 0.7rem 1.4rem;
+      border-radius: 999px;
+      border: 1px solid var(--ambar);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .botao.principal { background: var(--ambar); color: var(--fundo); }
+    section { margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--linha); }
+    dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 1.5rem 2rem; margin: 0; }
+    dt { font-family: var(--titulo); font-size: 1.15rem; color: var(--ambar); }
+    dd { margin: 0.25rem 0 0; color: var(--suave); }
+    pre {
+      overflow-x: auto;
+      background: var(--painel);
+      border: 1px solid var(--linha);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      font: 0.95rem/1.8 ui-monospace, "Cascadia Code", Consolas, monospace;
+    }
+    code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 0.95em; }
+    ul { padding-left: 1.2rem; }
+    footer { margin-top: 3.5rem; padding: 1.5rem 0 1rem; border-top: 1px solid var(--linha); color: var(--suave); font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <div class="pagina">
+    <header>
+      <img class="banner" src="assets/banner.jpg" width="1600" height="901"
+           alt="Ilustração da Íris sentada a uma mesa com um bolo de 12 anos e uma xícara de café">
+    </header>
+
+    <main>
+      <h1>A Íris cuida da conversa junto com você</h1>
+      <p class="abertura">
+        Uma bot de WhatsApp de código aberto, feita para grupos. Você instala no seu computador,
+        servidor ou celular com Termux, pareia o número e escolhe o que ela faz.
+      </p>
+      <div class="acoes">
+        <a class="botao principal" href="#instalar">Instalar</a>
+        <a class="botao" href="https://github.com/KillovSky/Iris">Ver no GitHub</a>
+      </div>
+
+      <section>
+        <h2>O que ela faz</h2>
+        <dl>
+          <div>
+            <dt>Diversão no grupo</dt>
+            <dd>Jogos, economia, níveis e XP, memes e figurinhas. São 136 comandos; <code>!ajuda</code> lista todos.</dd>
+          </div>
+          <div>
+            <dt>Moderação</dt>
+            <dd>Comandos para administrar o grupo e proteção contra spam.</dd>
+          </div>
+          <div>
+            <dt>Painel no navegador</dt>
+            <dd>Conversas, terminal e configurações acessíveis por uma página protegida com senha.</dd>
+          </div>
+          <div>
+            <dt>Do seu jeito</dt>
+            <dd>Cada recurso é um plugin, e dá para criar comandos próprios sem mexer no núcleo.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section id="instalar">
+        <h2>Instalar</h2>
+        <p>Você precisa do Node.js 22.12 ou mais novo e do Git.</p>
+<pre><code>git clone https://github.com/KillovSky/Iris.git
+cd Iris
+npm install
+cp databases/config.example.json databases/config.json
+npm start</code></pre>
+        <p>
+          Antes do <code>npm start</code>, preencha o <code>config.json</code> com seu nome, número e uma senha.
+          Na primeira execução o QR Code aparece no terminal.
+        </p>
+        <p>
+          Passo a passo para
+          <a href="https://github.com/KillovSky/Iris/wiki/Instalacao-Windows">Windows</a>,
+          <a href="https://github.com/KillovSky/Iris/wiki/Instalacao-Linux">Linux</a> e
+          <a href="https://github.com/KillovSky/Iris/wiki/Instalacao-Termux">Termux</a>.
+        </p>
+      </section>
+
+      <section>
+        <h2>Precisa de ajuda?</h2>
+        <ul>
+          <li><a href="https://github.com/KillovSky/Iris/wiki">Wiki</a>, com configuração, comandos e perguntas frequentes</li>
+          <li><a href="architecture/core.html">Documentação técnica</a>, para quem quer desenvolver</li>
+          <li><a href="https://github.com/KillovSky/Iris/issues">Issues</a>, para relatar um problema</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      Feita por <a href="https://github.com/KillovSky">KillovSky</a>.
+      Código sob <a href="https://github.com/KillovSky/Iris/blob/main/LICENSE">licença MIT</a>.
+    </footer>
+  </div>
+</body>
+</html>

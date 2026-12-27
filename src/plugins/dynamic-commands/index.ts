@@ -1,11 +1,11 @@
 // Comandos dirigidos por JSON: respostas simples sem escrever TypeScript.
 
-import { readFile, stat }   from 'node:fs/promises';
-import { existsSync }       from 'node:fs';
+import { open } from 'node:fs/promises';
 import { basename, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { createContext, runInContext } from 'node:vm';
 import { BasePlugin }       from '../base-plugin.js';
 import type { PluginContext } from '../../contracts/plugin.js';
+import { background } from '../../utils/background.js';
 
 export type DynamicMediaType = 'image' | 'video' | 'audio' | 'document';
 
@@ -174,7 +174,7 @@ export class DynamicCommandsPlugin extends BasePlugin implements IDynamicCommand
   protected override async onStart(ctx: PluginContext): Promise<void> {
     await this.reload();
     ctx.logger.info('dynamic-commands.started', { count: this.list().length, path: this.#configPath });
-    this.#timer = setInterval(() => { void this.reload(); }, this.#reloadMs);
+    this.#timer = setInterval(() => { background(this.reload()); }, this.#reloadMs);
     this.#timer.unref();
   }
 
@@ -216,12 +216,24 @@ export class DynamicCommandsPlugin extends BasePlugin implements IDynamicCommand
   }
 
   async reload(): Promise<void> {
-    if (!existsSync(this.#configPath)) return;
     try {
-      const { mtimeMs } = await stat(this.#configPath);
-      if (mtimeMs === this.#lastMtime) return;
+      // Mesmo descritor para data e conteúdo: o arquivo não pode ser trocado entre os dois.
+      const handle = await open(this.#configPath, 'r').catch((err: unknown) => {
+        if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null;
+        throw err;
+      });
+      if (handle == null) return;
+      let mtimeMs: number;
+      let raw: string;
+      try {
+        ({ mtimeMs } = await handle.stat());
+        if (mtimeMs === this.#lastMtime) return;
+        raw = await handle.readFile('utf-8');
+      } finally {
+        await handle.close();
+      }
 
-      const parsed: unknown = JSON.parse(await readFile(this.#configPath, 'utf-8'));
+      const parsed: unknown = JSON.parse(raw);
       if (!Array.isArray(parsed)) throw new Error('o arquivo deve conter uma lista');
 
       const builtins = this.#builtins();
@@ -254,9 +266,14 @@ export class DynamicCommandsPlugin extends BasePlugin implements IDynamicCommand
       return false;
     }
     try {
-      const { size } = await stat(file);
-      if (size > MAX_MEDIA_BYTES) throw new Error('arquivo grande demais');
-      const data = await readFile(file);
+      const handle = await open(file, 'r');
+      let data: Buffer;
+      try {
+        if ((await handle.stat()).size > MAX_MEDIA_BYTES) throw new Error('arquivo grande demais');
+        data = await handle.readFile();
+      } finally {
+        await handle.close();
+      }
       const mime = MIME_BY_EXT[extname(file).toLowerCase()] ?? 'application/octet-stream';
       const asDocument = def.mediaType === 'document' || mime === 'application/octet-stream';
       await ctx.sendMedia(data, mime, {

@@ -16,6 +16,7 @@ import type {
 import type { ISqlPlugin }   from '../sql/index.js';
 import type { IPermissions } from '../permissions/index.js';
 import type { IUniversalIndexer } from '../indexer/index.js';
+import { background } from '../../utils/background.js';
 
 export interface MemberJoinedEvent extends BaseEvent {
   readonly type:         'group:member-joined';
@@ -92,23 +93,23 @@ export class GroupsPlugin extends BasePlugin {
     this.#subs.push(
       ctx.eventBus.on<MessageReceivedEvent>(
         'message:received',
-        (e) => void this.#checkAntilink(e, ctx),
+        (e) => { background(this.#checkAntilink(e, ctx)); },
       ),
       ctx.eventBus.on<MessageReceivedEvent>(
         'message:received',
-        (e) => void this.#checkMute(e, ctx),
+        (e) => { background(this.#checkMute(e, ctx)); },
       ),
       ctx.eventBus.on<MessageReceivedEvent>(
         'message:received',
-        (e) => void this.#checkQuarantine(e, ctx),
+        (e) => { background(this.#checkQuarantine(e, ctx)); },
       ),
       ctx.eventBus.on<GroupParticipantJoinedEvent>(
         'group:participant-joined',
-        (e) => void this.#sendWelcome(e.chatId, e.participantId, ctx),
+        (e) => { background(this.#sendWelcome(e.chatId, e.participantId, ctx)); },
       ),
       ctx.eventBus.on<GroupParticipantLeftEvent>(
         'group:participant-left',
-        (e) => void this.#sendFarewell(e.chatId, e.participantId, ctx),
+        (e) => { background(this.#sendFarewell(e.chatId, e.participantId, ctx)); },
       ),
     );
 

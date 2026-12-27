@@ -2,6 +2,8 @@
 
 import type { MessageKey, GroupMetadata }
   from '../session/contracts.js';
+import { orElse } from '../../utils/or-else.js';
+import { stringify } from '../../utils/stringify.js';
 
 /** Remove sufixos JID. */
 const RE_JID_STRIP     = /@s\.whatsapp\.net|@g\.us|@lid/gi;
@@ -387,7 +389,7 @@ function resolveInnerMessage(raw: unknown): unknown {
 function extractBody(inner: unknown, outer: unknown, raw: unknown): string {
   for (const src of [inner, outer, raw]) {
     const v = findkey(src, BODY_KEYS, ['string', 'number'], ['contextInfo', 'quotedMessage']);
-    if (v != null && v !== '') return String(v);
+    if (v != null && v !== '') return stringify(v);
   }
   return '';
 }
@@ -466,7 +468,7 @@ function buildMentions(
 function extractSecurityFields(inner: unknown): SecurityFields {
   const EXCLUDE = ['contextInfo', 'quotedMessage'] as const;
   const pick = (key: string): string =>
-    String(findkey(inner, [key], ['string'], EXCLUDE) ?? '');
+    stringify(findkey(inner, [key], ['string'], EXCLUDE) ?? '');
 
   return {
     content:      pick('content'),
@@ -684,7 +686,7 @@ export async function buildMessageContext(
   }
 
   // autoSticker substitui o comando pelo sticker
-  const autoSticker = Boolean(autoStickerEnabled);
+  const autoSticker = autoStickerEnabled;
   if (autoSticker && !isCmd) {
     isCmd   = true;
     command = 'sticker';
@@ -763,7 +765,7 @@ export async function buildMessageContext(
   let finalCanSticker         = mediaTypeData.isImage || mediaTypeData.isVideo;
 
   if (isCmd && quotedEffective?.['mimetype'] != null && !isMedia) {
-    const qMime     = String(quotedEffective['mimetype']);
+    const qMime     = stringify(quotedEffective['mimetype']);
     finalIsMedia    = true;
     finalMimetype   = qMime;
     finalIsVideo    = VIDEO_MIMES.has(qMime);
@@ -820,7 +822,7 @@ export async function buildMessageContext(
   const { mentions, mentionsNum } = buildMentions(inner, senderJid, quotedParticipant);
 
   // Permissões
-  const hasSecretKey   = Boolean(opts.secretKey != null && rawBody.includes(opts.secretKey));
+  const hasSecretKey   = opts.secretKey != null && rawBody.includes(opts.secretKey);
   const isOwner        = opts.ownerJids.includes(senderJid) || isBot || hasSecretKey;
   const isGroupAdmin   = adminsJid.includes(senderJid);
   const isBotAdmin     = adminsJid.includes(opts.botJid);
@@ -863,7 +865,7 @@ export async function buildMessageContext(
     emojis,
     urlData,
     isInvite,
-    oldbody:  String((raw['message'] as Record<string, unknown>)['conversation'] ?? ''),
+    oldbody:  stringify((raw['message'] as Record<string, unknown>)['conversation'] ?? ''),
   };
 
   // Campos de segurança
@@ -882,7 +884,7 @@ export async function buildMessageContext(
 
   const stickerConfig = {
     author:     stickerAuthor,
-    pack:       removeAccents(opts.stickerPack) || '🔰 Íris',
+    pack:       orElse(removeAccents(opts.stickerPack), '🔰 Íris'),
     quality:    100,
     background: 'transparent',
     id:         opts.botName,

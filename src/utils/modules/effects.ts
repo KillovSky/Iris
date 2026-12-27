@@ -150,9 +150,9 @@ async function upsertEffect(
     `INSERT INTO user_effects (user_id, server, kind, value, expires_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?)
      ON CONFLICT(user_id, server, kind) DO UPDATE SET value = ?, expires_at = ?, updated_at = ?`,
-    [userId as QueryParam, server as QueryParam, kind as QueryParam, capped as QueryParam,
-     finalExpiresAt as QueryParam, now as QueryParam,
-     capped as QueryParam, finalExpiresAt as QueryParam, now as QueryParam],
+    [userId, server, kind, capped,
+     finalExpiresAt, now,
+     capped, finalExpiresAt, now],
   );
   return capped;
 }

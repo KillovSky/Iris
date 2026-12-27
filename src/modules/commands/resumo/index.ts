@@ -78,18 +78,25 @@ const MAX_HTML_BYTES   = 2_000_000; // Teto de 2 MB por página.
 
 const URL_RE = /^https?:\/\/[^\s]+$/i;
 
+const ENTITIES: Readonly<Record<string, string>> = {
+  '&nbsp;': ' ', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'",
+};
+
+// Passada única: "&amp;lt;" vira "&lt;", sem decodificar duas vezes.
 function decodeEntities(html: string): string {
-  return html
-    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)));
+  return html.replace(/&(?:nbsp|amp|lt|gt|quot|#\d+);/g, (entity) => {
+    const named = ENTITIES[entity];
+    if (named != null) return named;
+    const code = Number(entity.slice(2, -1));
+    return code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+  });
 }
 
 function htmlToText(html: string): string {
   const withoutJunk = html
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<script[\s\S]*?<\/script\b[^>]*>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style\b[^>]*>/gi, ' ')
+    .replace(/<!--[\s\S]*?--!?>/g, ' ')
     .replace(/<(nav|header|footer|aside|form)[\s\S]*?<\/\1>/gi, ' ');
 
   const blockBreaks = withoutJunk.replace(/<\/(p|div|li|h[1-6]|br)>/gi, '\n');

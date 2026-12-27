@@ -21,16 +21,7 @@ import { getDialogue }        from '../../../utils/dialogue.js';
 import { IRIS_CONFIG_DEFAULTS } from '../../../config/schema.js';
 import type { YoutubeDlConfig } from '../../../config/schema.js';
 import { Gate }        from '../../../utils/gate.js';
-
-interface YtSearchMod {
-  default?: YtSearchFn;
-  (query: string): Promise<YtSearchResult>;
-}
-type YtSearchFn = (query: string) => Promise<YtSearchResult>;
-interface YtSearchResult {
-  videos?: Record<string, unknown>[];
-  all?:    Record<string, unknown>[];
-}
+import { stringify } from '../../../utils/stringify.js';
 
 interface YtdlExecMod {
   default?: YtdlFn;
@@ -105,8 +96,8 @@ async function convertToOpusOgg(inputPath: string): Promise<string | null> {
   // Importação dinâmica de fluent-ffmpeg - mesmo padrão testado em
   // commands/audio/ffmpeg.service.ts (variáveis tipadas explicitamente
   // evitam inferência incorreta do Promise.all com tipos heterogêneos).
-  let ffmpegMod:     { default: unknown } | null = null;
-  let ffmpegPathMod: { path: string }     | null = null;
+  let ffmpegMod:     { default: unknown };
+  let ffmpegPathMod: { path: string };
   try {
     [ffmpegMod, ffmpegPathMod] = await Promise.all([
       import('fluent-ffmpeg') as unknown as Promise<{ default: unknown }>,
@@ -115,7 +106,6 @@ async function convertToOpusOgg(inputPath: string): Promise<string | null> {
   } catch {
     return null;
   }
-  if (ffmpegMod == null || ffmpegPathMod == null) return null;
 
   try {
     const ffmpeg = ffmpegMod.default as {
@@ -155,14 +145,30 @@ const SOCIAL_HOSTS = [
   'soundcloud.com',
 ];
 
-function isURL(s: string): boolean {
-  if (/^https?:\/\//i.test(s)) return true;
-  return SOCIAL_HOSTS.some((h) => s.includes(h));
+/** Hostname de um link, com ou sem `http(s)://`; `null` se não der para interpretar. */
+function hostOf(s: string): string | null {
+  try {
+    return new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
 }
 
-function isSocialUrl(s: string): boolean {
-  const lower = s.toLowerCase();
-  return SOCIAL_HOSTS.some((h) => lower.includes(h)) && !lower.includes('youtube.com') && !lower.includes('youtu.be');
+/** `true` só para o próprio domínio ou um subdomínio dele (não aceita `evil.com/youtube.com`). */
+function isHost(host: string, domains: readonly string[]): boolean {
+  return domains.some((d) => host === d || host.endsWith(`.${d}`));
+}
+
+export function isURL(s: string): boolean {
+  if (/^https?:\/\//i.test(s)) return true;
+  if (/\s/.test(s)) return false;
+  const host = hostOf(s);
+  return host != null && isHost(host, SOCIAL_HOSTS);
+}
+
+export function isSocialUrl(s: string): boolean {
+  const host = hostOf(s);
+  return host != null && isHost(host, SOCIAL_HOSTS) && !isHost(host, ['youtube.com', 'youtu.be']);
 }
 
 function stripFlags(args: readonly string[], flags: string[]): string {
@@ -208,41 +214,47 @@ export function chooseResult(results: readonly VideoInfo[], pick: number | null)
 /** Limita os downloads simultâneos, para não esgotar CPU, disco e banda do servidor. */
 const downloads = new Gate(2);
 
+function text(value: unknown, fallback: string): string {
+  return typeof value === 'string' && value !== '' ? value : fallback;
+}
+
+/** Converte a saída de `yt-dlp --flat-playlist` na lista de vídeos, sem repetidos. */
+export function parseSearchEntries(data: unknown, limit = 5): VideoInfo[] {
+  const entries = (data as { entries?: unknown } | null)?.entries;
+  if (!Array.isArray(entries)) return [];
+
+  const seen = new Set<string>();
+  const out: VideoInfo[] = [];
+  for (const v of entries as (Record<string, unknown> | null)[]) {
+    const id = text(v?.['id'], '');
+    if (v == null || id === '' || seen.has(id)) continue;
+    seen.add(id);
+    out.push({
+      id,
+      title:    text(v['title'], 'Sem título'),
+      url:      `https://youtu.be/${id}`,
+      // Transmissões ao vivo vêm sem duração e ficam com 0.
+      duration: Math.floor(Number(v['duration'] ?? 0)),
+      views:    Number(v['view_count'] ?? 0),
+      channel:  text(v['channel'], text(v['uploader'], 'N/A')),
+    });
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+/** Busca no YouTube pelo próprio yt-dlp (`ytsearchN:`). */
 async function ytSearch(query: string, limit = 5): Promise<VideoInfo[]> {
   try {
-    const mod    = await import('yt-search') as unknown as YtSearchMod;
-    const search = mod.default ?? mod;
-    if (typeof search !== 'function') return [];
-    const r      = await search(query);
-
-    // Legado: result.all contém mix de videos/playlists - filtra somente vídeos
-    const raw: Record<string, unknown>[] = [
-      ...(r.videos ?? []),
-      ...(r.all ?? []),
-    ].filter((v: Record<string, unknown>) =>
-      v['type'] === 'video' || (!v['type'] && v['videoId']),
-    );
-
-    const seen = new Set<string>();
-    const out: VideoInfo[] = [];
-
-    for (const v of raw) {
-      const id = String(v['videoId'] ?? v['id'] ?? '');
-      if (id === "" || seen.has(id)) continue;
-      seen.add(id);
-
-      out.push({
-        id,
-        title:    String(v['title'] ?? 'Sem título'),
-        url:      String(v['url'] ?? `https://youtu.be/${id}`),
-        duration: Number((v['duration'] as Record<string, number> | undefined)?.['seconds'] ?? v['seconds'] ?? 0),
-        views:    Number(v['views'] ?? 0),
-        channel:  String((v['author'] as Record<string, string> | undefined)?.['name'] ?? v['channel'] ?? 'N/A'),
-      });
-
-      if (out.length >= limit) break;
-    }
-    return out;
+    const ytdl = await import('youtube-dl-exec') as unknown as YtdlExecMod;
+    const exec = ytdl.default ?? ytdl;
+    const data = await exec(`ytsearch${limit}:${query}`, {
+      dumpSingleJson: true,
+      flatPlaylist:   true,
+      quiet:          true,
+      noWarnings:     true,
+    });
+    return parseSearchEntries(data, limit);
   } catch {
     return [];
   }
@@ -287,7 +299,7 @@ async function dlAudio(url: string, cfg: YoutubeDlConfig): Promise<DlResult | nu
     return {
       path:     finalPath,
       duration: Number(info['duration'] ?? 0),
-      title:    String(info['title'] ?? 'Áudio'),
+      title:    stringify(info['title'] ?? 'Áudio'),
       size,
       format:   oggPath != null ? 'ogg' : 'mp3',
     };
@@ -336,7 +348,7 @@ async function dlVideo(url: string, cfg: YoutubeDlConfig, isExternalUrl: boolean
     return {
       path:     outPath,
       duration: Number(info['duration'] ?? 0),
-      title:    String(info['title'] ?? 'Vídeo'),
+      title:    stringify(info['title'] ?? 'Vídeo'),
       size,
     };
   } catch { return null; }

@@ -246,7 +246,7 @@ export class UserRepository {
   async update(id: string, server: string, fields: Partial<Omit<UserRecord,'id'|'server'|'created_at'|'updated_at'>>): Promise<void> {
     const IMMUTABLE = new Set(['id', 'server', 'created_at', 'updated_at']);
     const entries = Object.entries(fields).filter(
-      ([k, v]) => v !== undefined && !IMMUTABLE.has(k)
+      ([k, v]) => (v as unknown) !== undefined && !IMMUTABLE.has(k)
     );
     if (entries.length === 0) return;
     const set = entries.map(([k]) => `${k} = ?`).join(', ');
@@ -304,7 +304,7 @@ export class UserRepository {
   /** Remove uma chave de `meta` por completo (ex: `!titulo remover`). */
   async deleteMetaKey(id: string, server: string, key: keyof UserMeta): Promise<void> {
     const current = await this.getMeta(id, server);
-    delete current[key];
+    Reflect.deleteProperty(current, key);
     await this.#db.execute(`UPDATE users SET meta = ? WHERE id = ? AND server = ?`, [JSON.stringify(current), id, server]);
   }
 
@@ -363,7 +363,7 @@ export class GroupRepository {
   /** Remove uma chave de `meta` por completo (ex: `!mural limpar`). */
   async deleteMetaKey(id: string, server: string, key: keyof GroupMeta): Promise<void> {
     const current = await this.getMeta(id, server);
-    delete current[key];
+    Reflect.deleteProperty(current, key);
     await this.#db.execute(`UPDATE groups SET meta = ? WHERE id = ? AND server = ?`, [JSON.stringify(current), id, server]);
   }
 

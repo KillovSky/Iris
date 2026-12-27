@@ -47,7 +47,7 @@ async function handler(ctx: CommandContext): Promise<void> {
       mimeType    = ctx.media.mimetype !== "" ? ctx.media.mimetype : mimeType;
     }
     // 2) Buffer da mensagem citada (pré-baixado pelo dispatcher)
-    else if ((message.quotedMessage as { mediaBuffer?: Buffer } | undefined)?.mediaBuffer) {
+    else if ((message.quotedMessage as { mediaBuffer?: Buffer } | undefined)?.mediaBuffer != null) {
       mediaBuffer = (message.quotedMessage as { mediaBuffer: Buffer }).mediaBuffer;
       mimeType    = ctx.quoted.mimetype !== "" ? ctx.quoted.mimetype : mimeType;
     }

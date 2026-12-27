@@ -5,10 +5,11 @@ import {
   MATERIAL_KEYS, MATERIAL_EMOJIS, type MaterialKey,
   MATERIALS_GROUP, MATERIALS_SERVER,
 } from '../../../utils/modules/materials.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 function pickOne<T>(arr: readonly T[]): T | undefined {
   if (arr.length === 0) return undefined;
-  return arr[Math.floor(Math.random() * arr.length)];
+  return arr[Math.floor(randomFloat() * arr.length)];
 }
 
 function pickN<T>(arr: readonly T[], count: number): T[] {
@@ -16,7 +17,7 @@ function pickN<T>(arr: readonly T[], count: number): T[] {
   const result: T[] = [];
   const n = Math.min(count, pool.length);
   for (let i = 0; i < n; i++) {
-    const idx = Math.floor(Math.random() * (pool.length - i));
+    const idx = Math.floor(randomFloat() * (pool.length - i));
     result.push(pool[idx] as T);
     [pool[idx], pool[pool.length - 1 - i]] = [pool[pool.length - 1 - i] as T, pool[idx] as T];
   }
@@ -26,7 +27,7 @@ function pickN<T>(arr: readonly T[], count: number): T[] {
 function randInt(min: number, max: number): number {
   const lo = Math.ceil(Math.min(min, max));
   const hi = Math.floor(Math.max(min, max));
-  return Math.floor(Math.random() * (hi - lo + 1)) + lo;
+  return Math.floor(randomFloat() * (hi - lo + 1)) + lo;
 }
 
 const FRASES = [
@@ -186,7 +187,7 @@ async function handler(ctx: CommandContext): Promise<void> {
 
     if (confirming) {
       const pending = PENDING_MOD.get(chatId);
-      if (pending == null || pending.action !== action) {
+      if (pending?.action !== action) {
         await session.reply(message, i18n.t('command.random.mod_no_pending'));
         return;
       }
@@ -269,10 +270,9 @@ async function handler(ctx: CommandContext): Promise<void> {
       return;
     }
 
-    const groupRow = await sql.groups.upsert(chatId, 'default');
+    await sql.groups.upsert(chatId, 'default');
     const meta = await sql.groups.getMeta(chatId, 'default');
     const last = meta.randomLottery?.lastDrawAt ?? 0;
-    void groupRow;
 
     if (Date.now() - last < LOJA_COOLDOWN_MS) {
       const remainingH = Math.ceil((LOJA_COOLDOWN_MS - (Date.now() - last)) / 3_600_000);

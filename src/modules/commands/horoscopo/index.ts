@@ -7,6 +7,8 @@
 
 import type { CommandContext }             from '../contracts.js';
 import { getDialogue, getAllDialogues } from '../../../utils/dialogue.js';
+import { randomFloat } from '../../../utils/numbers.js';
+import type { ISqlPlugin } from '../../../plugins/sql/index.js';
 
 interface Signo {
   readonly name:      string;
@@ -49,10 +51,10 @@ function findSigno(input: string): Signo | undefined {
 }
 
 function genNums(): string {
-  return Array.from({ length: 3 }, () => Math.floor(Math.random() * 99) + 1).join(', ');
+  return Array.from({ length: 3 }, () => Math.floor(randomFloat() * 99) + 1).join(', ');
 }
 
-async function buildReading(signo: Signo, sql: import('../../../plugins/sql/index.js').ISqlPlugin, lang: string): Promise<string> {
+async function buildReading(signo: Signo, sql: ISqlPlugin, lang: string): Promise<string> {
   const seed = dayIndex() + signo.name.charCodeAt(0);
 
   const readings  = await getAllDialogues(sql, 'horoscopo', signo.elementKey, lang);

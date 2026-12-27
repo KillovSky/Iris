@@ -27,7 +27,7 @@ function progressiveFeeRate(senderBalance: number): number {
 async function getMaterials(userId: string, sql: CommandContext['sql']): Promise<Record<MaterialKey, number>> {
   const row = await sql.leveling.upsert(userId, 'global');
   const out = {} as Record<MaterialKey, number>;
-  for (const k of MATERIAL_KEYS) out[k] = (row as unknown as Record<MaterialKey, number>)[k] ?? 0;
+  for (const k of MATERIAL_KEYS) out[k] = (row as unknown as Partial<Record<MaterialKey, number>>)[k] ?? 0;
   return out;
 }
 

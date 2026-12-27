@@ -8,6 +8,7 @@ import type {
   Subscription,
 } from '../contracts.js';
 import { EventStream } from '../streams/event-stream.js';
+import { background } from '../../utils/background.js';
 
 abstract class BaseWindow<T> implements IWindowedStream<T> {
   readonly options: Readonly<WindowOptions>;
@@ -73,7 +74,7 @@ export class SlidingWindow<T> extends BaseWindow<T> {
     // Emite a janela atual de forma não-bloqueante
     const snapshot = this.#buffer.map((e) => e.event);
     const startMs  = this.#buffer[0]?.ts ?? now;
-    void this._emit(snapshot, startMs, now);
+    background(this._emit(snapshot, startMs, now));
   }
 
   async flush(): Promise<void> {
@@ -96,7 +97,7 @@ export class TumblingWindow<T> extends BaseWindow<T> {
     super(options, name);
     this.#sizeMs       = options.sizeMs ?? 10_000;
     this.#windowStart  = Date.now();
-    this.#timer        = setInterval(() => void this.flush(), this.#sizeMs).unref();
+    this.#timer        = setInterval(() => { background(this.flush()); }, this.#sizeMs).unref();
   }
 
   feed(event: T): void {
@@ -155,7 +156,7 @@ export class SessionWindow<T> extends BaseWindow<T> {
 
   #resetTimer(): void {
     this.#clearTimer();
-    this.#timer = setTimeout(() => void this.flush(), this.#gapMs);
+    this.#timer = setTimeout(() => { background(this.flush()); }, this.#gapMs);
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     if (this.#timer.unref != null) this.#timer.unref();
   }
@@ -178,7 +179,7 @@ export class CountWindow<T> extends BaseWindow<T> {
 
     // Flush periódico opcional via slideMs como "max wait"
     if (options.slideMs !== undefined && options.slideMs > 0) {
-      this.#timer = setInterval(() => void this.flush(), options.slideMs).unref();
+      this.#timer = setInterval(() => { background(this.flush()); }, options.slideMs).unref();
     }
   }
 

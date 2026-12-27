@@ -5,6 +5,7 @@ import { CepEngine, SYSTEM_STREAMS } from '../../cep/engine/cep-engine.js';
 import type { PluginContext }       from '../../contracts/plugin.js';
 import type { ICepEngine }          from '../../cep/contracts.js';
 import type { BaseEvent }           from '../../contracts/event-bus.js';
+import { background } from '../../utils/background.js';
 
 export interface ICepPlugin {
   readonly engine: ICepEngine;
@@ -36,9 +37,9 @@ export class CepPlugin extends BasePlugin implements ICepPlugin {
     // Bridge bidirecional: EventBus do Kernel → stream 'iris:events'
     // Plugins CEP podem escutar eventos do Kernel via pipeline declarativo
     const eventsStream = this.#engine.getStream<BaseEvent>(SYSTEM_STREAMS.EVENTS);
-    ctx.eventBus.on('kernel:started', (e: BaseEvent) => void eventsStream.emit(e));
-    ctx.eventBus.on('kernel:stopping', (e: BaseEvent) => void eventsStream.emit(e));
-    ctx.eventBus.on('plugin:error', (e: BaseEvent) => void eventsStream.emit(e));
+    ctx.eventBus.on('kernel:started', (e: BaseEvent) => { background(eventsStream.emit(e)); });
+    ctx.eventBus.on('kernel:stopping', (e: BaseEvent) => { background(eventsStream.emit(e)); });
+    ctx.eventBus.on('plugin:error', (e: BaseEvent) => { background(eventsStream.emit(e)); });
 
     this.#engine.startMetricsCollection(30_000);
 

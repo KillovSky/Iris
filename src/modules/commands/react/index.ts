@@ -8,6 +8,7 @@
 //   !react aleatório            → emoji aleatório
 import type { CommandModule, CommandContext } from '../contracts.js';
 import { getVipTier } from '../../../utils/modules/effects.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 // Reações exclusivas de VIP - precisa de pelo menos tier 1 (bronze).
 const VIP_EMOJIS: Record<string, string> = {
@@ -54,7 +55,7 @@ async function handler(ctx: CommandContext): Promise<void> {
   let emoji: string;
 
   if (arg === "" || arg === 'aleatorio' || arg === 'aleatório' || arg === 'random') {
-    emoji = RANDOM_EMOJIS[Math.floor(Math.random() * RANDOM_EMOJIS.length)]!;
+    emoji = RANDOM_EMOJIS[Math.floor(randomFloat() * RANDOM_EMOJIS.length)]!;
   } else if (VIP_EMOJIS[arg] != null) {
     const tier = await getVipTier(message.sender.id, 'default', ctx.sql.general).catch(() => 0);
     if (tier <= 0) {

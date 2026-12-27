@@ -22,6 +22,7 @@ import type { IShell }                 from '../shell/index.js';
 import type { TerminalLogEvent }       from './contracts.js';
 import type { ISqlPlugin }             from '../sql/index.js';
 import type { WhatsappMessage, WhatsappCommandEvent } from './transports/socket-io.gateway.js';
+import { background } from '../../utils/background.js';
 
 export class TerminalPlugin extends BasePlugin {
   readonly meta = {
@@ -204,9 +205,9 @@ export class TerminalPlugin extends BasePlugin {
         };
 
         this.#socketIo?.media.remember(e.message);
-        void buildWaMsg().then((waMsg) => {
+        background(buildWaMsg().then((waMsg) => {
           this.#socketIo?.emitWhatsappMessage(waMsg);
-        });
+        }));
 
         return ctx.eventBus.emit<TerminalLogEvent>({
           type: 'terminal:log', timestamp: Date.now(), level: 'info', message: line,

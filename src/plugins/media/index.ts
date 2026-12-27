@@ -212,7 +212,7 @@ export class MediaPlugin extends BasePlugin implements IMedia {
     if (config.useSharp !== false) {
       try {
         const sharpMod = await import('sharp');
-        this.#processor = new SharpProcessor(sharpMod.default ?? sharpMod);
+        this.#processor = new SharpProcessor((sharpMod as Partial<typeof sharpMod>).default ?? sharpMod);
         ctx.logger.info(ctx.i18n.t('media.processor', { name: 'sharp' }));
       } catch {
         ctx.logger.warn(ctx.i18n.t('media.processor_fallback'));

@@ -1,4 +1,6 @@
-// Interceptor de console do processo para o terminal web.
+// Interceptor de console e logger do processo para o terminal web.
+
+import { subscribeLogs } from '../../../infrastructure/logger/console.adapter.js';
 
 /** Métodos de console interceptados. */
 const INTERCEPTED_METHODS = ['log', 'warn', 'error', 'info', 'debug'] as const;
@@ -11,8 +13,9 @@ export class LogInterceptor {
   readonly #originals = new Map<ConsoleMethod, (...args: unknown[]) => void>();
   #sink:     LogSink | null = null;
   #installed = false;
+  #unsubscribe: (() => void) | null = null;
 
-  /** Instala o interceptor sobre console.*. */
+  /** Instala o interceptor sobre console.* e o logger do framework. */
   install(sink: LogSink): void {
     if (this.#installed) return;
     this.#sink = sink;
@@ -33,6 +36,11 @@ export class LogInterceptor {
       };
     }
 
+    this.#unsubscribe = subscribeLogs(({ level, scope, message, fields }) => {
+      const extra = fields != null && Object.keys(fields).length > 0 ? ` ${safeSerialize(fields)}` : '';
+      this.#sink?.(`[${level.toUpperCase()}] [${scope}] ${message}${extra}`);
+    });
+
     this.#installed = true;
   }
 
@@ -47,6 +55,8 @@ export class LogInterceptor {
       }
     }
 
+    this.#unsubscribe?.();
+    this.#unsubscribe = null;
     this.#originals.clear();
     this.#sink    = null;
     this.#installed = false;
@@ -67,7 +77,7 @@ function safeSerialize(arg: unknown): string {
   if (typeof arg === 'bigint') return arg.toString();
 
   // eslint-disable-next-line @typescript-eslint/no-base-to-string
-  if (typeof arg !== 'object') return String(arg.toString());
+  if (typeof arg !== 'object') return arg.toString();
 
   if (arg instanceof Error) {
     return `${arg.name}: ${arg.message}${arg.stack != null ? `\n${arg.stack}` : ''}`;

@@ -9,6 +9,7 @@ import type { CommandContext } from '../contracts.js';
 import { usageTip }            from '../../../utils/smart-input.js';
 import { ACTIVE_GAME_HANDLERS } from '../../../plugins/game-listener/index.js';
 import { formatMention }       from '../../../utils/jid.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 interface Charade { readonly emoji: string; readonly answers: string[] }
 
@@ -84,7 +85,7 @@ async function handler(ctx: CommandContext): Promise<void> {
       await session.reply(message, i18n.t('command.emojicharadas.already_running'));
       return;
     }
-    const charade = BANK[Math.floor(Math.random() * BANK.length)]!;
+    const charade = BANK[Math.floor(randomFloat() * BANK.length)]!;
     ROUNDS.set(chatId, { charade, startedBy: sender.id, hintUsed: false });
     ACTIVE_GAME_HANDLERS.set(chatId, handleRawAnswer);
     await session.reply(message, i18n.t('command.emojicharadas.started', { emoji: charade.emoji }));

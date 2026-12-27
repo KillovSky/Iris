@@ -38,7 +38,7 @@ export function parseColor(input: string | undefined, fallback: string): string 
   if (/^#?[0-9a-f]{6}$/.test(word)) return word.startsWith('#') ? word : `#${word}`;
   if (/^#?[0-9a-f]{3}$/.test(word)) {
     const hex = word.replace('#', '');
-    return `#${[...hex].map((c) => c + c).join('')}`;
+    return `#${Array.from(hex).map((c) => c + c).join('')}`;
   }
   return COLOR_NAMES[word] ?? fallback;
 }

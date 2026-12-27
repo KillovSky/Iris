@@ -25,7 +25,9 @@ conduzir-te a um ciclo inatingível?" -->
   <img src="https://raw.githubusercontent.com/KillovSky/Iris/main/.github/Banner.png" width="512" height="288" alt="Banner da Íris">
 </p>
 
-<h1 align="center">Projeto Íris - Core v2.0.0 <em>Coffee</em></h1>
+<h1 align="center">Projeto Íris - Core v2.1.0 <em>Coffee</em></h1>
+
+**Português** · [English](Guide-en) · [Español](Guide-es) · [हिन्दी](Guide-hi) · [Bahasa Indonesia](Guide-id) · [العربية](Guide-ar) · [বাংলা](Guide-bn) · [اردو](Guide-ur) · [Русский](Guide-ru) · [Deutsch](Guide-de) · [Français](Guide-fr) · [Italiano](Guide-it) · [Türkçe](Guide-tr)
 
 <p align="center">
   <a href="https://github.com/KillovSky/Iris/blob/main/LICENSE"><img alt="Licença MIT" src="https://img.shields.io/github/license/KillovSky/Iris?color=blue&label=Licença&style=flat-square"></a>

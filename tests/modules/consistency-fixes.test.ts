@@ -69,7 +69,7 @@ describe('textos e registro apontam para coisas que existem', () => {
     }) as unknown as typeof https.get);
     try { await encurtar.handler(ctx); } finally { get.mock.restore(); }
     const reply = sent.find((s) => s.kind === 'reply')?.text ?? '';
-    assert.match(reply, /tinyurl\.com\/abc123/);
+    assert.match(reply, /(?:^|\s)https:\/\/tinyurl\.com\/abc123(?:\s|$)/);
     assert.equal(reply.includes('command.encurtar'), false, 'não pode vazar o nome da chave');
   });
 });

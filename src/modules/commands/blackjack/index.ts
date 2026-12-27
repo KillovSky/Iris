@@ -14,6 +14,7 @@ import type { CommandModule, CommandContext } from '../contracts.js';
 import { groupOnlyReply }                     from '../../../utils/dialogue.js';
 import type { QueryParam }                    from '../../../contracts/database.js';
 import { applyShield }                        from '../../../utils/modules/effects.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 type Suit = '♠' | '♥' | '♦' | '♣';
 type Rank = 'A' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K';
@@ -47,7 +48,7 @@ function buildDeck(): Card[] {
 function shuffleDeck(d: Card[]): Card[] {
   const a = [...d];
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(randomFloat() * (i + 1));
     [a[i], a[j]] = [a[j]!, a[i]!];
   }
   return a;

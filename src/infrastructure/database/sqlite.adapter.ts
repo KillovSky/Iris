@@ -60,7 +60,7 @@ class SQLiteDatabase implements IDatabase {
       const result = this.#db.prepare(sql).run(...params);
       return Promise.resolve({
         affectedRows: result.changes,
-        lastInsertId: result.lastInsertRowid as number | bigint,
+        lastInsertId: result.lastInsertRowid,
       });
     } catch (err) {
       return Promise.reject(this.#wrap(err, sql));

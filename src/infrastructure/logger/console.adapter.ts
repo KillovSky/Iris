@@ -4,6 +4,22 @@ import type { ILogger, ILoggerProvider, LogLevel, LogFields } from '../../contra
 import { irisDisplay, ClassicLogger }                          from '../../core/display.js';
 import type { IDisplay }                                       from '../../core/display.js';
 
+/** Entrada do logger repassada a observadores, como o terminal web. */
+export interface LogRecord {
+  readonly level:   LogLevel;
+  readonly scope:   string;
+  readonly message: string;
+  readonly fields?: LogFields | undefined;
+}
+
+const logListeners = new Set<(record: LogRecord) => void>();
+
+/** Observa os logs do framework. Retorna a função que cancela a inscrição. */
+export function subscribeLogs(listener: (record: LogRecord) => void): () => void {
+  logListeners.add(listener);
+  return () => { logListeners.delete(listener); };
+}
+
 // Resolução tardia - usa ClassicLogger se foi o display ativado no bootstrap
 function resolveDisplay(): IDisplay {
   // ClassicLogger é singleton - se foi instanciado, é porque está em modo clássico
@@ -46,6 +62,15 @@ class ConsoleLogger implements ILogger {
       message,
       ...(fields !== undefined ? { fields: fields } : {}),
     });
+
+    // O display escreve direto no stdout, fora do alcance de quem intercepta console.*.
+    for (const listener of logListeners) {
+      try {
+        listener({ level, scope: this.#scope, message, fields });
+      } catch {
+        // Um observador com falha não pode derrubar quem está registrando o log.
+      }
+    }
   }
 }
 

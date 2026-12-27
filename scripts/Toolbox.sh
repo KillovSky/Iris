@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Toolbox.sh - CLI de gerenciamento da Íris Core v2.0
+# Toolbox.sh - CLI de gerenciamento da Íris v2.0
 #
 # Uso:
 #   bash scripts/Toolbox.sh              → menu interativo
@@ -95,7 +95,7 @@ check_tooling() {
 
 # Ajuda / listagem
 show_help() {
-  iris "Íris Core v2.0 - Toolbox CLI"
+  iris "Íris v2.0 - Toolbox CLI"
   printf "\n"
   printf "Uso:\n"
   printf "  bash scripts/Toolbox.sh              menu interativo\n"
@@ -161,7 +161,7 @@ execute_option() {
 show_menu() {
   clear || true
   printf "\n"
-  iris "Íris Core v2.0 - Coffee"
+  iris "Íris v2.0 - Coffee"
   dim "$(node -v 2>/dev/null || echo '(node não encontrado)') | $(uname -s)"
   printf "\n"
 

@@ -21,7 +21,7 @@ const strings:StringsModule={
   toDataURI(mime,buf){try{if(!Buffer.isBuffer(buf))return{value:'',success:false};return{value:`data:${mime};base64,${buf.toString('base64')}`,success:true};}catch{return{value:'',success:false};}},
   count(t,w){try{return{value:w===''?0:t.split(w).length-1,success:true};}catch{return{value:0,success:false};}},
   findPosition(t,w,at=0){try{return{value:t.indexOf(w,at),success:true};}catch{return{value:-1,success:false};}},
-  shuffle(t){try{const c=[...t];for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j]!,c[i]!];}return{value:c.join(''),success:true};}catch{return{value:t,success:false};}},
+  shuffle(t){try{const c=Array.from(t);for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j]!,c[i]!];}return{value:c.join(''),success:true};}catch{return{value:t,success:false};}},
   stripAccents(t){try{return{value:t.normalize('NFD').replace(RE_D,''),success:true};}catch{return{value:t,success:false};}},
   truncate(t,max=100,suf='...'){try{return{value:t.length<=max?t:t.slice(0,max-suf.length)+suf,success:true};}catch{return{value:t,success:false};}},
   escapeRegex(t){return t.replace(RE_RE,'\\$&');},

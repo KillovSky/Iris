@@ -6,6 +6,7 @@ import { parseConfig }           from '../../utils/config.js';
 import type { PluginContext }    from '../../contracts/plugin.js';
 import type { BaseEvent } from '../../contracts/event-bus.js';
 import type { ISqlPlugin }       from '../sql/index.js';
+import { background } from '../../utils/background.js';
 
 /** Tipos de ação que o scheduler suporta. */
 export type ScheduledActionType =
@@ -91,7 +92,7 @@ export class SchedulerPlugin extends BasePlugin implements IScheduler {
   }
 
   protected override async onStart(ctx: PluginContext): Promise<void> {
-    this.#timer = setInterval(() => void this.tick(), this.#cfg.tickIntervalMs);
+    this.#timer = setInterval(() => { background(this.tick()); }, this.#cfg.tickIntervalMs);
     ctx.logger.info(ctx.i18n.t('scheduler.active'));
   }
 

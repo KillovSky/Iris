@@ -155,7 +155,9 @@ class IrisLoginClient {
         // Login bem-sucedido - redirecionar para o terminal
         const params   = new URLSearchParams(window.location.search);
         const returnTo = params.get('returnTo');
-        window.location.href = (returnTo && returnTo.startsWith('/')) ? returnTo : '/terminal';
+        // Só aceita destino na mesma origem ("//host" e "/\\host" apontam para fora).
+        const target = new URL(returnTo ?? '/terminal', window.location.origin);
+        window.location.href = target.origin === window.location.origin ? target.href : '/terminal';
         return;
       }
 

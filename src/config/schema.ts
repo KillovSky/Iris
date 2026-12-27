@@ -443,7 +443,7 @@ export const IRIS_CONFIG_DEFAULTS: IrisConfig = {
 
   // Terminal / Display
   useDisplay:  true,
-  displayMode: 'post-qr' as 'immediate' | 'post-qr' | 'classic',
+  displayMode: 'post-qr',
 
   // Tasker/Shell
   taskerEval: false,

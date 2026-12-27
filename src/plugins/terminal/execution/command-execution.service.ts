@@ -12,6 +12,7 @@ import type {
   TerminalExecEvent,
   TerminalSession,
 } from '../contracts.js';
+import { stringify } from '../../../utils/stringify.js';
 
 // Tipos
 
@@ -165,7 +166,7 @@ export class CommandExecutionService {
       onChunk?.({ type, data: text + '\n', mode: 'node' });
     };
     const patchedConsole = {
-      log:   (...a: unknown[]) => { emit('out', a.map(v => typeof v === 'object' ? JSON.stringify(v, null, 2) : String(v)).join(' ')); },
+      log:   (...a: unknown[]) => { emit('out', a.map(v => typeof v === 'object' ? JSON.stringify(v, null, 2) : stringify(v)).join(' ')); },
       info:  (...a: unknown[]) => { emit('out', '[INFO] ' + a.map(String).join(' ')); },
       warn:  (...a: unknown[]) => { emit('out', '[WARN] ' + a.map(String).join(' ')); },
       error: (...a: unknown[]) => { emit('err', '[ERR]  ' + a.map(String).join(' ')); },
@@ -185,7 +186,7 @@ export class CommandExecutionService {
       }
       if (value !== undefined && value !== null) {
         // eslint-disable-next-line @typescript-eslint/no-base-to-string
-        const out = typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value.toString());
+        const out = typeof value === 'object' ? JSON.stringify(value, null, 2) : value.toString();
         emit('out', out);
       }
       onChunk?.({ type: 'exit', data: '', exitCode: 0, mode: 'node' });

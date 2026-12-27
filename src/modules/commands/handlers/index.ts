@@ -153,7 +153,7 @@ async function handler(ctx: CommandContext): Promise<void> {
         if (toApply.length > 0) {
           await sql.groups.update(
             chatId, 'default',
-            Object.fromEntries(toApply.map((f) => [f, numVal])) as Partial<GroupRecord>,
+            Object.fromEntries(toApply.map((f) => [f, numVal])),
           );
           logger.info('handlers: features alteradas', { chatId, features: toApply, val: numVal });
         }

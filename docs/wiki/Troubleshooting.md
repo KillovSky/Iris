@@ -29,7 +29,7 @@ npm install
 Se ainda falhar, verifique a versão do Node:
 
 ```bash
-node -v   # deve ser v22.5.0 ou superior
+node -v   # deve ser v22.12.0 ou superior
 ```
 
 ---

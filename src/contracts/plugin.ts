@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unnecessary-type-parameters -- API de localização de serviços: o chamador informa o tipo. */
 // Contratos formais do sistema de plugins da Íris.
 
 import type { ILogger }   from './logger.js';
@@ -35,11 +36,11 @@ export interface PluginMeta {
 /** Registro de serviços - permite que plugins acessem outros plugins sem acoplamento direto. */
 export interface IServiceRegistry {
   /** Retorna a instância de um plugin pelo ID, com tipagem genérica. */
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
+   
   get<T = unknown>(pluginId: string): T;
 
   /** Retorna a instância de um plugin ou `null` se não registrado. */
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
+   
   getOrNull<T = unknown>(pluginId: string): T | null;
 
   /** `true` se o plugin com o ID dado está registrado. */

@@ -1,3 +1,4 @@
+import type { PluginMeta } from '../../contracts/plugin.js';
 // Guarda de segurança - bloqueia todo envio automático não requisitado por comando.
 import type { PluginContext } from '../../contracts/plugin.js';
 import { BasePlugin }        from '../base-plugin.js';
@@ -12,7 +13,7 @@ export type AutoMessageType =
 const activeContexts = new Map<string, number>();
 
 export class MessageGuard extends BasePlugin {
-  override readonly meta: import('../../contracts/plugin.js').PluginMeta = {
+  override readonly meta: PluginMeta = {
     id:          'iris/message-guard',
     version:     '2.0.0',
     description: 'Bloqueia envios automáticos não solicitados.',

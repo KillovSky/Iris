@@ -14,6 +14,7 @@ import {
   describeExpression, parseDiceExpression, rollExpression,
   type DiceExpression, type RollOutcome,
 } from '../../../utils/dice.js';
+import { orElse } from '../../../utils/or-else.js';
 
 const MAX_REPEAT = 10;
 
@@ -116,7 +117,7 @@ async function handler(ctx: CommandContext): Promise<void> {
   }
 
   const expression = request.expression;
-  const skin     = (await sql.users.getMeta(message.sender.id, 'default').catch(() => ({} as Record<string, unknown>))).diceSkin as string | undefined || 'classico';
+  const skin     = orElse((await sql.users.getMeta(message.sender.id, 'default').catch((): Record<string, unknown> => ({}))).diceSkin as string | undefined, 'classico');
   const intro    = await getDialogue(sql, i18n, 'extras', 'wait', 'extras.wait');
   const outcomes = Array.from({ length: request.repeat }, () => rollExpression(expression));
 

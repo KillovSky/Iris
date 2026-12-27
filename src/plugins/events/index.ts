@@ -7,6 +7,7 @@ import type { PluginContext } from '../../contracts/plugin.js';
 import type { BaseEvent }    from '../../contracts/event-bus.js';
 import type { ISqlPlugin }   from '../sql/index.js';
 import type { ISession, IGroupManager } from '../session/contracts.js';
+import { background } from '../../utils/background.js';
 
 export type EventResourceType = 'xp' | 'coin' | 'rubi' | 'diamond';
 
@@ -287,7 +288,7 @@ export class EventsPlugin extends BasePlugin implements IEventsPlugin {
 
     ctx.logger.debug('Próximo evento agendado.', { delayMs: delay });
     this.#cancelTimer();
-    this.#timer = setTimeout(() => void this.#runEventCycle(ctx), delay);
+    this.#timer = setTimeout(() => { background(this.#runEventCycle(ctx)); }, delay);
   }
 
   /** Loop principal: sorteia → executa → aguarda → encerra → reagenda. */
@@ -417,7 +418,7 @@ export class EventsPlugin extends BasePlugin implements IEventsPlugin {
     const endsAtStr = new Date(event.endsAt).toLocaleTimeString('pt-BR', {
       hour: '2-digit', minute: '2-digit',
     });
-    const resourceLabel = RESOURCE_LABEL[event.type] ?? event.type.toUpperCase();
+    const resourceLabel = (RESOURCE_LABEL as Partial<Record<string, string>>)[event.type] ?? event.type.toUpperCase();
 
     return [
       `${def.emoji} *${event.name}* ${def.emoji}`,

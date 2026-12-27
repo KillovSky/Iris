@@ -197,7 +197,7 @@ export function resolveQuotedMedia(
                 ?? extractRawMedia(qMsg.raw, kind)?.mimetype
                 ?? '';
       const rawMedia = extractRawMedia(qMsg.raw, kind);
-      if (rawMedia != null || buf != null) {
+      {
         const detectedKind = rawMedia?.kind ?? 'any';
         if (kind === 'any' || detectedKind === kind) {
           return {
@@ -212,7 +212,7 @@ export function resolveQuotedMedia(
 
     // Tenta extrair URL/directPath do raw
     const rawMedia = extractRawMedia(qMsg.raw, kind);
-    if (rawMedia != null && (rawMedia.url ?? rawMedia.directPath)) {
+    if (rawMedia != null && ((rawMedia.url ?? rawMedia.directPath ?? '') !== '')) {
       return { ...rawMedia, depth };
     }
   }

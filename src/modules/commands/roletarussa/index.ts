@@ -6,6 +6,7 @@
 //   !roletarussa girar      → gira a roleta (mod+ ou quem abriu a rodada)
 import type { CommandContext } from '../contracts.js';
 import { shortJid }            from '../../../utils/jid.js';
+import { randomFloat } from '../../../utils/numbers.js';
 
 const ENTRY_WINDOW_MS = 30_000;
 const MIN_PLAYERS = 2;
@@ -74,7 +75,7 @@ async function handler(ctx: CommandContext): Promise<void> {
     }
 
     const players = [...round.players];
-    const eliminated = players[Math.floor(Math.random() * players.length)]!;
+    const eliminated = players[Math.floor(randomFloat() * players.length)]!;
     ROUNDS.delete(chatId);
 
     await session.replyWithMentions(

@@ -12,6 +12,7 @@ import type { IGroupManager, ISession } from '../session/contracts.js';
 import type { ICepPlugin }         from '../cep/index.js';
 import type { IUniversalIndexer }  from '../indexer/index.js';
 import type { IWindowedStream, WindowResult, Subscription } from '../../cep/contracts.js';
+import { background } from '../../utils/background.js';
 
 export type SpamAction = 'warn' | 'mute' | 'kick' | 'ban' | 'ignore';
 
@@ -96,7 +97,7 @@ export class AntispamPlugin extends BasePlugin {
 
   protected override async onStart(ctx: PluginContext): Promise<void> {
     const messagesStream = this.#cep!.engine.getStream<MessageReceivedEvent>(SYSTEM_STREAMS.MESSAGES);
-    const sub = messagesStream.subscribe((event) => void this.#route(event, ctx));
+    const sub = messagesStream.subscribe((event) => { background(this.#route(event, ctx)); });
     this.#cepSubs.push(sub);
     ctx.logger.info('Anti-spam CEP ativo.');
   }
@@ -147,20 +148,18 @@ export class AntispamPlugin extends BasePlugin {
     const engine     = this.#cep!.engine;
     const streamName = `iris:antispam:${key}`;
 
-    let stream: ReturnType<typeof engine.getStream<AntispamCandidate>>;
     try {
-      stream = engine.getStream<AntispamCandidate>(streamName);
+      engine.getStream<AntispamCandidate>(streamName);
     } catch {
-      stream = engine.createStream<AntispamCandidate>(streamName);
+      engine.createStream<AntispamCandidate>(streamName);
     }
-    void stream;
 
     const win = engine.window<AntispamCandidate>(streamName, {
       strategy: 'sliding',
       sizeMs:   this.#cfg.windowMs,
     });
 
-    const subscription = win.onWindow((result) => void this.#evaluateWindow(result, ctx));
+    const subscription = win.onWindow((result) => { background(this.#evaluateWindow(result, ctx)); });
     this.#cepSubs.push(subscription);
     this.#windows.set(key, win);
     return win;
@@ -189,11 +188,10 @@ export class AntispamPlugin extends BasePlugin {
   }
 
   async #takeAction(
-    action: SpamAction, event: MessageReceivedEvent,
+    action: SpamAction, _event: MessageReceivedEvent,
     userId: string, chatId: string, isGroup: boolean, ctx: PluginContext,
   ): Promise<void> {
     const key = `${chatId}:${userId}`;
-    void event;
 
     switch (action) {
       case 'warn': {
@@ -224,7 +222,7 @@ export class AntispamPlugin extends BasePlugin {
       case 'kick': {
         if (isGroup && this.#groups != null) {
           await this.#groups.updateParticipants(chatId, [userId], 'remove').catch(
-            (err) => { ctx.logger.error('Anti-spam: falha no kick.', { userId, error: String(err) }); },
+            (err: unknown) => { ctx.logger.error('Anti-spam: falha no kick.', { userId, error: String(err) }); },
           );
         }
         this.#windows.get(key)?.dispose();
@@ -266,13 +264,13 @@ export class AntispamPlugin extends BasePlugin {
     await this.#notify(ctx, chatId, userId, 'antispam.ban_user');
     if (this.#sql != null) {
       await this.#sql.users.update(userId, 'default', { ban: 1 }).catch(
-        (err) => { ctx.logger.error('Anti-spam: falha ao banir no DB.', { userId, error: String(err) }); },
+        (err: unknown) => { ctx.logger.error('Anti-spam: falha ao banir no DB.', { userId, error: String(err) }); },
       );
       this.#perms?.invalidate(userId);
     }
     if (isGroup && this.#groups != null) {
       await this.#groups.updateParticipants(chatId, [userId], 'remove').catch(
-        (err) => { ctx.logger.error('Anti-spam: falha ao remover banido.', { userId, error: String(err) }); },
+        (err: unknown) => { ctx.logger.error('Anti-spam: falha ao remover banido.', { userId, error: String(err) }); },
       );
       ctx.logger.warn('Anti-spam: usuário banido e removido.', { userId, chatId });
     }
