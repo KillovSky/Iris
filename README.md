@@ -28,7 +28,7 @@ conduzir-te a um ciclo inatingível?" -->
   <a href="https://linktr.ee/killovsky">Banner por KillovSky</a>
 </p>
 
-<h1 align="center">Projeto Íris - Core v2.1.0 <em>Coffee</em></h1>
+<h1 align="center">Projeto Íris - Core v2.2.0 <em>Skybridge</em></h1>
 
 <p align="center">
 
@@ -48,13 +48,13 @@ conduzir-te a um ciclo inatingível?" -->
 
 ## Sumário
 
-- [Sumário](#sumário)
 - [Sobre](#sobre)
 - [Recursos](#recursos)
 - [Requisitos](#requisitos)
 - [Instalação](#instalação)
   - [Toolbox](#toolbox)
 - [Configuração](#configuração)
+- [Modo ponte](#modo-ponte)
 - [Usando a Íris](#usando-a-íris)
 - [Painel web](#painel-web)
 - [Comandos dinâmicos](#comandos-dinâmicos)
@@ -91,17 +91,18 @@ está no [CHANGELOG](CHANGELOG.md) e a documentação completa fica na
   traduzir novos idiomas.
 - Banco SQLite via `node:sqlite`, com `better-sqlite3` como alternativa.
 - Permissões por nível, antispam, níveis e XP, boas-vindas de grupo, backups e agendador.
+- [Modo ponte](#modo-ponte): só a sessão do WhatsApp e a API.
 - Imagem Docker e testes automatizados no CI.
 
 ## Requisitos
 
-- Node.js 22.12 ou superior
+- Node.js 22.13 ou superior
 - npm 10 ou superior
 - Python 3.10 ou superior (opcional, só para os scripts de idioma)
 
-O `canvas`, o `sharp` e o `better-sqlite3` usam binários nativos. Na maioria dos
-sistemas eles vêm prontos; se a instalação falhar, veja o
-[Troubleshooting](docs/wiki/Troubleshooting.md).
+Os pacotes com binários nativos (`sharp`, `canvas`, `better-sqlite3`, ffmpeg e
+yt-dlp) são opcionais. Onde um deles não instala, a Íris usa o SQLite do Node e o
+ffmpeg do sistema; os comandos que dependem dos demais falham, e o resto funciona.
 
 ## Instalação
 
@@ -163,6 +164,44 @@ Todas as opções estão em `databases/config.example.json` e na página
 [Configuração](docs/wiki/Configuracao.md) da Wiki.
 
 O `config.json` está no `.gitignore`. Não o envie para o repositório.
+
+## Modo ponte
+
+A Íris mantém a sessão do WhatsApp e serve a API (REST, Socket.IO e WebSocket)
+e o painel web. Exibe as mensagens no console e conta as estatísticas.
+Não executa comandos, não roda automações, não envia mensagens por conta própria
+e não marca mensagens como lidas. Use quando a lógica fica em outro programa,
+como um dos plugins satélites.
+
+```bash
+npm run bridge
+```
+
+Também é ativado por `"bridgeMode": true` no `config.json` ou `IRIS_BRIDGE=1`.
+
+O modo ponte não inicia com a senha de exemplo, e `/exec` recusa os modos `node`
+e `repl`. O modo `shell` segue a política do `iris/shell`.
+
+Com o projeto compilado (`npm run build`), a instalação sem pacotes opcionais
+basta:
+
+```bash
+npm ci --omit=dev --omit=optional
+IRIS_SECRET_KEY='uma-senha-longa' node dist/iris.js --bridge
+```
+
+### Variáveis de ambiente
+
+| Variável | Efeito |
+|----------|--------|
+| `IRIS_BRIDGE` | `1` ativa o modo ponte |
+| `IRIS_SECRET_KEY` | Substitui `secretKey` |
+| `IRIS_USER` | Substitui `yourName`, o usuário da API (no modo ponte, `User` se ausente) |
+| `IRIS_HOST` | Endereço de escuta |
+| `IRIS_HTTP_PORT` | Porta HTTP. No modo ponte, `PORT` também vale |
+| `IRIS_CONFIG_PATH` | Caminho do `config.json` |
+
+No modo ponte o `config.json` pode não existir.
 
 ## Usando a Íris
 

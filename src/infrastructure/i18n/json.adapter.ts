@@ -118,8 +118,6 @@ export class I18n implements II18n {
   get defaultLocale(): LocaleCode { return this.#defaultLocale; }
   get availableLocales(): readonly LocaleCode[] { return this.#provider.availableLocales; }
 
-  // Privado
-
   /** Achata um objeto JSON aninhado para um mapa plano com notação de ponto. */
   static #flatten(
     obj: Record<string, unknown>,

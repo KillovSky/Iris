@@ -291,7 +291,6 @@ export function findKing(board: Board, color: Color): [number, number] | null {
 }
 
 function isSquareAttacked(board: Board, r: number, f: number, by: Color): boolean {
-  // Verifica peões
   const dir = by === 'w' ? 1 : -1;
   for (const df of [-1, 1]) {
     const pr = r - dir, pf = f + df;

@@ -30,8 +30,6 @@ export abstract class BasePlugin implements IPlugin {
     return this.#eventBus;
   }
 
-  // Ciclo de vida público (IPlugin)
-
   /** Fase init - armazena infraestrutura e delega para `onInit`. */
   async init(ctx: PluginContext): Promise<void> {
     this.#logger   = ctx.logger;

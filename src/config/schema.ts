@@ -219,6 +219,10 @@ export interface IrisConfig extends Record<string, unknown> {
   /** Chave secreta de acesso owner. */
   readonly secretKey:      string;
 
+  // Modo ponte
+  /** Expõe apenas a sessão e a API: sem comandos, automações ou mensagens automáticas. */
+  readonly bridgeMode:     boolean;
+
   // Prefixos e Comandos
   /** Prefixos de comando reconhecidos. */
   readonly prefixes:           string[];
@@ -344,6 +348,8 @@ export const IRIS_CONFIG_DEFAULTS: IrisConfig = {
   // Controle de acesso
   owner:     ['MyNumber@s.whatsapp.net', 'MyId@lid'],
   secretKey: 'IrisBOT@Root#123',
+
+  bridgeMode: false,
 
   // Prefixos e comandos
   prefixes:             ['!', '/', '\\', '$', '^', '=', '+', '&', ':', ';', '>', '<'],

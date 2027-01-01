@@ -23,7 +23,7 @@
 #    bot@dev@comando[@versão]
 #    Exemplos:
 #      iris@killovsky@antilink@latest
-#      iris@killovsky@antilink@v2.1.0
+#      iris@killovsky@antilink@v2.2.0
 #
 #  Flags globais (podem ser usadas com qualquer comando):
 #    -y, --yes           Confirma automaticamente todos os prompts interativos
@@ -50,7 +50,7 @@
 #
 #  Autor:   KillovSky
 #  Licença: MIT
-#  Versão:  2.0.0
+#  Versão:  2.2.0
 # =============================================================================
 
 # -----------------------------------------------------------------------------
@@ -67,7 +67,7 @@ IFS=$'\n\t'
 # @const SCRIPT_VERSION  Versão semântica do script
 # @const SCRIPT_NAME     Nome canônico do script (sem caminho)
 # @const SCRIPT_DIR      Diretório real do script (resolve symlinks)
-readonly SCRIPT_VERSION='2.0.0'
+readonly SCRIPT_VERSION='2.2.0'
 readonly SCRIPT_NAME="${BASH_SOURCE[0]##*/}"
 readonly SCRIPT_DIR="$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")" && pwd)"
 
@@ -1276,7 +1276,7 @@ list_installed() {
 #
 # @example
 #   install_via_params "iris@killovsky@antilink@latest"
-#   install_via_params "iris@killovsky@antilink@v2.1.0"
+#   install_via_params "iris@killovsky@antilink@v2.2.0"
 install_via_params() {
     local input="${1:?install_via_params: pacote obrigatório}"
     IFS='@' read -ra args <<< "${input}"

@@ -1,4 +1,4 @@
-// Adaptador SQLite usando o módulo nativo `node:sqlite` (Node.js >= 22.5).
+// Adaptador SQLite usando o módulo nativo `node:sqlite` (Node.js >= 22.13).
 
 import type {
   IDatabase,
@@ -105,7 +105,7 @@ export interface NodeSQLiteProviderOptions {
   readonly foreignKeys?: boolean;
 }
 
-/** Provider SQLite usando `node:sqlite` (built-in, Node >= 22.5). */
+/** Provider SQLite usando `node:sqlite` (built-in, Node >= 22.13). */
 export class NodeSQLiteProvider implements IDatabaseProvider {
   readonly #opts: Required<NodeSQLiteProviderOptions>;
 
@@ -119,12 +119,12 @@ export class NodeSQLiteProvider implements IDatabaseProvider {
   async create(filePath: string): Promise<IDatabase> {
     let DatabaseConstructor: NodeSQLiteConstructor | undefined;
     try {
-      // node:sqlite está disponível como experimental desde Node 22.5
+      // node:sqlite está disponível como experimental sem flag desde o Node 22.13
       const mod = await import('node:sqlite') as { DatabaseSync?: NodeSQLiteConstructor; default?: { DatabaseSync?: NodeSQLiteConstructor } };
       DatabaseConstructor = mod.DatabaseSync ?? mod.default?.DatabaseSync;
     } catch {
       throw new Error(
-        'node:sqlite não disponível. Requer Node.js >= 22.5. ' +
+        'node:sqlite não disponível. Requer Node.js >= 22.13. ' +
         'Para versões antigas, use SQLiteProvider (better-sqlite3).',
       );
     }

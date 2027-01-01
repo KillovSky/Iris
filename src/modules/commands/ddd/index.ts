@@ -80,7 +80,6 @@ const DDD_MAP: Record<string, { estado: string; uf: string; cidades: string[] }>
 };
 
 function extractDdd(input: string): string | null {
-  // Extrai DDD de número brasileiro em qualquer formato
   const digits = input.replace(/\D/g, '');
   // Número completo com DDI (55) + DDD
   if (digits.startsWith('55') && digits.length >= 12) {

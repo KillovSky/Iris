@@ -23,7 +23,7 @@ export class MeuPlugin extends BasePlugin implements IMeuPlugin {
     id: 'iris/meu-plugin',
 
     // Versão semântica: MAJOR.MINOR.PATCH
-    version: '2.0.0',
+    version: '2.2.0',
 
     // Descrição do que este plugin faz
     description: 'Template de plugin - substitua por uma descrição real',

@@ -1,6 +1,6 @@
 # Estrutura do Projeto
 
-> Mapa completo de arquivos e pastas do repositório Íris v2.1.0.
+> Mapa completo de arquivos e pastas do repositório Íris v2.2.0.
 
 ## Raiz do Repositório
 
@@ -60,7 +60,7 @@ src/
 │   │   └── console.adapter.ts ← Logger de console (padrão)
 │   └── database/
 │       ├── sqlite.adapter.ts   ← Wrapper better-sqlite3
-│       └── node-sqlite.adapter.ts ← Wrapper node:sqlite nativo (Node ≥ 22.5)
+│       └── node-sqlite.adapter.ts ← Wrapper node:sqlite nativo (Node ≥ 22.13)
 │
 ├── plugins/                ← PLUGINS COM CICLO DE VIDA
 │   ├── base-plugin.ts      ← Classe base com lifecycle hooks

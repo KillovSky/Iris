@@ -110,7 +110,7 @@ async function archiveDir(srcDir: string, destFile: string): Promise<void> {
 export class BackupPlugin extends BasePlugin implements IBackup {
   readonly meta = {
     id:           'iris/backup',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Backup automático com rotação, agendamento e eventos',
     dependencies: [] as string[],
   } as const;
@@ -118,8 +118,6 @@ export class BackupPlugin extends BasePlugin implements IBackup {
   #cfg: Required<BackupConfig>  = { ...DEFAULTS };
   #timer: ReturnType<typeof setInterval> | null = null;
   #ctx:   { logger: PluginContext['logger']; eventBus: PluginContext['eventBus']; i18n: PluginContext['i18n'] } | null = null;
-
-  // Ciclo de vida
 
   protected override async onInit(ctx: PluginContext): Promise<void> {
     const { config } = parseConfig<BackupConfig>(ctx.config, DEFAULTS);

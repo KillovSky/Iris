@@ -86,8 +86,6 @@ export class EventBus implements IEventBus {
     this.#handlers.delete(type);
   }
 
-  // Privado
-
   #register(type: string, fn: EventHandler, once: boolean): EventSubscription {
     const id = Symbol(`${type}:handler`);
     const record: HandlerRecord = { id, fn, once };

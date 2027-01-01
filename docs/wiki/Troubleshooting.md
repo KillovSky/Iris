@@ -29,7 +29,7 @@ npm install
 Se ainda falhar, verifique a versão do Node:
 
 ```bash
-node -v   # deve ser v22.12.0 ou superior
+node -v   # deve ser v22.13.0 ou superior
 ```
 
 ---
@@ -293,30 +293,11 @@ pm2 restart iris
 
 ---
 
-### Login mostra "IP não disponível" ou "IP não detectado"
+### O painel volta para o login depois de entrar
 
-O navegador detecta o IP externo do cliente via `api.ipify.org` antes do login para fazer IP-binding correto da sessão. Se a detecção falhar, a sessão continua funcionando normalmente - apenas o binding fica menos preciso.
-
-**Diagnóstico:**
-
-```bash
-# Verificar se o navegador consegue acessar ipify.org
-# (abre o DevTools → Network e observa a chamada a api.ipify.org)
-
-# Testar manualmente no terminal do servidor
-curl https://api.ipify.org/?format=json
-```
-
-**Causas e soluções:**
-
-| Causa | Solução |
-|-------|---------|
-| Servidor sem saída para internet | Normal em ambientes fechados - não é um erro |
-| Firewall bloqueando `api.ipify.org` | Libere egress para `api.ipify.org:443` ou ignore (funcional) |
-| CSP header ausente | Atualizado na 2.0.0 Coffee - headers CSP corretos são enviados automaticamente |
-| Timeout de rede (> 10s) | Ambiente com alta latência - aumentar `IP_DETECT_TIMEOUT_MS` no `login.js` se necessário |
-
-> O login funciona normalmente mesmo sem IP detectado. O servidor usará o IP que enxerga na conexão TCP para o rate limiting.
+A sessão fica vinculada ao IP que o servidor vê. Se ele muda entre requisições
+(rede móvel, VPN ou proxy que alterna de saída), defina `disableIpBinding: true`
+em `plugins["iris/terminal"]`.
 
 ---
 ### Terminal Web retorna erro 502 atrás de Nginx

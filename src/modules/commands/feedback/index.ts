@@ -27,7 +27,6 @@ async function handler(ctx: CommandContext): Promise<void> {
     return;
   }
 
-  // Obtém o JID do owner via perms
   const ownerJid = process.env['IRIS_OWNER'] ?? process.env['OWNER_JID'] ?? '';
   if (ownerJid === "") {
     await session.reply(message, i18n.t('command.feedback.no_owner'));

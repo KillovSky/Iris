@@ -163,7 +163,7 @@ const DEFAULT_MATERIAL_WINS: Record<string, number> = {
 export class LevelingPlugin extends BasePlugin {
   readonly meta = {
     id:           'iris/leveling',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Sistema de XP e níveis com batching CEP e bulk writes',
     dependencies: ['iris/cep', 'iris/sql', 'iris/permissions'] as string[],
   } as const;
@@ -188,8 +188,6 @@ export class LevelingPlugin extends BasePlugin {
   #events: IEventsPlugin | null = null;
   #cep:    ICepPlugin    | null = null;
   #session: ISession     | null = null;
-
-  // Ciclo de vida
 
   protected override async onInit(ctx: PluginContext): Promise<void> {
     const { config: raw } = parseConfig<LevelingConfig>(ctx.config, {
@@ -324,7 +322,6 @@ export class LevelingPlugin extends BasePlugin {
       byUser.set(g.userId, entry);
     }
 
-    // Processa cada usuário único no lote
     for (const [userId, { xp, chatIds, isGroup }] of byUser) {
       try {
         await this.#sql.users.upsert(userId);
@@ -365,7 +362,6 @@ export class LevelingPlugin extends BasePlugin {
 
           // Anúncio no chat se configurado e sessão disponível
           if (this.#cfg.announceLevelUp && this.#session != null && chatId !== "") {
-            // Verifica se o grupo habilitou anúncios de level-up
             const grpRow = await this.#sql.general
               .queryOne<Record<string, unknown>>(
                 'SELECT announce_level_up FROM group_settings WHERE chat_id=?',

@@ -83,8 +83,6 @@ export class BootLogger {
     else console.log(line);
   }
 
-  // Banner
-
   /** Exibe o banner ASCII art da Íris. */
   banner(version: string): void {
     if (IS_TTY) process.stdout.write('\x1Bc'); // clear screen (ANSI)
@@ -152,8 +150,6 @@ export class BootLogger {
   separator(char = '─', width = 36): void {
     this.#write('info', `  ${C.dim}${char.repeat(width)}${C.reset}`);
   }
-
-  // QR Code
 
   /** Exibe aviso de QR Code (o QR em si é renderizado externamente). */
   qrReady(label = 'Escaneie o QR Code no WhatsApp'): void {
@@ -224,7 +220,6 @@ export class BootLogger {
     this.separator();
     this.#write('info', '');
   }
-  // Privado
 
   #ms(start: number, end: number): string {
     const ms = end - start;

@@ -5,6 +5,8 @@ import { isViewOnce } from './transports/media-store.js';
 import { join }                        from 'node:path';
 import { BasePlugin }                  from '../base-plugin.js';
 import { parseTerminalConfig }         from './config.js';
+import { pluginSettings }              from '../../utils/plugin-config.js';
+import { PUBLIC_SECRETS }              from '../../config/environment.js';
 import { AuthService }                 from './security/auth.service.js';
 import { RateLimitService }            from './security/rate-limit.service.js';
 import { SessionGrantService }         from './security/session-grant.service.js';
@@ -39,9 +41,11 @@ export class TerminalPlugin extends BasePlugin {
   #ws:       WebSocketGateway   | null = null;
 
   protected override async onInit(ctx: PluginContext): Promise<void> {
-    const cfg = parseTerminalConfig(ctx.config);
+    const cfg = parseTerminalConfig(pluginSettings(ctx, this.meta.id));
+    const bridgeMode = ctx.rawConfig.get<boolean>('bridgeMode') === true;
 
     if (!cfg.enabled) {
+      if (bridgeMode) throw new Error('O modo ponte exige o plugin iris/terminal habilitado.');
       ctx.logger.warn('terminal.disabled');
       return;
     }
@@ -56,6 +60,11 @@ export class TerminalPlugin extends BasePlugin {
     if (cfg.operatorUser === '') {
       const rootUser = ctx.rawConfig.get<string>('yourName');
       if (rootUser != null) cfg.operatorUser = rootUser;
+      else if (bridgeMode) cfg.operatorUser = 'User';
+    }
+
+    if (bridgeMode && PUBLIC_SECRETS.includes(cfg.operatorPass)) {
+      throw new Error('Modo ponte: defina IRIS_SECRET_KEY ou "secretKey" no config.json com uma senha própria.');
     }
 
     // Assets do terminal residem em src/ na raiz do projeto - nunca em dist/.
@@ -102,7 +111,7 @@ export class TerminalPlugin extends BasePlugin {
       cfg.hackedAttempts,
       cfg.prankAttempts,
     );
-    const exec        = new CommandExecutionService(shell, ctx.eventBus, cfg.commandTimeoutMs);
+    const exec        = new CommandExecutionService(shell, ctx.eventBus, cfg.commandTimeoutMs, bridgeMode);
     const socketIo    = new SocketIoGateway(sessions, auth, exec, audit);
     const ws          = new WebSocketGateway(sessions, auth, audit, exec);
     const staticFiles = new FilesystemStaticProvider(publicDir);

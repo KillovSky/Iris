@@ -41,7 +41,7 @@ const EVENT_KIND = 'autopilot-event-suggestion';
 export class AutopilotPlugin extends BasePlugin implements IAutopilot {
   override readonly meta = {
     id:           'iris/autopilot',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Recursos automáticos opt-in: auto-loteria, alertas, sugestão de eventos/jogos (e opcionalmente auto-tradução/transcrição de alto risco).',
     dependencies: ['iris/sql', 'iris/scheduler', 'iris/session'] as string[],
   } as const;

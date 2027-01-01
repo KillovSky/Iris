@@ -19,8 +19,6 @@ export function getBaileysSocketConfig(): Partial<SocketConfig> {
     // Delay de retry (será exponencial: 100ms, 200ms, 400ms...)
     retryRequestDelayMs: 100,
 
-    // QR Code
-
     // Tempo máximo para ler QR code
     qrTimeout: 120_000,
 

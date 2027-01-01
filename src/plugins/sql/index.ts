@@ -79,7 +79,7 @@ interface SqlConfig {
 export class SqlPlugin extends BasePlugin implements ISqlPlugin {
   readonly meta = {
     id:           'iris/sql',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Gerenciamento de banco de dados SQLite',
     dependencies: [] as string[],
   } as const;
@@ -109,8 +109,6 @@ export class SqlPlugin extends BasePlugin implements ISqlPlugin {
     this.#provider = provider;
   }
 
-  // ISqlPlugin
-
   get general():    IDatabase                  { return this.#assertDb(this.#general,   'general');   }
   get dialoguesDb(): IDatabase                 { return this.#assertDb(this.#dialogues, 'dialogues'); }
   get extras():     IDatabase                  { return this.#assertDb(this.#extras,    'extras');    }
@@ -126,8 +124,6 @@ export class SqlPlugin extends BasePlugin implements ISqlPlugin {
   get botConfig():  BotConfigRepository        { return this.#assertRepo(this.#botConfig, 'botConfig'); }
   get giveaways():  GiveawayRepository         { return this.#assertRepo(this.#giveaway,  'giveaways'); }
   get systemUi():   SystemUiRepository          { return this.#assertRepo(this.#systemUi,  'systemUi');  }
-
-  // Ciclo de vida
 
   protected override async onInit(ctx: PluginContext): Promise<void> {
     const { config: cfg } = parseConfig<SqlConfig>(ctx.config, { databaseDir: './databases', generalDb: 'general.db', dialoguesDb: 'dialogues.db', extrasDb: 'extras.db', wal: true });
@@ -183,8 +179,6 @@ export class SqlPlugin extends BasePlugin implements ISqlPlugin {
     this.#shop      = null;
     this.#giveaway  = null;
   }
-
-  // Privado
 
   async #applySchemas(): Promise<void> {
     for (const sql of Object.values(GENERAL_SCHEMA))   await this.#general!.execute(sql);

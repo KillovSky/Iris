@@ -50,7 +50,7 @@ serão fechadas com explicação.
 
 ### Requisitos
 
-- Node.js ≥ 22.5.0
+- Node.js ≥ 22.13.0
 - npm ≥ 10.0.0
 - Git
 
@@ -207,7 +207,7 @@ import type { PluginContext } from '../../contracts/plugin.js';
 export class MeuPlugin extends BasePlugin {
   readonly meta = {
     id:           'iris/meu-plugin',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Descrição do plugin',
     dependencies: [] as string[],
   } as const;

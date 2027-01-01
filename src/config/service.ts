@@ -22,16 +22,16 @@ export class IrisConfigService {
       }));
     }
 
-    if (unknownKeys.length > 0) {
+    // `plugins`, `iris/<plugin>` e anotações `_*` são válidos, mas não fazem parte de `IrisConfig`.
+    const unrecognized = unknownKeys.filter((key) => !key.startsWith('iris/') && !key.startsWith('_') && key !== 'plugins');
+    if (unrecognized.length > 0) {
       console.warn(formatLogLine('warn', 'config', 'Chaves desconhecidas em config.json — ignoradas.', {
-        chaves: unknownKeys,
+        chaves: unrecognized,
       }));
     }
 
     this.#config = config;
   }
-
-  // Factory
 
   /** Cria um `IrisConfigService` a partir do `IConfig` carregado pelo bootstrap. */
   static fromProvider(provider: IConfig): IrisConfigService {
@@ -40,8 +40,6 @@ export class IrisConfigService {
     const raw  = IrisConfigService.#unflatten(flat);
     return new IrisConfigService(raw);
   }
-
-  // Privado
 
   /** Reconstrói um objeto aninhado a partir de chaves dot-notation. */
   static #unflatten(flat: Record<string, unknown>): Record<string, unknown> {
@@ -69,8 +67,6 @@ export class IrisConfigService {
   static fromRaw(raw: Readonly<Record<string, unknown>>): IrisConfigService {
     return new IrisConfigService(raw);
   }
-
-  // Acesso tipado
 
   /** Retorna o valor de uma chave com tipo inferido de `IrisConfig`. */
   get<K extends keyof IrisConfig>(key: K): IrisConfig[K] {

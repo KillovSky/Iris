@@ -80,7 +80,7 @@ interface ConnectionConfig {
 export class ConnectionPlugin extends BasePlugin {
   readonly meta = {
     id:           'iris/connection',
-    version:      '1.1.0',
+    version:      '2.2.0',
     description:  'Gerenciamento de estado de conexão e ciclo de vida da sessão',
     dependencies: ['iris/session'] as string[],
   } as const;
@@ -98,7 +98,6 @@ export class ConnectionPlugin extends BasePlugin {
 
     this.#subs.push(
 
-      // QR Code
       ctx.eventBus.on<SessionQrEvent>('session:qr', async (event) => {
         ctx.logger.info('QR Code gerado — aguardando escaneamento.', { action: 'scan-whatsapp' });
 
@@ -115,13 +114,11 @@ export class ConnectionPlugin extends BasePlugin {
         }
       }),
 
-      // Pairing Code
       ctx.eventBus.on<SessionPairingCodeEvent>('session:pairing-code', (event) => {
         ctx.logger.info('Código de pareamento gerado.', { code: event.code });
         renderPairingCode(event.code);
       }),
 
-      // Conectado
       ctx.eventBus.on<SessionConnectedEvent>('session:connected', async (event) => {
         ctx.logger.info('Conexão estabelecida.', { botId: event.botId, name: event.displayName });
 
@@ -135,7 +132,7 @@ export class ConnectionPlugin extends BasePlugin {
           // tomar conta do stdout (evita artefatos visuais)
           await new Promise<void>((r) => setTimeout(r, 300));
 
-          irisDisplay.init({ version: '2.1.0' });
+          irisDisplay.init({ version: '2.2.0' });
           ctx.logger.info('IrisDisplay iniciado (pós-QR).', { displayMode });
         }
 
@@ -146,7 +143,6 @@ export class ConnectionPlugin extends BasePlugin {
         });
       }),
 
-      // Desconectado
       ctx.eventBus.on<SessionDisconnectedEvent>('session:disconnected', async (event) => {
         ctx.logger.warn('Sessão desconectada.', {
           reason: event.reason,

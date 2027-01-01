@@ -22,7 +22,7 @@ export interface CepMetricsEvent extends BaseEvent {
 export class CepPlugin extends BasePlugin implements ICepPlugin {
   readonly meta = {
     id:           'iris/cep',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Motor CEP — streams, janelas temporais, correlação de eventos',
     dependencies: [] as string[],
   } as const;

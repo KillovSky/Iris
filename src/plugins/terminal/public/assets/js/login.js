@@ -2,14 +2,6 @@
 
 'use strict';
 
-// Constantes
-
-/** Tempo máximo para detectar o IP externo antes de continuar sem ele. */
-const IP_DETECT_TIMEOUT_MS = 10000;
-
-/** URL do serviço de IP externo - chamado pelo browser, nunca pelo servidor. */
-const IPIFY_URL = 'https://api.ipify.org/?format=json';
-
 // Cliente de Login
 
 class IrisLoginClient {
@@ -25,13 +17,6 @@ class IrisLoginClient {
   #forgot = null;
   /** @type {HTMLElement|null} */
   #error = null;
-  /** @type {HTMLElement|null} */
-  #ipStatus = null;
-
-  /** IP externo detectado pelo browser via ipify.org. */
-  #clientIp = '';
-  /** Indica se a detecção de IP já foi tentada. */
-  #ipResolved = false;
 
   init() {
     this.#username = /** @type {HTMLInputElement} */ (document.getElementById('username'));
@@ -40,7 +25,6 @@ class IrisLoginClient {
     this.#submit   = /** @type {HTMLButtonElement} */ (document.getElementById('login-submit'));
     this.#forgot   = /** @type {HTMLButtonElement} */ (document.getElementById('forgot-password'));
     this.#error    = document.getElementById('login-error');
-    this.#ipStatus = document.getElementById('ip-status');
 
     if (!this.#username || !this.#password || !this.#submit) {
       console.error('[IrisLogin] Elementos obrigatórios não encontrados no DOM.');
@@ -58,49 +42,6 @@ class IrisLoginClient {
         void this.#handleSubmit();
       }
     });
-
-    // Detectar IP externo em background assim que a página carrega.
-    // O browser acessa ipify.org diretamente - a Íris nunca faz essa chamada.
-    void this.#detectExternalIp();
-  }
-
-  // Detecção de IP (browser → ipify.org, nunca servidor → ipify)
-
-  async #detectExternalIp() {
-    this.#updateIpStatus('detecting');
-    try {
-      const controller = new AbortController();
-      const timer      = setTimeout(() => controller.abort(), IP_DETECT_TIMEOUT_MS);
-
-      const res  = await fetch(IPIFY_URL, { signal: controller.signal });
-      clearTimeout(timer);
-
-      if (res.ok) {
-        const data = /** @type {{ ip?: string }} */ (await res.json());
-        if (typeof data.ip === 'string' && data.ip.length > 0) {
-          this.#clientIp = data.ip;
-          this.#updateIpStatus('ok', data.ip);
-        }
-      }
-    } catch {
-      // Timeout ou erro de rede - continuar sem IP binding
-      // O servidor usará o IP que ele enxerga (pode ser IP do proxy)
-      this.#updateIpStatus('unavailable');
-    } finally {
-      this.#ipResolved = true;
-    }
-  }
-
-  /** @param {'detecting'|'ok'|'unavailable'} state @param {string} [ip] */
-  #updateIpStatus(state, ip) {
-    if (!this.#ipStatus) return;
-    const msgs = {
-      detecting:   '🔍 Detectando IP externo…',
-      ok:          `✅ IP detectado: ${ip ?? ''}`,
-      unavailable: '⚠️ IP não detectado - sessão pode ser menos estável',
-    };
-    this.#ipStatus.textContent = msgs[state] ?? '';
-    this.#ipStatus.className   = `ip-status ip-status-${state}`;
   }
 
   // Submit
@@ -114,11 +55,6 @@ class IrisLoginClient {
       return;
     }
 
-    // Aguardar detecção de IP se ainda não concluiu (máx 1s extra)
-    if (!this.#ipResolved) {
-      await new Promise(r => setTimeout(r, Math.min(1000, IP_DETECT_TIMEOUT_MS)));
-    }
-
     this.#setLoading(true);
     this.#hideError();
 
@@ -126,9 +62,7 @@ class IrisLoginClient {
       const response = await fetch('/login', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        // Enviamos o clientIp detectado pelo browser para IP binding correto.
-        // Se vazio, o servidor usa o IP que ele enxerga na conexão.
-        body:    JSON.stringify({ username, password, clientIp: this.#clientIp }),
+        body:    JSON.stringify({ username, password }),
         // redirect: 'manual' garante que não seguimos redirects 302 silenciosamente.
         // O servidor retorna JSON com { stage } e o cliente faz o redirect.
         redirect: 'manual',

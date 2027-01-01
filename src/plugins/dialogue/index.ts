@@ -64,7 +64,7 @@ interface DialogueConfig {
 export class DialoguePlugin extends BasePlugin {
   readonly meta = {
     id:           'iris/dialogue',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Respostas naturais multi-idioma via SQLite',
     dependencies: ['iris/sql', 'iris/session'] as string[],
   } as const;
@@ -73,8 +73,6 @@ export class DialoguePlugin extends BasePlugin {
   readonly #personalityCache = new Map<string, PersonalityRow>();
   #cfg: DialogueConfig = {};
   #sql: ISqlPlugin | null = null;
-
-  // API pública (usada por outros plugins/comandos)
 
   async findResponse(text: string, lang: string, persona: string): Promise<string | null> {
     if (this.#sql == null) return null;
@@ -120,8 +118,6 @@ export class DialoguePlugin extends BasePlugin {
     });
   }
 
-  // Ciclo de vida
-
   protected override async onInit(ctx: PluginContext): Promise<void> {
     const { config: dialogCfg } = parseConfig<DialogueConfig>(pluginSettings(ctx, 'iris/dialogue'), { defaultLang: 'pt-BR', persona: 'default', useFts: true, minInputLength: 2, autoRespond: false, respondInGroups: true, groupResponseRate: 0.3 });
     this.#cfg = dialogCfg;
@@ -159,12 +155,9 @@ export class DialoguePlugin extends BasePlugin {
     this.#personalityCache.clear();
   }
 
-  // Privado
-
   /** Busca resposta nos arquivos de locales como último fallback. */
   #findLocalesFallback(text: string, ctx: PluginContext): string | null {
     try {
-      // Verifica se existe chave de diálogo no sistema i18n
       const key = `dialogue.responses.${text.slice(0, 30).replace(/\s+/g, '_')}`;
       const val = ctx.i18n.t(key);
       // i18n retorna a chave se não encontrar - verifica se foi encontrada

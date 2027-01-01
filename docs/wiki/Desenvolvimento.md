@@ -1,6 +1,6 @@
 # Guia de Desenvolvimento
 
-> Aprenda a criar comandos e plugins para a Íris 2.1.0 *Coffee*.
+> Aprenda a criar comandos e plugins para a Íris 2.2.0 *Skybridge*.
 
 ## Sumário
 
@@ -235,7 +235,7 @@ import type { PluginContext }  from '../../contracts/plugin.js';
 export class MeuPlugin extends BasePlugin {
   readonly meta = {
     id:           'iris/meu-plugin',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Plugin de exemplo',
     dependencies: ['iris/sql'] as string[],  // plugins que precisam estar prontos antes
   } as const;

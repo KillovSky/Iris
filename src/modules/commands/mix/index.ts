@@ -345,7 +345,6 @@ async function handleRawAnswer(
     // Completou forca - cai no check de resposta completa abaixo
   }
 
-  // Verifica resposta completa
   if (answer !== game.original.toLowerCase()) {
     // "Quase lá!" - reage (sem nova mensagem, evita spam/ban) quando a resposta
     // erra por só 1 caractere numa palavra com tamanho razoável.
@@ -427,7 +426,6 @@ async function startGame(ctx: CommandContext, forceMode?: GameMode): Promise<voi
   };
   GAMES.set(chatId, state);
 
-  // Registra handler no GameListenerPlugin para respostas sem prefixo
   ACTIVE_GAME_HANDLERS.set(chatId, handleRawAnswer);
 
   await initTable(ctx);

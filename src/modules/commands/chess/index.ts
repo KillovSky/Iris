@@ -252,7 +252,6 @@ async function handler(ctx: CommandContext): Promise<void> {
           return;
         }
 
-        // Verifica se é a vez do jogador
         const isPlayerTurn =
           (game.state.turn === 'w' && game.playerOne === userId) ||
           (game.state.turn === 'b' && game.playerTwo === userId);
@@ -278,7 +277,6 @@ async function handler(ctx: CommandContext): Promise<void> {
           return;
         }
 
-        // Aplica jogada do jogador
         const sanPlayer = moveToSAN(game.state, move, legal);
         game.state = applyMove(game.state, move);
         game.history.push(sanPlayer);
@@ -286,7 +284,6 @@ async function handler(ctx: CommandContext): Promise<void> {
         delete game.drawOffer;
         game.lastMoveAt = Date.now();
 
-        // Verifica fim de jogo após jogada do player
         const endResult = checkEndState(game, userId, message.sender.id);
         if (endResult != null) {
           const { text, mentions } = await buildEndMessage(endResult, game);

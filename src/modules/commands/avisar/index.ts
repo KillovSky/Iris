@@ -91,7 +91,6 @@ async function handler(ctx: CommandContext): Promise<void> {
     return;
   }
 
-  // Busca grupos e monta a confirmação
   const groups = await sql.general.query<{ id: string }>(
     'SELECT id FROM groups WHERE ignore_group = 0 OR ignore_group IS NULL',
   ).catch(() => [] as { id: string }[]);

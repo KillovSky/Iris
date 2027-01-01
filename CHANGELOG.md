@@ -24,6 +24,34 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [2.2.0] - 2027-01-01 - *Skybridge*
+
+**Atenção ao atualizar:** o Node.js mínimo passou para **22.13**. As opções de
+`plugins["iris/terminal"]` no `config.json`, antes ignoradas, agora valem;
+confira `host`, portas e `trustProxy`.
+
+### Adicionado
+
+- Modo ponte (`--bridge`, `bridgeMode` ou `IRIS_BRIDGE=1`)
+- Variáveis `IRIS_SECRET_KEY`, `IRIS_USER`, `IRIS_HOST` e `IRIS_HTTP_PORT`
+- Estado da conexão com o WhatsApp em `/health`
+- Mensagens e estatísticas no console também no modo ponte
+
+### Alterado
+
+- Pacotes nativos passaram a ser opcionais, e as restrições de `os` e `cpu` saíram
+- O intervalo de reconexão cresce até 60 s quando não há rede
+- O login do painel não consulta mais o `api.ipify.org`
+
+### Corrigido
+
+- Opções de `iris/terminal` dentro de `plugins` eram ignoradas
+- A Íris não iniciava fora da pasta do projeto
+- Sem `config.json`, o assistente de primeira execução não chegava a abrir
+- Painel web ausente no pacote npm
+- O painel voltava para o login em loop com `trustProxy: false`
+- Com `trustProxy: false`, o IP informado pelo navegador permitia contornar o bloqueio por tentativas
+
 ## [2.1.0] - 2026-12-27 - *Coffee*
 
 Correções de segurança, a volta da página clássica e ajustes de instalação.
@@ -181,6 +209,7 @@ plugins mudaram. Veja "Migrando da 1.x" no fim desta entrada.
 
 ---
 
+[2.2.0]: https://github.com/KillovSky/Iris/releases/tag/v2.2.0
 [2.1.0]: https://github.com/KillovSky/Iris/releases/tag/v2.1.0
 [2.0.0]: https://github.com/KillovSky/Iris/releases/tag/v2.0.0
 [1.2.0]: https://github.com/KillovSky/Iris/releases/tag/v1.2.0

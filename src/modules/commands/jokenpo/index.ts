@@ -66,11 +66,9 @@ async function handler(ctx: CommandContext): Promise<void> {
     suffix = ' *-2 coins* 😬';
   }
 
-  // Busca mensagem de resultado no banco
   const rows       = await getAllDialogues(sql, 'jokenpo', result, lang);
   const resultLine = (pickRandom(rows)?.response ?? '...') + suffix;
 
-  // Aplica coins
   if (coinsDelta !== 0) {
     try {
       await sql.users.upsert(userId, 'default');

@@ -17,7 +17,6 @@ async function handler(ctx: CommandContext): Promise<void> {
   const chatId  = message.chat.id;
   const prefix  = message.prefix ?? '!';
 
-  // Carrega todos os comandos do registry
   const cmdList = Object.entries(COMMAND_REGISTRY).map(([name, entry]) => ({
     name:     name.toLowerCase(),
     aliases:  entry.alias,
@@ -25,7 +24,6 @@ async function handler(ctx: CommandContext): Promise<void> {
     category: (entry as unknown as Record<string, unknown>)['category'] as string | undefined ?? 'misc',
   }));
 
-  // Busca por texto
   const searchIdx = argl.indexOf('--search') !== -1
     ? argl.indexOf('--search')
     : argl.indexOf('-s') !== -1 ? argl.indexOf('-s') : -1;
@@ -119,7 +117,6 @@ async function handler(ctx: CommandContext): Promise<void> {
       return;
     }
 
-    // Verifica se é uma categoria
     const matchedCat = Object.keys(CATEGORY_META).find(
       (k) => k === query || CATEGORY_META[k]?.label.toLowerCase().includes(query) === true,
     );

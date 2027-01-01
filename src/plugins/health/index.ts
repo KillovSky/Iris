@@ -22,7 +22,7 @@ export interface HealthCheckResponseEvent extends BaseEvent {
 export class HealthPlugin extends BasePlugin {
   readonly meta = {
     id:          'iris/health',
-    version:     '2.0.0',
+    version:     '2.2.0',
     description: 'Monitoramento de saúde do sistema',
     dependencies: [] as string[],
   } as const;
@@ -34,7 +34,6 @@ export class HealthPlugin extends BasePlugin {
   #startedAt = 0;
 
   protected override async onInit(ctx: PluginContext): Promise<void> {
-    // Valida configuração antes de iniciar
     const intervalMs = ctx.config['healthCheckIntervalMs'];
     if (intervalMs !== undefined && typeof intervalMs !== 'number') {
       throw new TypeError(
@@ -61,7 +60,6 @@ export class HealthPlugin extends BasePlugin {
   }
 
   protected override async onStop(_ctx: PluginContext): Promise<void> {
-    // Remove handler - para de responder a novas requisições
     this.#subscription?.unsubscribe();
     this.#subscription = null;
   }
@@ -71,8 +69,6 @@ export class HealthPlugin extends BasePlugin {
     this.#subscription?.unsubscribe();
     this.#subscription = null;
   }
-
-  // Privado
 
   #buildResponse(): HealthCheckResponseEvent {
     const memUsage = process.memoryUsage();

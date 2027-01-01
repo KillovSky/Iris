@@ -72,7 +72,7 @@ interface PermissionsConfig {
 export class PermissionsPlugin extends BasePlugin implements IPermissions {
   readonly meta = {
     id:           'iris/permissions',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Sistema de permissões por nível de usuário',
     dependencies: ['iris/sql'] as string[],
   } as const;
@@ -142,8 +142,6 @@ export class PermissionsPlugin extends BasePlugin implements IPermissions {
     return false;
   }
 
-  // Ciclo de vida
-
   protected override async onInit(ctx: PluginContext): Promise<void> {
     // cacheTtlMs: configuração local do plugin (não existe no schema global)
     const { config: cfg } = parseConfig<PermissionsConfig>(ctx.config, { cacheTtlMs: 30_000 });
@@ -175,8 +173,6 @@ export class PermissionsPlugin extends BasePlugin implements IPermissions {
     this.#cache.clear();
     this.#sql = null;
   }
-
-  // Privado
 
   #cacheAndReturn(userId: string, result: PermissionResult): PermissionResult {
     this.#cache.set(userId, { result, expiresAt: Date.now() + this.#cacheTtlMs });

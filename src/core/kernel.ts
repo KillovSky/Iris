@@ -65,8 +65,6 @@ export class Kernel {
     };
   }
 
-  // API Pública
-
   /** Registra um plugin no Kernel. */
   register(plugin: IPlugin): this {
     const { id } = plugin.meta;
@@ -177,8 +175,6 @@ export class Kernel {
   snapshot(): ReadonlyMap<string, Readonly<PluginRecord>> {
     return this.#plugins;
   }
-
-  // Privado
 
   /** Resolve a ordem de inicialização usando o Algoritmo de Kahn. */
   #resolveDependencyOrder(): string[] {

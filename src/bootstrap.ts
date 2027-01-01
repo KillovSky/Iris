@@ -19,6 +19,7 @@ import { ConsoleLoggerProvider }      from './infrastructure/logger/console.adap
 import { JsonConfigProvider }         from './infrastructure/config/json.adapter.js';
 import { JsonI18nProvider, I18n }     from './infrastructure/i18n/json.adapter.js';
 import { IrisConfigService }          from './config/service.js';
+import { environmentOverrides }       from './config/environment.js';
 import { CepPlugin }                  from './plugins/cep/plugin.js';
 import { HealthPlugin }               from './plugins/health/index.js';
 import { IndexerPlugin }              from './plugins/indexer/index.js';
@@ -58,6 +59,55 @@ export interface BootstrapOptions {
   toleratePluginErrors?: boolean;
   lifecycleTimeoutMs?:   number;
   extraPlugins?:         IPlugin[];
+  /** Mesmo efeito de `bridgeMode: true` no config ou `IRIS_BRIDGE=1`. */
+  bridge?:               boolean;
+}
+
+/** Somente o necessário para manter a sessão do WhatsApp e servir a API. */
+function registerBridgePlugins(kernel: Kernel): void {
+  kernel
+    .register(new LauncherPlugin())
+    .register(new HealthPlugin())
+    .register(new SqlPlugin())
+    .register(new SessionPlugin())
+    .register(new ConnectionPlugin())
+    .register(new MessagingPlugin({ observeOnly: true }))
+    .register(new ShellPlugin())
+    .register(new TerminalPlugin())
+    .register(new UpdateCheckerPlugin())
+    .register(new WatchdogPlugin())
+    .register(new BackupPlugin());
+}
+
+function registerAllPlugins(kernel: Kernel): void {
+  kernel
+    .register(new LauncherPlugin())
+    .register(new HealthPlugin())
+    .register(new SqlPlugin())
+    .register(new CepPlugin())
+    .register(new IndexerPlugin())
+    .register(new PermissionsPlugin())
+    .register(new SessionPlugin())
+    .register(new ConnectionPlugin())
+    .register(new TerminalPlugin())
+    .register(new AntispamPlugin())
+    .register(new LevelingPlugin())
+    .register(new GroupsPlugin())
+    .register(new DialoguePlugin())
+    .register(new GameListenerPlugin())
+    .register(new DynamicCommandsPlugin())
+    .register(new MessagingPlugin())
+    .register(new ReloadPlugin())
+    .register(new MediaPlugin())
+    .register(new AiPlugin())
+    .register(new SafeBootPlugin())
+    .register(new UpdateCheckerPlugin())
+    .register(new WatchdogPlugin())
+    .register(new ShellPlugin())
+    .register(new BackupPlugin())
+    .register(new SchedulerPlugin())
+    .register(new AutopilotPlugin())
+    .register(new EventsPlugin());
 }
 
 /** Cria, configura e retorna um Kernel pronto para `start()`. */
@@ -77,13 +127,13 @@ export async function bootstrap(opts: BootstrapOptions = {}): Promise<Kernel> {
     toleratePluginErrors = false,
     lifecycleTimeoutMs   = 10_000,
     extraPlugins         = [],
+    bridge               = false,
   } = opts;
 
   // Logger de bootstrap - usado para logs estruturados durante o processo de boot
   const boot = new BootLogger();
 
-  // Banner de inicialização
-  boot.banner('2.1.0');
+  boot.banner('2.2.0');
 
   // Antes de `init()` (modo post-qr), o display mantém os logs em buffer.
   const bootSink: BootLogSink = (level, line) => {
@@ -99,19 +149,27 @@ export async function bootstrap(opts: BootstrapOptions = {}): Promise<Kernel> {
   const loggerProvider = new ConsoleLoggerProvider({ minLevel: logLevel });
 
   try {
+    const overrides = environmentOverrides(process.env, bridge);
+    // Sem arquivo só há como prosseguir se o assistente puder criá-lo ou se o ambiente bastar.
+    const optional = process.stdin.isTTY || overrides['bridgeMode'] === true;
     const configProvider = new JsonConfigProvider({
       filePath: pathResolve(configPath),
+      optional,
+      overrides,
     });
     let rawConfig = await configProvider.load();
+    const bridgeMode = rawConfig.get<boolean>('bridgeMode') === true;
 
     // Roda antes da inicialização, com o terminal livre. Sem efeito se o dono já estiver configurado.
-    await runWizardIfNeeded(pathResolve(configPath), rawConfig.toObject());
-    rawConfig = await configProvider.load();
+    // O modo ponte não usa dono nem prefixos, então não há o que perguntar.
+    if (!bridgeMode) {
+      await runWizardIfNeeded(pathResolve(configPath), rawConfig.toObject());
+      rawConfig = await configProvider.load();
+    }
 
     const configService = IrisConfigService.fromProvider(rawConfig);
     boot.success('Carregando configuração');
 
-    // Display init agora que temos o config
     const useDisplay  = (configService.get('useDisplay')  as boolean  | undefined) ?? true;
     const displayMode = (configService.get('displayMode') as string   | undefined) ?? 'post-qr';
 
@@ -119,10 +177,10 @@ export async function bootstrap(opts: BootstrapOptions = {}): Promise<Kernel> {
       // Modo classic: ClassicLogger puro - sem blessed, sem interceptação de stdout.
       // Ideal para Docker, PM2, systemd, CI/CD, debug e quem prefere logs lineares.
       activeDisplay = ClassicLogger.getInstance();
-      activeDisplay.init({ version: '2.1.0' });
+      activeDisplay.init({ version: '2.2.0' });
     } else if (displayMode === 'immediate') {
       // Comportamento imediato - inicia o blessed com QR (pode ficar ilegível)
-      irisDisplay.init({ version: '2.1.0' });
+      irisDisplay.init({ version: '2.2.0' });
     }
     // Se displayMode === 'post-qr' (padrão), a ConnectionPlugin chama
     // irisDisplay.init() somente após session:connected, deixando o QR livre.
@@ -138,7 +196,6 @@ export async function bootstrap(opts: BootstrapOptions = {}): Promise<Kernel> {
     const eventBus = new EventBus(loggerProvider.forScope('event-bus'));
     boot.success('Criando Event Bus');
 
-    // Kernel
     boot.start('Inicializando Kernel');
     const deps: KernelDeps = { loggerProvider, eventBus, config: rawConfig, i18n, rootPath, rawConfig };
     const kernelOpts: KernelOptions = { toleratePluginErrors, lifecycleTimeoutMs };
@@ -148,46 +205,18 @@ export async function bootstrap(opts: BootstrapOptions = {}): Promise<Kernel> {
     kernel.provideService('iris/config', configService);
     boot.success('Inicializando Kernel');
 
-    // Plugins
     boot.start('Registrando plugins');
-    kernel
-      .register(new LauncherPlugin())
-      .register(new HealthPlugin())
-      .register(new SqlPlugin())
-      .register(new CepPlugin())
-      .register(new IndexerPlugin())
-      .register(new PermissionsPlugin())
-      .register(new SessionPlugin())
-      .register(new ConnectionPlugin())
-      .register(new TerminalPlugin())
-      .register(new AntispamPlugin())
-      .register(new LevelingPlugin())
-      .register(new GroupsPlugin())
-      .register(new DialoguePlugin())
-      .register(new GameListenerPlugin())
-      .register(new DynamicCommandsPlugin())
-      .register(new MessagingPlugin())
-      .register(new ReloadPlugin())
-      .register(new MediaPlugin())
-      .register(new AiPlugin())
-      .register(new SafeBootPlugin())
-      .register(new UpdateCheckerPlugin())
-      .register(new WatchdogPlugin())
-      .register(new ShellPlugin())
-      .register(new BackupPlugin())
-      .register(new SchedulerPlugin())
-      .register(new AutopilotPlugin())
-      .register(new EventsPlugin());
+    if (bridgeMode) registerBridgePlugins(kernel);
+    else registerAllPlugins(kernel);
 
     for (const plugin of extraPlugins) {
       kernel.register(plugin);
     }
 
     const pluginCount = kernel.snapshot().size;
-    boot.success('Registrando plugins', `${pluginCount} plugins carregados`);
+    boot.success('Registrando plugins', `${pluginCount} plugins carregados${bridgeMode ? ' (modo ponte)' : ''}`);
     irisDisplay.setPluginCount(pluginCount);
 
-    // Resumo final
     const metrics = getSystemMetrics();
     boot.summary({
       pluginsLoaded: pluginCount,

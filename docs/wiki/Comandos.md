@@ -1,6 +1,6 @@
 # Comandos Disponíveis
 
-> Lista dos comandos incluídos na Íris 2.1.0 *Coffee*. Os exemplos usam o prefixo `!`, que é o do `databases/config.json` fornecido; ele pode ser trocado em `prefixes`.
+> Lista dos comandos incluídos na Íris 2.2.0 *Skybridge*. Os exemplos usam o prefixo `!`, que é o do `databases/config.json` fornecido; ele pode ser trocado em `prefixes`.
 
 A tabela é gerada a partir do `COMMAND_REGISTRY` (`src/modules/commands/registry/`). Cada linha é um comando, com o nome principal e seus aliases. Para ver as opções de um comando no chat, use `!ajuda <comando>`; `!menu` lista tudo por categoria.
 

@@ -20,7 +20,7 @@ export const ACTIVE_GAME_HANDLERS = new Map<string, GameAnswerHandler>();
 export class GameListenerPlugin extends BasePlugin {
   readonly meta = {
     id:           'iris/game-listener',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Intercepta respostas de jogos em grupos sem necessidade de prefixo',
     dependencies: ['iris/session', 'iris/sql'] as string[],
   } as const;

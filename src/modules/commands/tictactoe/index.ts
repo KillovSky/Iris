@@ -259,7 +259,6 @@ async function handler(ctx: CommandContext): Promise<void> {
         return;
       }
 
-      // Verifica turno
       const isMyTurn =
         (game.turn === 'X' && game.playerX === userId) ||
         (game.turn === 'O' && game.playerO === userId);

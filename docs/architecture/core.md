@@ -1,4 +1,4 @@
-# Íris - Arquitetura v2.0 (Coffee)
+# Íris - Arquitetura v2.2.0 (Skybridge)
 
 ## Princípio Central: Gateway Universal via Indexer
 

@@ -28,7 +28,7 @@ function providerMap(value: unknown): Record<string, ProviderSettings | undefine
 export class AiPlugin extends BasePlugin {
   readonly meta = {
     id:           'iris/ai',
-    version:      '1.0.0',
+    version:      '2.2.0',
     description:  'IA de texto e imagem com vários provedores e fallback',
     dependencies: [] as string[],
   } as const;

@@ -70,7 +70,7 @@ interface ShellConfig {
 
 const DEFAULTS: Required<ShellConfig> = {
   timeoutMs:       30_000,
-  shell:           '/bin/sh',
+  shell:           'sh',
   allowedCommands: ['echo', 'ls', 'cat', 'find', 'grep', 'wc', 'date', 'uptime', 'df', 'free'],
   enabled:         false,
   maxOutputBytes:  512_000,
@@ -79,14 +79,12 @@ const DEFAULTS: Required<ShellConfig> = {
 export class ShellPlugin extends BasePlugin implements IShell {
   readonly meta = {
     id:          'iris/shell',
-    version:     '2.0.0',
+    version:     '2.2.0',
     description: 'Execução segura de comandos shell com allowlist e timeout',
     dependencies: [] as string[],
   } as const;
 
   #cfg: Required<ShellConfig> = { ...DEFAULTS };
-
-  // Ciclo de vida
 
   protected override async onInit(ctx: PluginContext): Promise<void> {
     const { config } = parseConfig<ShellConfig>(ctx.config, DEFAULTS);

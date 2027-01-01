@@ -159,8 +159,6 @@ export class DependencyChecker {
     return lines.join('\n');
   }
 
-  // Privado
-
   async #checkOne(prog: ProgramDefinition): Promise<ProgramCheckResult> {
     try {
       if (prog.versionCmd != null) {

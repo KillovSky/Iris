@@ -98,8 +98,6 @@ class SQLiteDatabase implements IDatabase {
     return Promise.resolve();
   }
 
-  // Privado
-
   #wrap(err: unknown, sql: string): Error {
     const msg = err instanceof Error ? err.message : String(err);
     const wrapped = new Error(`SQLite [${this.#path}]: ${msg}\nSQL: ${sql}`);

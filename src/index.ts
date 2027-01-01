@@ -17,7 +17,6 @@ export type {
   KernelStoppedEvent,
   PluginStateChangedEvent,
   PluginErrorEvent,
-  // Plugin
   PluginState,
   PluginMeta,
   PluginContext,
@@ -70,7 +69,6 @@ export type { JsonConfigOptions } from './infrastructure/index.js';
 export { JsonI18nProvider, I18n } from './infrastructure/index.js';
 export type { JsonI18nProviderOptions, I18nOptions } from './infrastructure/index.js';
 
-// Plugins - base e exemplos
 export { BasePlugin, HealthPlugin } from './plugins/index.js';
 export type {
   HealthCheckRequestEvent,

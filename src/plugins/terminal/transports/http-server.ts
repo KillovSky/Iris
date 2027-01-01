@@ -115,8 +115,6 @@ export class TerminalHttpServer {
     this.#https = null;
   }
 
-  // Roteador
-
   async #route(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? '/', 'http://localhost');
 
@@ -135,7 +133,6 @@ export class TerminalHttpServer {
       return this.#serveStatic(res, url.pathname);
     }
 
-    // Páginas HTML
     if (req.method === 'GET') {
       if (url.pathname === '/' || url.pathname === '/home') {
         return this.#serveStatic(res, 'pages/home.html');
@@ -185,31 +182,29 @@ export class TerminalHttpServer {
       }
     }
 
-    // API pública
-    if (req.method === 'GET'  && url.pathname === '/health')     { this.#json(res, 200, { ok: true, scope: 'terminal' }); return; }
+    if (req.method === 'GET'  && url.pathname === '/health')     {
+      this.#json(res, 200, { ok: true, scope: 'terminal', whatsapp: this.#deps.sessionPlugin?.state ?? 'unavailable' });
+      return;
+    }
     if (req.method === 'GET'  && url.pathname === '/api/shell-info') { this.#apiShellInfo(req, res); return; }
     if (req.method === 'GET'  && url.pathname === '/api/stats')      { this.#apiStats(req, res); return; }
     if (req.method === 'GET'  && url.pathname === '/stats') {
       if (this.#getValidSession(req) == null) { this.#redirect(res, '/login'); return; }
       return this.#serveStatic(res, 'pages/stats.html');
     }
-    // O IP do cliente é detectado no navegador, em assets/js/login.js.
     if (req.method === 'GET'  && url.pathname === '/api/my-ip')   { this.#json(res, 200, { ip: this.#clientIp(req) }); return; }
     if (req.method === 'POST' && url.pathname === '/login')       return this.#login(req, res);
     if (req.method === 'POST' && url.pathname === '/logout')      return this.#logout(req, res);
 
-    // API autenticada
     if (req.method === 'POST'   && url.pathname === '/exec')                return this.#exec(req, res);
     if (req.method === 'GET'    && url.pathname === '/api/logs')            return this.#apiLogs(req, res);
     if (req.method === 'GET'    && url.pathname === '/api/config')          return this.#apiConfigGet(req, res);
     if (req.method === 'PUT'    && url.pathname === '/api/config')          return this.#apiConfigPut(req, res);
     if (req.method === 'GET'    && url.pathname === '/api/iris-config')     return this.#apiIrisConfigGet(req, res);
     if (req.method === 'PUT'    && url.pathname === '/api/iris-config')     return this.#apiIrisConfigPut(req, res);
-    // Gerenciamento de IPs
     if (req.method === 'GET'    && url.pathname === '/api/ips')             return this.#apiIpsGet(req, res);
     if (req.method === 'DELETE' && url.pathname.startsWith('/api/ips'))     return this.#apiIpsDelete(req, res, url);
 
-    // Dashboard: gestão de grupos
     if (req.method === 'GET'    && url.pathname === '/api/dashboard/groups')              return this.#apiDashboardGroups(req, res);
     if (req.method === 'GET'    && url.pathname.startsWith('/api/dashboard/groups/'))     return this.#apiDashboardGroupDetail(req, res, url);
     if (req.method === 'PATCH'  && url.pathname.startsWith('/api/dashboard/groups/'))     return this.#apiDashboardGroupPatch(req, res, url);
@@ -218,7 +213,6 @@ export class TerminalHttpServer {
     if (req.method === 'GET'    && url.pathname === '/api/dashboard/last-messages')       return this.#apiDashboardLastMessages(req, res);
     if (req.method === 'GET'    && url.pathname === '/api/dashboard/media')               return this.#apiDashboardMedia(req, res, url);
     if (req.method === 'GET'    && url.pathname.startsWith('/api/dashboard/profile/'))    return this.#apiDashboardMemberProfile(req, res, url);
-    // Dashboard: envio de mensagens
     if (req.method === 'POST'   && url.pathname === '/api/dashboard/send')               return this.#apiDashboardSend(req, res);
     if (req.method === 'POST'   && url.pathname === '/api/dashboard/send-media')         return this.#apiDashboardSendMedia(req, res);
     if (req.method === 'POST'   && url.pathname === '/api/dashboard/send-to-any')        return this.#apiDashboardSendToAny(req, res);
@@ -227,7 +221,6 @@ export class TerminalHttpServer {
     if (req.method === 'POST'   && url.pathname === '/api/dashboard/edit-message')       return this.#apiDashboardEditMessage(req, res);
     if (req.method === 'POST'   && url.pathname === '/api/dashboard/pin-message')        return this.#apiDashboardPinMessage(req, res);
     if (req.method === 'GET'    && url.pathname === '/api/dashboard/group-participants') return this.#apiDashboardGroupParticipants(req, res, url);
-    // Rotas Baileys extras
     if (req.method === 'POST'   && url.pathname === '/api/dashboard/forward')           return this.#apiDashboardForward(req, res);
     if (req.method === 'POST'   && url.pathname === '/api/dashboard/read')              return this.#apiDashboardMarkRead(req, res);
     if (req.method === 'POST'   && url.pathname === '/api/dashboard/presence')          return this.#apiDashboardPresence(req, res);
@@ -244,7 +237,6 @@ export class TerminalHttpServer {
     if (req.method === 'POST'   && url.pathname === '/api/dashboard/channels/follow')    return this.#apiDashboardChannelFollow(req, res);
     if (req.method === 'POST'   && url.pathname === '/api/dashboard/communities/create') return this.#apiDashboardCommunityCreate(req, res);
 
-    // Compatibilidade
     if (req.method === 'POST' && url.pathname === '/send' && this.#deps.config.legacyCompat) {
       return this.#legacySend(req, res);
     }
@@ -252,32 +244,14 @@ export class TerminalHttpServer {
     this.#json(res, 404, { ok: false, error: 'Not found' });
   }
 
-  // Handlers
-
   async #login(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    const serverIp = this.#clientIp(req);
+    const ip   = this.#clientIp(req);
+    const body = parseJsonBody<{ username?: string; password?: string }>(await this.#readBody(req));
 
-    const body = parseJsonBody<{ username?: string; password?: string; clientIp?: string }>(await this.#readBody(req));
-
-    // IP binding:
-    // - disableIpBinding: não faz binding (sessão válida em qualquer IP)
-    // - trustProxy=true:  usa serverIp (IP extraído do XFF pelo servidor) - garante
-    //   que o mesmo IP seja visto nos GETs seguintes, onde não há body.clientIp.
-    //   body.clientIp (ipify.org) pode diferir do XFF causando loop infinito de redirect.
-    // - trustProxy=false: usa body.clientIp detectado pelo browser via ipify.org
-    //   (acesso direto sem proxy - XFF não é confiável, mas o IP real do body é)
-    const bindIp = this.#deps.config.disableIpBinding
-      ? 'unbound'
-      : (this.#deps.config.trustProxy
-          ? serverIp
-          : (typeof body?.clientIp === 'string' && body.clientIp.length > 0
-              ? body.clientIp
-              : serverIp));
-
-    // Rate limiting usa o mesmo IP resolvido para o binding - garante que o
-    // cliente externo seja rastreado corretamente, não o IP interno do servidor.
-    const ip   = bindIp === 'unbound' ? serverIp : bindIp;
-    const rate = this.#deps.rateLimit.check(ip);
+    // Só o IP visto pelo servidor: as requisições seguintes são conferidas contra ele, e um valor
+    // informado pelo cliente também permitiria trocar de IP a cada tentativa de senha.
+    const bindIp = this.#deps.config.disableIpBinding ? 'unbound' : ip;
+    const rate   = this.#deps.rateLimit.check(ip);
 
     // O estágio vai no JSON e o cliente redireciona: um 302 seria seguido pelo fetch sem aviso.
     if (rate.stage !== 'ok') {
@@ -531,8 +505,6 @@ export class TerminalHttpServer {
     }
   }
 
-  // Utilitários
-
   /** Retorna sessão válida para a requisição atual, validando IP e HMAC. */
   #getValidSession(req: IncomingMessage): TerminalSession | null {
     const sid     = this.#extractSessionId(req);
@@ -555,15 +527,13 @@ export class TerminalHttpServer {
 
     // CSP permissiva o suficiente para:
     // - Carregar fontes do Google Fonts (login e home usam Orbitron/Share Tech Mono)
-    // - Chamar https://api.ipify.org no browser para detectar IP externo do cliente
-    //   (necessário pois se o servidor chamasse, retornaria o IP da própria máquina)
     // - Scripts inline (terminal.js usa eval-like patterns para o Node.js REPL)
     res.setHeader('Content-Security-Policy', [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src https://fonts.gstatic.com data:",
-      "connect-src 'self' https://api.ipify.org wss: ws:",
+      "connect-src 'self' wss: ws:",
       "img-src 'self' data: blob:",
       "frame-ancestors 'none'",
     ].join('; '));
@@ -783,8 +753,6 @@ export class TerminalHttpServer {
       });
     });
   }
-
-  // Dashboard API
 
   #requireAuth(req: IncomingMessage, res: ServerResponse): boolean {
     if (this.#getValidSession(req) == null) {
@@ -1193,7 +1161,6 @@ export class TerminalHttpServer {
     const chatId = body?.['chatId'] as string | undefined;
     if (chatId == null) { this.#json(res, 400, { ok: false, error: 'chatId required' }); return; }
     try {
-      // Envia presença de leitura via sendPresence
       await this.#deps.sessionPlugin.sendPresence(chatId, 'available');
       this.#json(res, 200, { ok: true });
     } catch (err) {

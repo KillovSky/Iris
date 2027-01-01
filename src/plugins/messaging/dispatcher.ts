@@ -315,7 +315,6 @@ export class MessagingDispatcher {
       ).unref();
     }
 
-    // Cria tabela de stats de mensagens na inicialização
     background(this.#ensureMessageStatsTable());
   }
 
@@ -416,7 +415,6 @@ export class MessagingDispatcher {
         return;
       }
 
-      // Busca sugestão fuzzy no registry completo
       const suggestion = this.#findClosestCommand(command);
       const prefix     = message.prefix ?? '!';
       const replyText  = suggestion != null

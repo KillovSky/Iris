@@ -54,8 +54,6 @@ export class PathGuard {
     }
   }
 
-  // Privado
-
   #assert(resolved: string, label: string): void {
     const inside =
       resolved === this.#baseDir ||

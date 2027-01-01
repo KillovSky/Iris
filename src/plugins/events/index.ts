@@ -138,7 +138,7 @@ interface EventRow {
 export class EventsPlugin extends BasePlugin implements IEventsPlugin {
   readonly meta = {
     id:           'iris/events',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Sistema de eventos de raridade com multiplicadores de recursos',
     dependencies: ['iris/sql', 'iris/session'] as string[],
   } as const;
@@ -148,8 +148,6 @@ export class EventsPlugin extends BasePlugin implements IEventsPlugin {
   #session: (ISession & IGroupManager) | null  = null;
   #timer:   ReturnType<typeof setTimeout> | null = null;
   #active:  ActiveEvent | null                 = null;
-
-  // Ciclo de vida
 
   protected override async onInit(ctx: PluginContext): Promise<void> {
     const { config } = parseConfig<EventsConfig>(ctx.config, {
@@ -161,7 +159,6 @@ export class EventsPlugin extends BasePlugin implements IEventsPlugin {
     this.#sql     = ctx.services.get<ISqlPlugin>('iris/sql');
     this.#session = ctx.services.get<ISession & IGroupManager>('iris/session');
 
-    // Registra este plugin no ServiceRegistry para outros plugins usarem
     ctx.services.register('iris/events', this);
 
     await this.#ensureSchema();
@@ -390,7 +387,6 @@ export class EventsPlugin extends BasePlugin implements IEventsPlugin {
         if (notified.includes(group.id)) continue;
         try {
           const msg = this.#buildAnnouncement(event, def);
-          // Verifica se o grupo habilitou anúncios de eventos
           const grpCfg = await this.#sql.general
             .queryOne<Record<string,unknown>>('SELECT * FROM group_settings WHERE chat_id=?', [group.id])
             .catch(() => null);

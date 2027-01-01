@@ -59,7 +59,6 @@ function safeParse(expr: string): number {
 
 /** Extrai expressão matemática de um texto qualquer (remove palavras comuns). */
 function extractExpression(text: string): string {
-  // Remove palavras de contexto comuns antes da expressão
   return text
     .replace(/^(quanto[eé]?\s+(é|e|da|da[rs]?|fica|vale|tem)?\s*)/i, '')
     .replace(/^(calcul[ae]r?\s+)/i, '')
@@ -76,7 +75,6 @@ async function handler(ctx: CommandContext): Promise<void> {
     return;
   }
 
-  // Extrai expressão de args ou mensagem citada
   const { text: rawText, origin } = extractText(ctx, 0);
 
   if (rawText === "") {
