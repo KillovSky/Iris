@@ -52,8 +52,6 @@ class JsonConfig implements IConfig {
     return this.#data;
   }
 
-  // Privado
-
   /** Normaliza o JSON de entrada para um mapa plano de chaves com notação de ponto. */
   static #normalize(
     obj: Record<string, unknown>,
@@ -98,24 +96,31 @@ class JsonConfig implements IConfig {
 export interface JsonConfigOptions {
   /** Caminho para o arquivo JSON de configuração. */
   filePath: string;
+  /** Trata arquivo inexistente como configuração vazia. JSON inválido continua sendo erro. */
+  optional?: boolean;
+  /** Chaves em notação de ponto que têm prioridade sobre o arquivo. */
+  overrides?: Readonly<Record<string, ConfigValue>>;
 }
 
 /** Provider de configuração que lê um arquivo JSON do disco. */
 export class JsonConfigProvider implements IConfigProvider {
-  readonly #filePath: string;
+  readonly #opts: JsonConfigOptions;
 
   constructor(opts: JsonConfigOptions) {
-    this.#filePath = opts.filePath;
+    this.#opts = opts;
   }
 
   /** Lê e parseia o arquivo JSON. */
   async load(): Promise<IConfig> {
+    const { filePath, optional = false, overrides = {} } = this.#opts;
+    let data: Record<string, unknown> = {};
     try {
-      const raw  = await readFile(this.#filePath, 'utf-8');
-      const data = JSON.parse(raw) as Record<string, unknown>;
-      return new JsonConfig(data as Record<string, ConfigValue>);
+      data = JSON.parse(await readFile(filePath, 'utf-8')) as Record<string, unknown>;
     } catch (cause) {
-      throw new ConfigLoadError(this.#filePath, cause);
+      const missing = (cause as NodeJS.ErrnoException).code === 'ENOENT';
+      if (!optional || !missing) throw new ConfigLoadError(filePath, cause);
     }
+    // Os overrides entram como chaves planas, por isso vencem o objeto aninhado do arquivo.
+    return new JsonConfig({ ...data, ...overrides } as Record<string, ConfigValue>);
   }
 }

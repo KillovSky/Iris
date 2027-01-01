@@ -41,7 +41,6 @@ const RANDOM_EMOJIS = [
 ];
 
 function extractEmoji(text: string): string | null {
-  // Extrai qualquer emoji do texto
   const emojiRe = /\p{Emoji_Presentation}|\p{Emoji}\uFE0F/u;
   const m = emojiRe.exec(text);
   return m?.[0] ?? null;

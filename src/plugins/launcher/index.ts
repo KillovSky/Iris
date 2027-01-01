@@ -18,7 +18,7 @@ interface LauncherConfig {
 export class LauncherPlugin extends BasePlugin {
   readonly meta = {
     id:           'iris/launcher',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Verificação de pré-requisitos e banner de inicialização',
     dependencies: [] as string[],
   } as const;

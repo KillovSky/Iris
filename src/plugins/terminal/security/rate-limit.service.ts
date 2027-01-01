@@ -96,8 +96,6 @@ export class RateLimitService {
     this.#entries.delete(key);
   }
 
-  // Gerenciamento de IPs
-
   /** Retorna snapshot somente-leitura de todos os IPs rastreados. */
   listEntries(): ReadonlyMap<string, Readonly<Entry>> {
     return this.#entries;
@@ -123,8 +121,6 @@ export class RateLimitService {
     }
     return removed;
   }
-
-  // Acesso aos thresholds (para uso externo - ex: login handler)
 
   /** Retorna os thresholds configurados (somente-leitura). */
   get thresholds(): Readonly<RateLimitThresholds> {

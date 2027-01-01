@@ -60,7 +60,8 @@ function detectShell(): { bin: string; flag: string; label: string } {
     return { bin: 'cmd.exe', flag: '/c', label: 'cmd' };
   }
   if (existsSync('/bin/bash')) return { bin: '/bin/bash', flag: '-c', label: 'bash' };
-  return { bin: '/bin/sh', flag: '-c', label: 'sh' };
+  // Pelo PATH: o Termux não tem /bin/sh.
+  return { bin: 'sh', flag: '-c', label: 'sh' };
 }
 
 const SHELL = detectShell();
@@ -85,7 +86,11 @@ export class CommandExecutionService {
   readonly #nodeCtx: Context;
   readonly #active   = new Map<number, ActiveProcess>();
 
-  constructor(shell: IShell, bus: IEventBus, defaultTimeoutMs: number) {
+  /** `node` e `repl` não passam pela política do shell; o modo ponte os recusa. */
+  readonly #shellOnly: boolean;
+
+  constructor(shell: IShell, bus: IEventBus, defaultTimeoutMs: number, shellOnly = false) {
+    this.#shellOnly = shellOnly;
     this.#shell   = shell;
     this.#bus     = bus;
     this.#timeout = defaultTimeoutMs;
@@ -106,6 +111,12 @@ export class CommandExecutionService {
       return this.#fail(msg, request.mode ?? 'shell');
     }
     const mode    = request.mode ?? 'shell';
+    if (this.#shellOnly && mode !== 'shell') {
+      const msg = `Modo "${mode}" desativado no modo ponte.`;
+      onChunk?.({ type: 'err', data: msg + '\n', mode });
+      onChunk?.({ type: 'exit', data: '', exitCode: -1, mode });
+      return this.#fail(msg, mode);
+    }
     const timeout = request.timeoutMs ?? this.#timeout;
     const t0      = Date.now();
     let result: ExecResult;
@@ -139,8 +150,6 @@ export class CommandExecutionService {
     } catch { return false; }
   }
 
-  // Shell
-
   async #runShell(cmd: string, cwd: string | undefined, timeoutMs: number, session: TerminalSession, onChunk?: ChunkCallback): Promise<ExecResult> {
     if (!this.#shell.isAllowed(cmd)) {
       const msg = 'Comando bloqueado pela política de segurança.';
@@ -156,8 +165,6 @@ export class CommandExecutionService {
     }
     return this.#spawnStreaming({ bin: SHELL.bin, args: [SHELL.flag, cmd], ...(cwd !== undefined ? { cwd } : {}), timeoutMs, mode: 'shell', session, onChunk, shellInfo: SHELL.label });
   }
-
-  // Node.js vm
 
   async #runNode(code: string, timeoutMs: number, onChunk?: ChunkCallback): Promise<ExecResult> {
     const lines: string[] = [];
@@ -199,8 +206,6 @@ export class CommandExecutionService {
     }
   }
 
-  // REPL genérico
-
   async #runRepl(code: string, bin: string, cwd: string | undefined, timeoutMs: number, session: TerminalSession, onChunk?: ChunkCallback): Promise<ExecResult> {
     const binBase = bin.toLowerCase().split(/[/\\]/).pop() ?? bin;
     if (BLOCKED_REPL.has(binBase)) {
@@ -211,8 +216,6 @@ export class CommandExecutionService {
     }
     return this.#spawnStreaming({ bin, args: ['-c', code], ...(cwd !== undefined ? { cwd } : {}), timeoutMs, mode: 'repl', session, ...(onChunk !== undefined ? { onChunk } : {}) });
   }
-
-  // Spawn com streaming + stdin
 
   #spawnStreaming(opts: {
     bin:        string;

@@ -385,14 +385,4 @@ body::before {
 
 /* Status de IP na tela de login ──────────────────────────────────── */
 
-.ip-status {
-  font-size: 0.78rem;
-  margin-top: 8px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  text-align: center;
-}
 
-.ip-status-detecting  { color: #aaa; background: rgba(255,255,255,0.05); }
-.ip-status-ok         { color: #7dff8a; background: rgba(125,255,138,0.07); }
-.ip-status-unavailable { color: #f0c040; background: rgba(240,192,64,0.08); }

@@ -675,7 +675,6 @@ export async function buildMessageContext(
       .find((w) => Object.values(aliasValues).some((arr) => arr.includes(w)));
     if (embedded != null) command = embedded;
 
-    // Remove menção e comando do body
     rawBody = rawBody
       .replace(new RegExp(opts.botName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '')
       .replace(new RegExp(command.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '')
@@ -693,7 +692,6 @@ export async function buildMessageContext(
     cmdArgs = [];
   }
 
-  // Extrai comando quando não foi via menção (padrão de prefixo)
   if (!botMentionProcessed && !autoSticker && matchedPrefix != null) {
     command = removeAccents((parts[0] ?? '').slice(matchedPrefix.length).toLowerCase());
     cmdArgs = parts.slice(1);

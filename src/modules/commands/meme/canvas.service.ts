@@ -68,7 +68,6 @@ export async function buildManualMeme(
     const second = avatars[1] != null ? await loadImage(avatars[1]).catch(() => null) : null;
     if (first == null) return null;
 
-    // Carrega background se necessário
     const bgPath = pathResolve(__dirname, 'images', `${memeName}.jpg`);
     const hasBg  = !CANVAS_NO_BG.has(memeName) && existsSync(bgPath);
     const bg     = hasBg ? await loadImage(bgPath).catch(() => null) : null;

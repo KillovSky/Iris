@@ -4,7 +4,7 @@
 
 | Versão | Suporte de Segurança |
 |--------|----------------------|
-| 2.x.x (Coffee - TypeScript) | Ativa |
+| 2.x.x (TypeScript) | Ativa |
 | 1.x.x (Legado ESM - JavaScript) | Sem suporte |
 
 Recomendamos sempre usar a versão mais recente da série **2.x**.

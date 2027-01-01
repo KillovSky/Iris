@@ -4,7 +4,7 @@
 
 Íris is an open source WhatsApp bot written in TypeScript and built for group chats. You run it on your own computer, server or Android phone (Termux).
 
-Node.js 22.12 or newer, npm 10 and Git. Python 3.10 is only needed for the translation scripts.
+Node.js 22.13 or newer, npm 10 and Git. Python 3.10 is only needed for the translation scripts.
 
 ## Linux (Ubuntu / Debian)
 

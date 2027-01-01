@@ -192,7 +192,6 @@ export async function resolveImageSources(
     sources.push({ url, origin: 'fallback' });
   }
 
-  // API de acesso
   function getUrl(index = 0): string {
     const src = sources[index];
     if (src == null) return fallbackUrls[0] ?? '';

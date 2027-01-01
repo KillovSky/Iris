@@ -67,7 +67,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: ['22', '24']  # exige Node >= 22.12
+        node: ['22', '24']  # exige Node >= 22.13
     steps:
       - uses: actions/checkout@v7
         with:

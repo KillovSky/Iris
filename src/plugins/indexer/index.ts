@@ -72,7 +72,7 @@ const UTIL_MAP: Array<[string, string]> = [
 
 export class IndexerPlugin extends BasePlugin implements IUniversalIndexer {
   readonly meta = {
-    id: 'iris/indexer', version: '2.0.0',
+    id: 'iris/indexer', version: '2.2.0',
     description: 'Gateway universal: comandos + serviços + utilitários da Íris',
     dependencies: [] as string[],
   } as const;

@@ -48,18 +48,18 @@
 
 ## Programas Necessários
 
-### 1. Node.js 22.12 ou superior
+### 1. Node.js 22.13 ou superior
 
-> A Íris 2.0 exige Node.js 22.12 ou superior. As versões 1.x (ESM) pediam o Node 20.19.0 no Windows por causa dos pacotes `canvas` e `sharp`; na 2.0 o `canvas` é opcional e o projeto usa `@napi-rs/canvas`.
+> A Íris 2.2.0 exige Node.js 22.13 ou superior. As versões 1.x (ESM) pediam o Node 20.19.0 no Windows por causa dos pacotes `canvas` e `sharp`; na 2.0 o `canvas` é opcional e o projeto usa `@napi-rs/canvas`.
 
 1. Acesse [nodejs.org/en/download](https://nodejs.org/en/download)
-2. Baixe o instalador `.msi` da versão **LTS** mais recente (22.12 ou superior) para Windows 64-bit
+2. Baixe o instalador `.msi` da versão **LTS** mais recente (22.13 ou superior) para Windows 64-bit
 3. Execute o instalador e marque **"Add to PATH"** e **"Install necessary tools"**
 
 Verifique:
 
 ```cmd
-node -v   # deve exibir v22.12.0 ou superior
+node -v   # deve exibir v22.13.0 ou superior
 npm -v    # deve exibir 10.x.x
 ```
 
@@ -195,7 +195,7 @@ npm install
 
 **`canvas` ou `sharp` falham ao instalar**
 
-Confirme que o Node.js é 22.12 ou superior. Se persistir:
+Confirme que o Node.js é 22.13 ou superior. Se persistir:
 
 ```bash
 npm install --ignore-scripts

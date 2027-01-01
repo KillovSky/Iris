@@ -19,7 +19,7 @@
 
 ## Persyaratan
 
-Node.js 22.12 atau lebih baru, npm 10, dan Git. Python 3.10 hanya diperlukan untuk skrip terjemahan.
+Node.js 22.13 atau lebih baru, npm 10, dan Git. Python 3.10 hanya diperlukan untuk skrip terjemahan.
 
 ## Pemasangan
 

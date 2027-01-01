@@ -123,7 +123,6 @@ export async function runWizardIfNeeded(
   const t = (key: string, fallback: string, vars: Record<string, string> = {}): string =>
     interpolate(ui[key] ?? fallback, vars);
 
-  // Banner
   process.stdout.write('\x1b[2J\x1b[H'); // clear screen
   process.stdout.write([
     '',
@@ -213,7 +212,6 @@ export async function runWizardIfNeeded(
     // 7. Chave secreta
     const secretKey = genSecretKey();
 
-    // Resumo
     process.stdout.write(`\n  ${c('blue', line('═', 54))}\n`);
     process.stdout.write(`  ${c('bold', c('green', t('summary_title', '✓ Configuração concluída!')))}\n\n`);
     process.stdout.write(`  ${c('dim', t('summary_label', 'Resumo:'))}\n`);

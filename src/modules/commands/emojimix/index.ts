@@ -73,7 +73,6 @@ async function handler(ctx: CommandContext): Promise<void> {
     return;
   }
 
-  // Monta a lista de pares a enviar
   const pairs: { pair: KitchenPair; a: string; b: string }[] = [];
   const misses: [string, string][] = [];
 

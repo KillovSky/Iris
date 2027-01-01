@@ -4,6 +4,7 @@ import { tmpdir }   from 'node:os';
 import { join }     from 'node:path';
 import { unlink }   from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
+import { findFfmpeg } from '../../../utils/ffmpeg-path.js';
 
 /** Tipo da mídia sendo processada. */
 export type MediaType = 'audio' | 'video';
@@ -154,18 +155,17 @@ export const AUDIO_FILTER_IDS: ReadonlyArray<string> = Object.keys(AUDIO_FILTERS
 /** Converte o áudio para Ogg/Opus mono 16kHz, exigido pelo WhatsApp em notas de voz. */
 export async function convertToVoiceNote(inputBuffer: Buffer): Promise<AudioProcessResult> {
   let ffmpegMod: { default: unknown } | null = null;
-  let ffmpegPathMod: { path: string } | null = null;
+  let ffmpegPath: string | null;
   try {
-    [ffmpegMod, ffmpegPathMod] = await Promise.all([
-      import('fluent-ffmpeg') as Promise<{ default: unknown }>,
-      import('@ffmpeg-installer/ffmpeg') as Promise<{ path: string }>,
-    ]);
+    ffmpegMod = await import('fluent-ffmpeg');
+    ffmpegPath = await findFfmpeg();
   } catch {
     return { buffer: Buffer.alloc(0), success: false, error: 'ffmpeg_not_installed' };
   }
+  if (ffmpegPath == null) return { buffer: Buffer.alloc(0), success: false, error: 'ffmpeg_not_installed' };
 
   const ffmpeg = ffmpegMod.default as { (path: string): unknown; setFfmpegPath(p: string): void };
-  ffmpeg.setFfmpegPath(ffmpegPathMod.path);
+  ffmpeg.setFfmpegPath(ffmpegPath);
 
   const id         = randomBytes(8).toString('hex');
   const inputPath  = join(tmpdir(), `iris_voice_in_${id}.bin`);
@@ -227,20 +227,18 @@ export async function applyAudioFilter(
     return { buffer: Buffer.alloc(0), success: false, error: `unknown_filter:${filterId}` };
   }
 
-  // Importação dinâmica de fluent-ffmpeg
   let ffmpegMod: { default: unknown } | null = null;
-  let ffmpegPathMod: { path: string } | null = null;
+  let ffmpegPath: string | null;
   try {
-    [ffmpegMod, ffmpegPathMod] = await Promise.all([
-      import('fluent-ffmpeg') as Promise<{ default: unknown }>,
-      import('@ffmpeg-installer/ffmpeg') as Promise<{ path: string }>,
-    ]);
+    ffmpegMod = await import('fluent-ffmpeg');
+    ffmpegPath = await findFfmpeg();
   } catch {
     return { buffer: Buffer.alloc(0), success: false, error: 'ffmpeg_not_installed' };
   }
+  if (ffmpegPath == null) return { buffer: Buffer.alloc(0), success: false, error: 'ffmpeg_not_installed' };
 
   const ffmpeg = ffmpegMod.default as { (path: string): unknown; setFfmpegPath(p: string): void };
-  ffmpeg.setFfmpegPath(ffmpegPathMod.path);
+  ffmpeg.setFfmpegPath(ffmpegPath);
 
   const resolvedParams = params ?? filterDef.defaults;
   const filterStr      = filterDef.build(resolvedParams);
@@ -264,7 +262,6 @@ export async function applyAudioFilter(
       run: () => void;
     };
 
-    // Aplica o filtro no canal correto
     switch (filterDef.type) {
       case 'audio':
         (cmd.audioFilters as (f: string) => typeof cmd)(filterStr);

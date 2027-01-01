@@ -67,7 +67,7 @@ facilita testes e permite trocar a implementação sem mudar os comandos.
 ```typescript
 readonly meta = {
   id: 'iris/meu-plugin',    // deve ser único em todo o sistema
-  version: '2.0.0',
+  version: '2.2.0',
   description: '...',
   dependencies: ['iris/sql'],  // plugins que devem estar prontos antes
 } as const;

@@ -123,7 +123,7 @@ export async function createSqliteAuthState(
   } catch {
     throw new Error(
       'better-sqlite3 não encontrado. Instale: npm install better-sqlite3\n' +
-      'Ou use createNodeSqliteAuthState() (requer Node >= 22.5) ou createMultiFileAuthStateFallback().',
+      'Ou use createNodeSqliteAuthState() (requer Node >= 22.13) ou createMultiFileAuthStateFallback().',
     );
   }
 
@@ -176,7 +176,6 @@ export async function createSqliteAuthState(
     throw new Error('Baileys não encontrado. Instale: npm install baileys');
   }
 
-  // Carrega ou inicializa credenciais
   const credsRow = stmtGetCreds.get(sessionId) as { value: string } | undefined;
   const creds: BaileysBlob = (credsRow != null
     ? deserialize(credsRow.value)
@@ -255,7 +254,7 @@ export async function createSqliteAuthState(
   return { state, saveCreds };
 }
 
-/** Cria auth state usando `node:sqlite` built-in (Node.js >= 22.5). */
+/** Cria auth state usando `node:sqlite` built-in (Node.js >= 22.13). */
 export async function createNodeSqliteAuthState(
   dbPath:    string,
   sessionId: string,
@@ -267,7 +266,7 @@ export async function createNodeSqliteAuthState(
     NodeSQLite = await import('node:sqlite') as unknown as NodeSQLiteModule;
   } catch {
     throw new Error(
-      'node:sqlite não disponível. Requer Node.js >= 22.5.\n' +
+      'node:sqlite não disponível. Requer Node.js >= 22.13.\n' +
       'Use createSqliteAuthState() ou createMultiFileAuthStateFallback().',
     );
   }

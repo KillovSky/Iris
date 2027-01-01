@@ -38,10 +38,14 @@ function jidUserPart(jid: string): string {
 export class MessagingPlugin extends BasePlugin {
   readonly meta = {
     id:           'iris/messaging',
-    version:      '4.0.0',
+    version:      '2.2.0',
     description:  'Pipeline de mensagens em 5 fases, com integração CEP para observabilidade',
-    dependencies: ['iris/cep', 'iris/indexer', 'iris/session', 'iris/sql', 'iris/permissions'] as string[],
-  } as const;
+    dependencies: ['iris/session', 'iris/sql'] as string[],
+  };
+
+  /** Modo ponte: exibe e contabiliza as mensagens, sem despachar comandos. */
+  readonly #observeOnly: boolean;
+  #sql: ISqlPlugin | null = null;
 
   readonly #subs:    EventSubscription[] = [];
   readonly #cepSubs: Subscription[]      = [];
@@ -50,6 +54,12 @@ export class MessagingPlugin extends BasePlugin {
   #cfg:        MessagingConfig            = {};
   #groups:     IGroupManager | null       = null;
   #cep:        ICepPlugin    | null       = null;
+
+  constructor({ observeOnly = false }: { observeOnly?: boolean } = {}) {
+    super();
+    this.#observeOnly = observeOnly;
+    if (!observeOnly) this.meta.dependencies.push('iris/cep', 'iris/indexer', 'iris/permissions');
+  }
 
   protected override async onInit(ctx: PluginContext): Promise<void> {
     const cfgSvc = IrisConfigService.fromProvider(ctx.rawConfig);
@@ -76,17 +86,19 @@ export class MessagingPlugin extends BasePlugin {
       pruneCooldownEvery:   300_000,
     } satisfies MessagingConfig;
 
-    this.#cep = ctx.services.get<ICepPlugin>('iris/cep');
-
-    const indexer = ctx.services.get<IIndexer>('iris/indexer');
     const session = ctx.services.get<ISession & IGroupManager>('iris/session');
     const sql     = ctx.services.get<ISqlPlugin>('iris/sql');
-    const perms   = ctx.services.get<IPermissions>('iris/permissions');
 
     this.#groups = session;
+    this.#sql    = sql;
 
     const resolvedBotJid = session.botId ?? (localCfg as { botJid?: string }).botJid ?? '';
     this.#cfg = { ...this.#cfg, botJid: resolvedBotJid };
+    if (this.#observeOnly) return;
+
+    this.#cep     = ctx.services.get<ICepPlugin>('iris/cep');
+    const indexer = ctx.services.get<IIndexer>('iris/indexer');
+    const perms   = ctx.services.get<IPermissions>('iris/permissions');
 
     this.#dispatcher = new MessagingDispatcher(
       { indexer, session, groups: session, sql, perms, i18n: ctx.i18n },
@@ -96,13 +108,17 @@ export class MessagingPlugin extends BasePlugin {
 
   protected override async onStart(ctx: PluginContext): Promise<void> {
     this.#subs.push(
-      ctx.eventBus.on<CommandReceivedEvent>(
-        'message:command',
-        (e) => { background(this.#route(e, ctx)); },
-      ),
       ctx.eventBus.on<MessageReceivedEvent>(
         'message:received',
         (e) => { background(this.#bridge(e, ctx)); },
+      ),
+    );
+    if (this.#observeOnly) return;
+
+    this.#subs.push(
+      ctx.eventBus.on<CommandReceivedEvent>(
+        'message:command',
+        (e) => { background(this.#route(e, ctx)); },
       ),
     );
 
@@ -251,13 +267,13 @@ export class MessagingPlugin extends BasePlugin {
     }
 
     try {
-      if (this.#dispatcher == null) return;
+      if (this.#sql == null) return;
       const key = msg.isBot
         ? 'messages.bot'
         : msg.chat.isGroup
           ? 'messages.groups'
           : 'messages.private';
-      await this.#dispatcher.trackStat(key);
+      await this.#sql.stats.increment(key);
     } catch (e) {
       ctx.logger.debug('Falha ao incrementar estatística de mensagens.', {
         chatId: msg.chat.id,

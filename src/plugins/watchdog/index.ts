@@ -47,7 +47,7 @@ export function isSupervised(env: Readonly<Record<string, string | undefined>> =
 export class WatchdogPlugin extends BasePlugin {
   readonly meta = {
     id:           'iris/watchdog',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Monitoramento de saúde: heartbeat, idle, memória e reconexão automática',
     dependencies: [] as string[],
   } as const;

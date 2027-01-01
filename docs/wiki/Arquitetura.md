@@ -1,6 +1,6 @@
 # Arquitetura do Projeto
 
-> Documentação técnica da arquitetura Íris 2.1.0 *Coffee*.
+> Documentação técnica da arquitetura Íris 2.2.0 *Skybridge*.
 
 ## Sumário
 

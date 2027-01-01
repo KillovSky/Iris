@@ -15,7 +15,7 @@ const activeContexts = new Map<string, number>();
 export class MessageGuard extends BasePlugin {
   override readonly meta: PluginMeta = {
     id:          'iris/message-guard',
-    version:     '2.0.0',
+    version:     '2.2.0',
     description: 'Bloqueia envios automáticos não solicitados.',
   };
   static readonly id = 'iris/message-guard';

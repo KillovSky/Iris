@@ -192,7 +192,7 @@ interface MediaConfig {
 export class MediaPlugin extends BasePlugin implements IMedia {
   readonly meta = {
     id:           'iris/media',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Processamento de imagens, stickers e buffers de URL',
     dependencies: [] as string[],
   } as const;
@@ -201,8 +201,6 @@ export class MediaPlugin extends BasePlugin implements IMedia {
   #fetchTimeout = 30_000;
 
   get processorName(): string { return this.#processor.name; }
-
-  // Ciclo de vida
 
   protected override async onInit(ctx: PluginContext): Promise<void> {
     const { config } = parseConfig<MediaConfig>(ctx.config, { fetchTimeoutMs: 30_000, useSharp: true });

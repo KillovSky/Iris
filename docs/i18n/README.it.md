@@ -19,7 +19,7 @@
 
 ## Requisiti
 
-Node.js 22.12 o superiore, npm 10 e Git. Python 3.10 serve solo per gli script di traduzione.
+Node.js 22.13 o superiore, npm 10 e Git. Python 3.10 serve solo per gli script di traduzione.
 
 ## Installazione
 

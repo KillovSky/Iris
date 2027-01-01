@@ -141,7 +141,7 @@ export function runSandboxed(code: string, data: object): string | null {
 export class DynamicCommandsPlugin extends BasePlugin implements IDynamicCommands {
   readonly meta = {
     id:           'iris/dynamic-commands',
-    version:      '2.1.0',
+    version:      '2.2.0',
     description:  'Comandos dirigidos por JSON, sem código TypeScript',
     dependencies: [] as string[],
   } as const;

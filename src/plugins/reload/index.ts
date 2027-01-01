@@ -55,7 +55,7 @@ interface ReloadConfig {
 export class ReloadPlugin extends BasePlugin {
   readonly meta = {
     id:           'iris/reload',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Hot-reload de módulos por mudanças no sistema de arquivos',
     dependencies: ['iris/indexer'] as string[],
   } as const;
@@ -70,8 +70,6 @@ export class ReloadPlugin extends BasePlugin {
   useAdapter(adapter: IWatcherAdapter): void {
     this.#adapter = adapter;
   }
-
-  // Ciclo de vida
 
   protected override async onInit(ctx: PluginContext): Promise<void> {
     const { config: reloadCfg } = parseConfig<ReloadConfig>(ctx.config, { watchDir: './src', extensions: ['.js', '.cjs', '.mjs'], debounceMs: 300, enabled: true });
@@ -119,8 +117,6 @@ export class ReloadPlugin extends BasePlugin {
   protected override async onDispose(): Promise<void> {
     this.#indexer = null;
   }
-
-  // Privado
 
   async #handleChange(
     absPath:  string,

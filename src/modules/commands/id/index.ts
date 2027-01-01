@@ -27,7 +27,6 @@ async function handler(ctx: CommandContext): Promise<void> {
     return;
   }
 
-  // Grupo
   if (sub === 'grupo' || sub === 'group') {
     if (!isGroup) {
       await session.reply(message, i18n.t('command.id.group_only'));
@@ -44,7 +43,6 @@ async function handler(ctx: CommandContext): Promise<void> {
     return;
   }
 
-  // Usuário mencionado
   const mention = (message.mentions ?? [])[0];
   if (mention != null) {
     await session.reply(message, i18n.t('command.id.mentioned', { jid: mention, number: shortJid(mention) }));

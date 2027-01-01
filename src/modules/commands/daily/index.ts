@@ -64,11 +64,9 @@ async function handler(ctx: CommandContext): Promise<void> {
     return;
   }
 
-  // Calcula streak
   const isConsecutive = last > 0 && (now - last) < 48 * 3_600_000;
   const streak        = isConsecutive ? (dm.streak ?? 0) + 1 : 1;
 
-  // Calcula recompensa
   const streakBonus   = Math.min(streak * STREAK_COINS, MAX_STREAK_BONUS);
   const weeklyBonus   = streak % 7 === 0 ? WEEKLY_BONUS : 0;
   const vipActive     = await isVip(userId, 'default', ctx.sql.general).catch(() => false);
@@ -83,7 +81,6 @@ async function handler(ctx: CommandContext): Promise<void> {
     totalCollected: (dm.totalCollected ?? 0) + totalCoins,
   });
 
-  // Aplica recompensas
   await ctx.sql.users.upsert(userId, 'default');
   await ctx.sql.general.execute(
     `UPDATE users SET coins = coins + ?, xp = xp + ?, updated_at = strftime('%s','now') WHERE id = ? AND server = ?`,

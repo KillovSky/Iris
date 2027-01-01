@@ -70,7 +70,6 @@ async function handler(ctx: CommandContext): Promise<void> {
 
   const showForecast = argl.includes('-3d') || argl.includes('-forecast');
 
-  // Extrai cidade dos args ou da mensagem citada
   const { text: rawCity } = extractText(ctx, 0);
   const city = rawCity.replace(/-3d|-forecast/gi, '').trim();
 

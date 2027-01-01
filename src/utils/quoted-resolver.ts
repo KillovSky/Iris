@@ -158,7 +158,6 @@ export function resolveQuotedMedia(
   ctx: CommandContext,
   kind: QuotedMediaKind = 'any',
 ): ResolvedQuotedMedia | null {
-  // Verifica mensagem direta primeiro
   if (ctx.message.hasMedia) {
     const directKind = ((): QuotedMediaKind | null => {
       const mt = ctx.message.mediaType;

@@ -137,7 +137,6 @@ async function handler(ctx: CommandContext): Promise<void> {
     return;
   }
 
-  // Extrai texto dos args OU da mensagem citada
   const { text, origin } = extractText(ctx, 1);
 
   if (text === "") {

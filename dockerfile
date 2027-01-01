@@ -64,8 +64,8 @@ RUN groupadd -r iris && useradd -r -g iris iris \
     && chown -R iris:iris /app
 USER iris
 
-# Health check via endpoint público
+# Fora do modo ponte a Íris ignora PORT, e o health check precisa seguir a mesma regra.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
-  CMD curl -f http://localhost:3000/health || exit 1
+  CMD port="${IRIS_HTTP_PORT:-3000}"; [ -n "$IRIS_BRIDGE" ] && port="${IRIS_HTTP_PORT:-${PORT:-3000}}"; curl -f "http://localhost:$port/health" || exit 1
 
 CMD ["node", "dist/iris.js"]

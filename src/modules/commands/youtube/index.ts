@@ -22,6 +22,7 @@ import { IRIS_CONFIG_DEFAULTS } from '../../../config/schema.js';
 import type { YoutubeDlConfig } from '../../../config/schema.js';
 import { Gate }        from '../../../utils/gate.js';
 import { stringify } from '../../../utils/stringify.js';
+import { findFfmpeg } from '../../../utils/ffmpeg-path.js';
 
 interface YtdlExecMod {
   default?: YtdlFn;
@@ -70,18 +71,12 @@ function getYtConfig(ctx: CommandContext): YoutubeDlConfig {
   return (cfgSvc?.get('youtube') as YoutubeDlConfig | undefined) ?? IRIS_CONFIG_DEFAULTS.youtube;
 }
 
-/** Resolve `'auto'` para o binário do ffmpeg instalado via @ffmpeg-installer/ffmpeg. */
+/** Resolve `'auto'` para o ffmpeg disponível. */
 async function resolveFfmpegLocation(location: string): Promise<string> {
   if (location !== 'auto') return location;
-  try {
-    const mod = await import('@ffmpeg-installer/ffmpeg') as unknown as { path: string };
-    return mod.path;
-  } catch {
-    return '';
-  }
+  return await findFfmpeg() ?? '';
 }
 
-/** Converte um MP3 para OGG/Opus mono. */
 /** Shape mínimo e encadeável do comando fluent-ffmpeg usado aqui. */
 interface FfmpegChain {
   audioChannels:    (n: number) => FfmpegChain;
@@ -92,27 +87,25 @@ interface FfmpegChain {
   on:               (event: 'end' | 'error', cb: (err?: Error) => void) => FfmpegChain;
 }
 
+/** Converte um MP3 para OGG/Opus mono. */
 async function convertToOpusOgg(inputPath: string): Promise<string | null> {
-  // Importação dinâmica de fluent-ffmpeg - mesmo padrão testado em
-  // commands/audio/ffmpeg.service.ts (variáveis tipadas explicitamente
-  // evitam inferência incorreta do Promise.all com tipos heterogêneos).
   let ffmpegMod:     { default: unknown };
-  let ffmpegPathMod: { path: string };
+  let ffmpegPath: string | null;
   try {
-    [ffmpegMod, ffmpegPathMod] = await Promise.all([
-      import('fluent-ffmpeg') as unknown as Promise<{ default: unknown }>,
-      import('@ffmpeg-installer/ffmpeg') as unknown as Promise<{ path: string }>,
-    ]);
+    ffmpegMod = await import('fluent-ffmpeg');
+    ffmpegPath = await findFfmpeg();
   } catch {
     return null;
   }
+
+  if (ffmpegPath == null) return null;
 
   try {
     const ffmpeg = ffmpegMod.default as {
       (path: string): FfmpegChain;
       setFfmpegPath: (p: string) => void;
     };
-    ffmpeg.setFfmpegPath(ffmpegPathMod.path);
+    ffmpeg.setFfmpegPath(ffmpegPath);
 
     const outPath = tmpPath('ogg');
     const cmd = ffmpeg(inputPath)

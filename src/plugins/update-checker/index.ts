@@ -41,7 +41,7 @@ export function isNewerVersion(latest: string, current: string): boolean {
 export class UpdateCheckerPlugin extends BasePlugin implements IUpdateChecker {
   readonly meta = {
     id:           'iris/update-checker',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Verifica novas versões da Íris no GitHub periodicamente',
     dependencies: [] as string[],
   } as const;

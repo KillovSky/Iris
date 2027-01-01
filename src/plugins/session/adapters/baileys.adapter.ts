@@ -314,6 +314,9 @@ export class BaileysAdapter implements ISessionAdapter {
     }
   }
 
+  /** Sem rede, um intervalo fixo repetiria a tentativa (e o log) a cada 2 s indefinidamente. */
+  #retryDelayMs = 2_000;
+
   async connect(opts: SessionAdapterConnectOptions): Promise<void> {
     // Destrói socket anterior se existir (idempotente)
     if (Boolean(this.#socket)) await this.#teardown();
@@ -373,8 +376,6 @@ export class BaileysAdapter implements ISessionAdapter {
       ...baileysConfig,
     });
 
-    // Events
-
     this.#sock().ev.on('creds.update', () => { background(Promise.resolve(saveCreds())); });
 
     // Pareamento por código: o Baileys só aceita `requestPairingCode` depois do
@@ -410,6 +411,7 @@ export class BaileysAdapter implements ISessionAdapter {
       }
 
       if (connection === 'open') {
+        this.#retryDelayMs = 2_000;
         this.#state = 'connected';
         const me = this.#sock().user as { id?: string; lid?: string; name?: string } | undefined;
         // LID tem prioridade sobre PN, como no senderId.
@@ -439,7 +441,8 @@ export class BaileysAdapter implements ISessionAdapter {
               void this.#doConnect(savedOpts).catch((e: unknown) => {
                 opts.onDisconnected(String(e), false);
               });
-            }, 2_000);
+            }, this.#retryDelayMs);
+            this.#retryDelayMs = Math.min(this.#retryDelayMs * 2, 60_000);
           }
         }
       }
@@ -512,8 +515,6 @@ export class BaileysAdapter implements ISessionAdapter {
     this.#botName = null;
     this.#seenIds.clear();
   }
-
-  // ISession
 
   async sendText(chatId: string, text: string, opts?: SendTextOptions): Promise<string> {
     const result = await this.#sock().sendMessage(chatId, {
@@ -788,8 +789,6 @@ export class BaileysAdapter implements ISessionAdapter {
     if (p.groupsAdd       !== undefined) await this.#sock().updateGroupsAddPrivacy(p.groupsAdd);
     if (p.calls           !== undefined) await this.#sock().updateCallPrivacy(p.calls);
   }
-
-  // IGroupManager
 
   async updateParticipants(chatId: string, participants: string[], action: ParticipantAction): Promise<void> {
     await this.#sock().groupParticipantsUpdate(chatId, participants, action);

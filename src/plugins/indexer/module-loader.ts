@@ -82,8 +82,6 @@ export class ModuleLoader {
     this.#drainTimeoutMs = opts.drainTimeoutMs ?? 5_000;
   }
 
-  // API Pública
-
   /** Carrega um módulo assincronamente com todas as proteções ativas. */
   async loadAsync(moduleName: string, modulePath: string): Promise<ModuleExport> {
     const absolutePath = await this.#pathGuard.joinResolved(modulePath);
@@ -152,8 +150,6 @@ export class ModuleLoader {
       if (timerId !== null) clearTimeout(timerId);
     }
   }
-
-  // Privado
 
   async #executeImport(
     absolutePath: string,

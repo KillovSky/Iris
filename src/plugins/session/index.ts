@@ -2,7 +2,6 @@
 
 import { parseConfig } from '../../utils/config.js';
 import { IrisConfigService } from '../../config/service.js';
-import { formatError } from '../../utils/error-format.js';
 
 import { BasePlugin }      from '../base-plugin.js';
 import type { PluginContext } from '../../contracts/plugin.js';
@@ -177,17 +176,13 @@ export type {
 export class SessionPlugin extends BasePlugin implements ISession, IGroupManager {
   readonly meta = {
     id:           'iris/session',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Sessão WhatsApp completa (mensagens + grupos) via Baileys',
-    dependencies: ['iris/indexer'] as string[],
+    dependencies: [] as string[],
   } as const;
 
   #adapter:         ISessionAdapter | null = null;
   #connState:       ConnectionState = 'disconnected';
-  #reconnectCount   = 0;
-  #maxReconnect     = 5;
-  #reconnectBaseMs  = 3_000;
-  #reconnectTimer:  ReturnType<typeof setTimeout> | null = null;
   #customAdapter:   ISessionAdapter | null = null;
 
   // Infraestrutura retida - NÃO o ctx inteiro
@@ -197,10 +192,10 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
   // Todo caminho de reação (dispatcher ou comando) passa por `react()` e
   // respeita `reactOnWork.enable`, para não reagir em excesso (risco de ban).
   #reactOnWorkEnabled = false;
+  /** No modo ponte, quem consome a API decide o que marcar como lido. */
+  #passive = false;
 
   useAdapter(adapter: ISessionAdapter): void { this.#customAdapter = adapter; }
-
-  // ISession
 
   get state(): ConnectionState { return this.#connState; }
   get botId(): string | null   { return this.#adapter?.botId ?? null; }
@@ -281,8 +276,6 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
   async downloadMedia(message: IncomingMessage): Promise<{ buffer: Buffer; mimetype?: string } | null> {
     this.#assertConnected(); return this.#adapter!.downloadMedia(message);
   }
-
-  // IGroupManager
 
   async updateParticipants(chatId: string, participants: string[], action: ParticipantAction): Promise<void> {
     this.#assertConnected(); return this.#adapter!.updateParticipants(chatId, participants, action);
@@ -516,21 +509,10 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
   async unlinkGroupFromCommunity(communityJid: string, groupJid: string): Promise<void> {
     this.#assertConnected(); return this.#adapter!.unlinkGroupFromCommunity(communityJid, groupJid);
   }
-  // Ciclo de vida
 
   protected override async onInit(ctx: PluginContext): Promise<void> {
-    // Armazena apenas infraestrutura - NÃO o ctx inteiro
     this.#logger   = ctx.logger;
     this.#eventBus = ctx.eventBus;
-
-    const { config: cfg } = parseConfig<SessionConfig>(ctx.config, {
-      sessionDir:           './databases/sessions',
-      prefixes:             ['!', '/'],
-      maxReconnectAttempts: 5,
-      reconnectBaseDelayMs: 3_000,
-    });
-    this.#maxReconnect    = cfg.maxReconnectAttempts ?? 5;
-    this.#reconnectBaseMs = cfg.reconnectBaseDelayMs ?? 3_000;
   }
 
   protected override async onStart(ctx: PluginContext): Promise<void> {
@@ -543,6 +525,7 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
     // Config global de reações automáticas (default: desligada).
     const globalReactOnWork = cfgSvc.get('reactOnWork') as { enable?: boolean } | undefined;
     this.#reactOnWorkEnabled = globalReactOnWork?.enable ?? false;
+    this.#passive = cfgSvc.get('bridgeMode');
 
     // Pairing code: lê do config global (chave 'pairingCode').
     // Se true e phoneNumber não definido no escopo local, deriva do primeiro owner JID.
@@ -573,7 +556,6 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
 
     await this.#adapter.connect({
       sessionDir:   cfg.sessionDir ?? './databases/sessions',
-      // Bug #4: usa prefixes do config global se não definido localmente
       prefixes:     ((cfg.prefixes?.length ?? 0) > 0 && cfg.prefixes != null ? cfg.prefixes : globalPrefixes).slice(),
       botCommands:  cfg.botCommands ?? globalBotCmds,
       ...(resolvedPhone !== undefined ? { phoneNumber: resolvedPhone } : {}),
@@ -593,7 +575,6 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
         background(this.#eventBus?.emit<SessionPairingCodeEvent>({ type: 'session:pairing-code', timestamp: Date.now(), code }));
       },
       onConnected: (botId, displayName) => {
-        this.#reconnectCount = 0;
         this.#setState('connected');
         background(this.#eventBus?.emit<SessionConnectedEvent>({
           type: 'session:connected', timestamp: Date.now(), botId, displayName,
@@ -610,8 +591,6 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
         background(this.#eventBus?.emit<SessionDisconnectedEvent>({
           type: 'session:disconnected', timestamp: Date.now(), reason, willReconnect,
         }));
-        // Reconexão gerenciada pelo adapter internamente (recrição limpa do WASocket).
-        // scheduleReconnect() não é mais necessário - evita double-reconnect.
       },
       onMessage: (message) => { background(this.#handleMessage(message)); },
       onCall: (call) => {
@@ -640,7 +619,6 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
   }
 
   protected override async onStop(_ctx: PluginContext): Promise<void> {
-    if (this.#reconnectTimer !== null) { clearTimeout(this.#reconnectTimer); this.#reconnectTimer = null; }
     await this.#adapter?.disconnect();
     this.#setState('disconnected');
   }
@@ -651,8 +629,6 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
     this.#eventBus = null;
   }
 
-  // Privado
-
   #setState(next: ConnectionState): void {
     const from      = this.#connState;
     this.#connState = next;
@@ -661,51 +637,9 @@ export class SessionPlugin extends BasePlugin implements ISession, IGroupManager
     }));
   }
 
-  #scheduleReconnect(cfg: SessionConfig): void {
-    if (this.#reconnectCount >= this.#maxReconnect) {
-      this.#logger?.error('Máximo de tentativas de reconexão atingido — desistindo.', {
-        tentativas: this.#reconnectCount,
-      });
-      this.#setState('error');
-      return;
-    }
-    const attempt = this.#reconnectCount + 1;
-    const delay   = this.#reconnectBaseMs * Math.pow(2, this.#reconnectCount++);
-    this.#logger?.warn('Reconectando após desconexão.', {
-      tentativa:  attempt,
-      maxTentativas: this.#maxReconnect,
-      atrasoMs:   delay,
-    });
-
-    this.#reconnectTimer = setTimeout(() => { background((async () => {
-      this.#reconnectTimer = null;
-      if (this.#adapter != null) {
-        try {
-          // Reconecta reutilizando o mesmo adapter
-          await this.#adapter.connect({
-            sessionDir: cfg.sessionDir ?? './databases/sessions',
-            prefixes:   cfg.prefixes   ?? ['!', '/'],
-            onQr:                () => {},
-            onPairingCode:       () => {},
-            onConnected:         () => {},
-            onDisconnected:      (_, will) => { if (will) this.#scheduleReconnect(cfg); },
-            onMessage:            (m) => { background(this.#handleMessage(m)); },
-            onParticipantsUpdate: () => {},
-          });
-        } catch (err) {
-          this.#logger?.error('Falha ao tentar reconectar — nova tentativa será agendada.', {
-            tentativa: attempt,
-            ...formatError(err),
-          });
-          this.#scheduleReconnect(cfg);
-        }
-      }
-    })()); }, delay);
-  }
-
   async #handleMessage(message: IncomingMessage): Promise<void> {
     if (this.#eventBus == null) return;
-    await this.markAsRead([message]).catch(() => undefined);
+    if (!this.#passive) await this.markAsRead([message]).catch(() => undefined);
     await this.#eventBus.emit<MessageReceivedEvent>({ type: 'message:received', timestamp: Date.now(), message });
     if (message.command != null && message.command !== '') {
       await this.#eventBus.emit<CommandReceivedEvent>({

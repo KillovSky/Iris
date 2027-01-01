@@ -168,7 +168,6 @@ async function handler(ctx: CommandContext): Promise<void> {
     text = fetched;
     origin = 'link';
   } else {
-    // Extrai texto de args ou mensagem citada
     const extracted = extractText({ ...ctx, args: rest }, 0);
     text = extracted.text;
     origin = extracted.origin;

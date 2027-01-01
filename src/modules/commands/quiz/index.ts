@@ -96,7 +96,6 @@ async function startQuiz(ctx: CommandContext): Promise<void> {
 
   await initTable(ctx);
 
-  // Busca pergunta aleatória do banco
   const rows = await getAllDialogues(sql, 'quiz', 'question', lang);
   const picked = pickRandom(rows);
   if (picked == null) {

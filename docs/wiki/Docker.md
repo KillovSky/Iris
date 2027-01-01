@@ -79,7 +79,7 @@ cp docs/wiki/docker/docker-compose.example.yml docker-compose.yml
 O arquivo de exemplo tem este conteúdo:
 
 ```yaml
-# Exemplo de Docker Compose para a Íris 2.0.
+# Exemplo de Docker Compose para a Íris 2.2.0.
 # Copie para a raiz do projeto como docker-compose.yml e rode: docker compose up -d
 services:
   iris:

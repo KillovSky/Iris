@@ -175,8 +175,6 @@ export class Pipeline<T> implements IPipeline<T> {
     };
   }
 
-  // Privado
-
   /** Retorna o stream mais à frente na cadeia. */
   #currentStream(): EventStream<T> {
     const last = this.#nodes.at(-1);

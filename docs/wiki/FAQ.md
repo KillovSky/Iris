@@ -16,7 +16,7 @@
 
 ** Qual versão do Node.js devo usar?**
 
-- **Todos os sistemas:** Node.js 22.12 ou superior (LTS mais recente)
+- **Todos os sistemas:** Node.js 22.13 ou superior (LTS mais recente)
 
 ---
 
@@ -188,19 +188,6 @@ Atualmente, a desativação granular de comandos built-in requer editar o códig
 2. Use o IP correto: local (`localhost:3000`) ou da rede (`192.168.x.x:3000`)
 3. Verifique se não há firewall bloqueando a porta 3000
 4. Confira as credenciais em `databases/config.json`
-
----
-
-** O login exibe "IP não disponível" ou "IP não detectado". É um problema?**
-
-Não é um erro crítico - a Íris ainda funciona normalmente. O IP externo é detectado pelo **navegador** via `api.ipify.org` para fazer IP-binding da sessão (vincular o cookie ao IP correto mesmo atrás de proxy reverso).
-
-Causas comuns:
-- O servidor bloqueia conexões de saída para `api.ipify.org` - o navegador ainda tenta acessar diretamente
-- Timeout de rede excedido (padrão: 10 segundos)
-- Bloqueio de CORS em ambientes muito restritivos
-
-Impacto: sem IP binding externo, a sessão fica vinculada ao IP que o servidor enxerga na conexão (pode ser o IP do proxy reverso). O login e todas as funcionalidades continuam operando normalmente.
 
 ---
 

@@ -57,7 +57,7 @@ interface GroupsConfig extends Record<string, unknown> {
 export class GroupsPlugin extends BasePlugin {
   readonly meta = {
     id:           'iris/groups',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Gerenciamento de grupos: welcome, farewell, antilink',
     dependencies: ['iris/sql', 'iris/session', 'iris/permissions', 'iris/indexer'] as string[],
   } as const;
@@ -69,8 +69,6 @@ export class GroupsPlugin extends BasePlugin {
   #session: ISession      | null = null;
   #groups:  IGroupManager | null = null;
   #indexer: IUniversalIndexer | null = null;
-
-  // Ciclo de vida
 
   protected override async onInit(ctx: PluginContext): Promise<void> {
     const { config: cfg } = parseConfig<GroupsConfig>(ctx.config, {
@@ -129,8 +127,6 @@ export class GroupsPlugin extends BasePlugin {
     this.#indexer = null;
   }
 
-  // Privado
-
   async #checkAntilink(event: MessageReceivedEvent, ctx: PluginContext): Promise<void> {
     if (this.#sql == null || this.#groups == null) return;
     const { message } = event;
@@ -163,7 +159,6 @@ export class GroupsPlugin extends BasePlugin {
       catch { /* best-effort */ }
     }
 
-    // Remove o usuário que violou a regra
     try {
       await this.#groups.updateParticipants(chatId, [userId], 'remove');
       ctx.logger.info('Antilink: usuário removido.', { userId, chatId });

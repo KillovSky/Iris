@@ -25,7 +25,7 @@ interface BootState {
 export class SafeBootPlugin extends BasePlugin implements ISafeBoot {
   readonly meta = {
     id:           'iris/safe-boot',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Detecta desligamentos abruptos e emite aviso no próximo boot',
     dependencies: [] as string[],
   } as const;

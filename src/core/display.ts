@@ -345,7 +345,6 @@ class BaileysAbsorber {
         if (ch === '{') this.#depth++;
         if (ch === '}') this.#depth--;
       }
-      // Extrai resumo: remove prefixo [INFO]/[WARN] e trunca
       const cleaned = line
         .replace(/^\s*\[(?:INFO|WARN|DEBUG|ERROR|TRACE)\]\s*/i, '')
         .replace(/\{[\s\S]*$/, '{…}')   // substitui payload inline por {…}
@@ -457,7 +456,7 @@ export class IrisDisplay {
   #forceDisabled = false;
   #useFallback  = false;
   readonly #startTime    = Date.now();
-  #version      = '2.1.0';
+  #version      = '2.2.0';
   #botStatus    = 'Inicializando\u2026';
   #filter: EventFilter = 'all';
   readonly #stats        = { msgs: 0, cmds: 0, errors: 0 };
@@ -527,8 +526,6 @@ export class IrisDisplay {
       process.stderr.write(`[display] fallback: ${String(e)}\n`);
     }
   }
-
-  // API pública
 
   logSystem(entry: SystemLogEntry): void {
     if (!this.#initialized) { this.#preInitBuffer.push(() => { this.logSystem(entry); }); return; }

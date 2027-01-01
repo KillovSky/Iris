@@ -144,8 +144,6 @@ export class CircuitBreaker {
     this.#listeners.push(listener);
   }
 
-  // Privado
-
   #transition(key: string, circuit: CircuitRecord, next: CircuitState): void {
     const from = circuit.state;
     circuit.state = next;

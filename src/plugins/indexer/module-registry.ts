@@ -248,8 +248,6 @@ export class ModuleRegistry {
     if (changed) await this.#persist();
   }
 
-  // API Pública
-
   /** Carrega o registro do disco e constrói o índice invertido. */
   async load(): Promise<void> {
     try {
@@ -328,8 +326,6 @@ export class ModuleRegistry {
     const quarantined = [...this.#quarantined.entries()].map(([name, place]) => ({ name, place }));
     return Object.freeze({ totalCommands, totalAliases, quarantined });
   }
-
-  // Privado
 
   #buildIndex(): void {
     this.#aliasIndex.clear();

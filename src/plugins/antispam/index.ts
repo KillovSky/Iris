@@ -45,7 +45,7 @@ interface AntispamConfig {
 export class AntispamPlugin extends BasePlugin {
   readonly meta = {
     id:           'iris/antispam',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Detecção de spam via SlidingWindow CEP com pipeline declarativo',
     dependencies: ['iris/cep', 'iris/sql', 'iris/session', 'iris/permissions', 'iris/indexer'] as string[],
   } as const;

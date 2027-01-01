@@ -68,7 +68,7 @@ interface SchedulerConfig {
 export class SchedulerPlugin extends BasePlugin implements IScheduler {
   readonly meta = {
     id:           'iris/scheduler',
-    version:      '2.0.0',
+    version:      '2.2.0',
     description:  'Agendamento persistido de ações com execução automática',
     dependencies: ['iris/sql'] as string[],
   } as const;
@@ -77,8 +77,6 @@ export class SchedulerPlugin extends BasePlugin implements IScheduler {
   #timer:  ReturnType<typeof setInterval> | null = null;
   #ctx:    { logger: PluginContext['logger']; eventBus: PluginContext['eventBus']; i18n: PluginContext['i18n'] } | null = null;
   #cfg = { tickIntervalMs: 60_000, maxPerTick: 50 };
-
-  // Ciclo de vida
 
   protected override async onInit(ctx: PluginContext): Promise<void> {
     const { config } = parseConfig<SchedulerConfig>(ctx.config, { tickIntervalMs: 60_000, maxPerTick: 50 });
@@ -191,8 +189,6 @@ export class SchedulerPlugin extends BasePlugin implements IScheduler {
 
     return fired;
   }
-
-  // Privado
 
   async #ensureTable(): Promise<void> {
     await this.#sql!.general.execute(`

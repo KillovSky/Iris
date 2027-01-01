@@ -110,7 +110,6 @@ async function handler(ctx: CommandContext): Promise<void> {
     return;
   }
 
-  // Verifica muteall
   const grpData = await sql.groups.findById(chatId);
   if (grpData?.muteall === 1) {
     await session.reply(message, i18n.t('command.everyone.muted'));
@@ -169,7 +168,6 @@ async function handler(ctx: CommandContext): Promise<void> {
     return;
   }
 
-  // Extrai mensagem (remove flags)
   const skipFlags = ['-admins', '-online', '-list', '--show', '--pin', '--cooldown'];
   const customMsg = args
     .filter((a) => !skipFlags.includes(a) && !a.startsWith('--'))
